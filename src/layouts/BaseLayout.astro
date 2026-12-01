@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/inter';
 import '../styles/global.css';
+import GlassCursor from '../components/GlassCursor.astro';
 import { nome } from '../data';
 
 interface Props {
@@ -15,11 +16,12 @@ const { title = `${nome} | Branding, interfaces e código` } = Astro.props;
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={`Portfólio de ${nome}: branding, interfaces, código e artes para redes sociais.`} />
-		<meta name="theme-color" content="#0f2222" />
+		<meta name="theme-color" content="#0b1f3a" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<title>{title}</title>
 	</head>
 	<body>
 		<slot />
+		<GlassCursor />
 	</body>
 </html>
