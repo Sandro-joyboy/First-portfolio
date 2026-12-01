@@ -1,0 +1,27 @@
+---
+---
+<div class="browser"><div class="bar"><i></i><i></i><i></i></div><div class="view"><slot /></div></div>
+<style>
+	.browser {
+		width: 84%;
+		overflow: hidden;
+		border-radius: 8px;
+		box-shadow: 0 12px 36px rgb(0 0 0 / 0.25);
+	}
+	.bar {
+		display: flex;
+		gap: 5px;
+		padding: 8px 10px;
+		background: #17191c;
+	}
+	.bar i {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: #5c636b;
+	}
+	.view {
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+	}
+</style>

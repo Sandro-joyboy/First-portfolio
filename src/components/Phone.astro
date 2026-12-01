@@ -1,0 +1,33 @@
+---
+---
+<div class="phone"><div class="screen"><slot /></div></div>
+<style>
+	.phone {
+		height: 96%;
+		min-height: 0;
+		aspect-ratio: 9 / 18.5;
+		max-width: 78%;
+		padding: 2.2cqi;
+		border-radius: 12cqi;
+		background: #080b0b;
+		box-shadow: 0 2cqi 8cqi rgb(0 0 0 / 0.3);
+	}
+	.screen {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+		border-radius: 10cqi;
+		background: #080b0b;
+	}
+	.screen > :global(img) {
+		position: absolute;
+		inset: 0 0 auto;
+	}
+	/* Sem animação, o conteúdo do telefone pode ser percorrido à mão. */
+	@media (prefers-reduced-motion: reduce) {
+		.screen {
+			overflow-y: auto;
+		}
+	}
+</style>

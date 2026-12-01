@@ -1,8 +1,20 @@
 ---
-import Hero from '../components/Hero.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Not Found" description="404 Error — this page was not found">
-	<Hero title="Page Not Found" tagline="Not found" />
+<BaseLayout title="Página não encontrada">
+	<main>
+		<h1>Esta página não existe.</h1>
+		<a href="/">Voltar ao portfólio</a>
+	</main>
 </BaseLayout>
+<style>
+	main {
+		min-height: 100svh;
+		display: grid;
+		place-content: center;
+		gap: 1rem;
+		padding: 1rem;
+		text-align: center;
+	}
+</style>
