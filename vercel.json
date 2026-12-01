@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [{ "source": "/cv-sandro.pdf", "destination": "/Sandro_Fernando_CV.pdf", "permanent": false }]
+}
