@@ -47,9 +47,13 @@ button {
 	outline: 3px solid var(--lime);
 	outline-offset: 3px;
 }
-/* O botão de pausa trava todas as animações em loop. */
-html[data-motion='off'] .loop {
+/* O botão de pausa trava as animações em loop e as reações ao rato. */
+html[data-motion='off'] .loop,
+html[data-motion='off'] .tile * {
 	animation-play-state: paused !important;
+}
+html[data-motion='off'] .tile :is(.lazy, .browser) {
+	transform: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
 	html {

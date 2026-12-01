@@ -1,32 +1,64 @@
 ---
+// Moldura recortada de public/device-whatsapp.webp.
+// `bar` é a cor da barra de estado; `ink` é a cor da hora e dos ícones.
+interface Props {
+	bar?: string;
+	ink?: string;
+}
+const { bar = '#080b0b', ink = '#fff' } = Astro.props;
 ---
-<div class="phone"><div class="screen"><slot /></div></div>
+
+<div class="phone" style={`--bar:${bar};--ink:${ink}`}>
+	<div class="screen">
+		<div class="content"><slot /></div>
+		<span class="system" aria-hidden="true"></span>
+	</div>
+	<img class="frame" src="/device-moldura.webp" alt="" width="572" height="1182" draggable="false" />
+</div>
+
 <style>
 	.phone {
-		height: 96%;
-		min-height: 0;
-		aspect-ratio: 9 / 18.5;
-		max-width: 78%;
-		padding: 2.2cqi;
-		border-radius: 12cqi;
-		background: #080b0b;
-		box-shadow: 0 2cqi 8cqi rgb(0 0 0 / 0.3);
-	}
-	.screen {
 		position: relative;
-		width: 100%;
-		height: 100%;
-		overflow: hidden;
-		border-radius: 10cqi;
-		background: #080b0b;
+		height: 98%;
+		min-height: 0;
+		max-width: 84%;
+		aspect-ratio: 572 / 1182;
+		filter: drop-shadow(0 0.6cqi 0.8cqi rgb(0 0 0 / 0.28)) drop-shadow(0 4cqi 5cqi rgb(0 0 0 / 0.3));
 	}
-	.screen > :global(img) {
+	/* A tela passa um pouco por baixo da moldura, para não haver frestas. */
+	.screen {
+		position: absolute;
+		inset: 1.5% 3.5% 1.6%;
+		overflow: hidden;
+		border-radius: 13.6% / 6.3%;
+		background: var(--bar);
+	}
+	.content {
+		position: absolute;
+		inset: 7% 0 0;
+		overflow: hidden;
+	}
+	.content > :global(img) {
 		position: absolute;
 		inset: 0 0 auto;
 	}
+	.system {
+		position: absolute;
+		inset: 0.2%;
+		background: var(--ink);
+		mask: url('/device-barra.webp') center / 100% 100% no-repeat;
+		pointer-events: none;
+	}
+	.frame {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
 	/* Sem animação, o conteúdo do telefone pode ser percorrido à mão. */
 	@media (prefers-reduced-motion: reduce) {
-		.screen {
+		.content {
 			overflow-y: auto;
 		}
 	}

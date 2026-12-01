@@ -1,6 +1,9 @@
 ---
 import Browser from '../components/Browser.astro';
 import Phone from '../components/Phone.astro';
+import lazy from '../marcas/lazy.svg?raw';
+import moco from '../marcas/moco.svg?raw';
+import nillaris from '../marcas/nillaris.svg?raw';
 import { areas, artes, email, github, links, nome } from '../data';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
@@ -27,7 +30,7 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 				<div class="paper intro" data-drag>
 					<h1>{nome} cria <em>marcas</em>, desenha interfaces e escreve <em>código</em>.</h1>
 				</div>
-				<div class="paper photo" data-drag>
+				<div class="paper photo" data-drag data-confetti>
 					<img src="/fotos/agora.webp" alt={`Retrato de ${nome}`} width="640" height="720" draggable="false" />
 				</div>
 				<a class="paper note" href="#projetos" data-drag draggable="false">vê os projetos</a>
@@ -79,24 +82,24 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 				</a>
 
 				<a class="tile tall c2" href={links.nuvi} target="_blank" rel="noopener" style="--bg:#24364d">
-					<Phone>
+					<Phone bar="#0f141b">
 						<img class="fill" src="/projetos/nuvi-ui.webp" alt="Ecrã de entrada da Nuvi no telemóvel" width="640" height="1385" loading="lazy" />
 					</Phone>
 					<span class="label">Nuvi, UI</span>
 				</a>
 
 				<a class="tile c3" href={links.nillaris} target="_blank" rel="noopener" style="--bg:#e4e0ff">
-					<img class="logo wide" src="/marcas/nillaris.svg" alt="Nillaris" width="222" height="41" loading="lazy" />
+					<div class="logo wide nillaris" set:html={nillaris} />
 					<span class="label dark">Nillaris, branding</span>
 				</a>
 
 				<a class="tile c1" href={links.moco} target="_blank" rel="noopener" style="--bg:#f4f8ff">
-					<img class="logo" src="/marcas/moco.svg" alt="Moco" width="105" height="25" loading="lazy" />
+					<div class="logo moco" set:html={moco} />
 					<span class="label dark">Moco, branding</span>
 				</a>
 
 				<a class="tile tall c3" href={links.moco} target="_blank" rel="noopener" style="--bg:#9cc6f5">
-					<Phone>
+					<Phone bar="#fbfdff" ink="#001522">
 						<img class="pan pan-ui loop" src="/projetos/moco-ui.webp" alt="Site da Moco no telemóvel" width="640" height="4267" loading="lazy" />
 					</Phone>
 					<span class="label dark">Moco, UI</span>
@@ -110,7 +113,7 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 				</a>
 
 				<a class="tile c2" href={links.lazy} target="_blank" rel="noopener" style="--bg:#111111">
-					<img class="logo" src="/marcas/lazy.svg" alt="Lazy" width="84" height="25" loading="lazy" />
+					<div class="logo lazy" set:html={lazy} />
 					<span class="label">Lazy, branding</span>
 				</a>
 			</div>
@@ -134,7 +137,7 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 				<span>vê o código no GitHub</span>
 				<strong>Sandro-joyboy</strong>
 			</a>
-			<div class="paper photo polaroid" data-drag>
+			<div class="paper photo polaroid" data-drag data-confetti>
 				<img src="/fotos/antes.webp" alt={`${nome} em criança`} width="563" height="633" loading="lazy" draggable="false" />
 				<span class="caption">onde tudo começou</span>
 			</div>
@@ -145,6 +148,8 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 
 <script>
 	const root = document.documentElement;
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+	const still = () => reduced.matches || root.dataset.motion === 'off';
 
 	// Pausar e retomar as animações.
 	const toggle = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
@@ -177,12 +182,20 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 					moved = true;
 					el.setPointerCapture(e.pointerId);
 					el.style.zIndex = String(++top);
+					el.classList.add('dragging');
 				}
 				x = start.x + dx;
 				y = start.y + dy;
 				el.style.translate = `${x}px ${y}px`;
+				// O papel inclina-se para o lado em que é puxado.
+				const tilt = still() ? 0 : Math.max(-14, Math.min(14, e.movementX * 1.2));
+				el.style.setProperty('--tilt', `${tilt}deg`);
 			});
-			const end = () => (start = null);
+			const end = () => {
+				start = null;
+				el.classList.remove('dragging');
+				el.style.setProperty('--tilt', '0deg');
+			};
 			el.addEventListener('pointerup', end);
 			el.addEventListener('pointercancel', end);
 			el.addEventListener('dragstart', (e) => e.preventDefault());
@@ -200,6 +213,94 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 			);
 		});
 	}
+
+	// Os papéis caem no sítio quando aparecem e abanam quando o rato passa.
+	const papers = document.querySelectorAll<HTMLElement>('.paper');
+	const seen = new IntersectionObserver(
+		(entries) => {
+			entries
+				.filter((entry) => entry.isIntersecting)
+				.forEach((entry, i) => {
+					seen.unobserve(entry.target);
+					if (still()) return;
+					entry.target.animate(
+						[
+							{ transform: 'translateY(-70px) rotate(-12deg) scale(1.12)', opacity: 0 },
+							{ transform: 'translateY(0) rotate(5deg) scale(0.97)', opacity: 1, offset: 0.55 },
+							{ transform: 'rotate(-2deg) scale(1.01)', offset: 0.78 },
+							{ transform: 'none' },
+						],
+						{ duration: 650, delay: i * 110, easing: 'ease-out', fill: 'backwards' }
+					);
+				});
+		},
+		{ threshold: 0.2 }
+	);
+	papers.forEach((el) => {
+		seen.observe(el);
+		el.addEventListener('pointerenter', (e) => {
+			if (still() || e.pointerType !== 'mouse' || e.buttons || el.getAnimations().length) return;
+			el.animate(
+				{ transform: ['none', 'rotate(-3deg)', 'rotate(2.5deg)', 'rotate(-1.5deg)', 'none'] },
+				{ duration: 480, easing: 'ease-in-out' }
+			);
+		});
+	});
+
+	// Clicar numa foto solta papelinhos com as cores do site.
+	document.querySelectorAll<HTMLElement>('[data-confetti]').forEach((el) => {
+		el.addEventListener('click', (e) => {
+			if (still()) return;
+			for (let i = 0; i < 26; i++) {
+				const bit = document.createElement('i');
+				bit.className = 'confetti';
+				bit.style.left = `${e.clientX}px`;
+				bit.style.top = `${e.clientY}px`;
+				bit.style.background = `var(--${['lime', 'sand', 'linen', 'petrol-2'][i % 4]})`;
+				document.body.append(bit);
+				const dx = (Math.random() - 0.5) * 360;
+				const up = -60 - Math.random() * 200;
+				const spin = (Math.random() - 0.5) * 900;
+				bit
+					.animate(
+						[
+							{ transform: 'none', easing: 'cubic-bezier(0.1, 0.7, 0.4, 1)' },
+							{
+								transform: `translate(${dx * 0.7}px, ${up}px) rotate(${spin * 0.5}deg)`,
+								opacity: 1,
+								offset: 0.4,
+								easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)',
+							},
+							{ transform: `translate(${dx}px, ${up + 420}px) rotate(${spin}deg)`, opacity: 0 },
+						],
+						{ duration: 1100 + Math.random() * 500, fill: 'forwards' }
+					)
+					.finished.then(() => bit.remove());
+			}
+		});
+	});
+
+	// A faixa acelera com a velocidade da rolagem e depois acalma.
+	const track = document.querySelector('.marquee-track');
+	let lastY = scrollY;
+	let boost = 0;
+	let frame = 0;
+	const calm = () => {
+		boost = boost < 0.05 ? 0 : boost * 0.92;
+		track?.getAnimations().forEach((a) => (a.playbackRate = 1 + boost));
+		frame = boost ? requestAnimationFrame(calm) : 0;
+	};
+	addEventListener(
+		'scroll',
+		() => {
+			if (!still()) {
+				boost = Math.min(9, boost + Math.abs(scrollY - lastY) / 60);
+				frame ||= requestAnimationFrame(calm);
+			}
+			lastY = scrollY;
+		},
+		{ passive: true }
+	);
 </script>
 
 <style>
@@ -229,6 +330,14 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		position: absolute;
 		box-shadow: 0 10px 30px rgb(0 0 0 / 0.22);
 		user-select: none;
+		transform: rotate(var(--tilt, 0deg));
+		transition:
+			transform 0.5s cubic-bezier(0.3, 2.4, 0.5, 1),
+			scale 0.25s;
+	}
+	.paper:global(.dragging) {
+		scale: 1.05;
+		transition-duration: 0.15s;
 	}
 	.intro {
 		right: 0;
@@ -356,18 +465,114 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		width: 48%;
 		height: auto;
 	}
+	.logo :global(svg) {
+		display: block;
+		width: 100%;
+		height: auto;
+		overflow: visible;
+	}
 	.logo.wide {
 		width: 62%;
 	}
-	.logo,
 	.tile :global(.browser) {
-		transition: transform 0.4s cubic-bezier(0.3, 0.8, 0.3, 1);
+		transition: transform 0.5s cubic-bezier(0.3, 2, 0.5, 1);
 	}
-	a.tile:hover .logo {
-		transform: scale(1.06) rotate(-2deg);
+	.logo :global(.peak),
+	.logo :global(.star) {
+		transform-box: fill-box;
+		transform-origin: 50% 100%;
 	}
-	a.tile:hover :global(.browser) {
-		transform: translateY(-6px);
+	.logo :global(.star) {
+		transform-origin: center;
+	}
+	.lazy {
+		transform-origin: 0 100%;
+		transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+	}
+
+	/* Cada projeto reage à sua maneira. */
+	@media (prefers-reduced-motion: no-preference) {
+		a.tile:is(:hover, :focus-visible) :global(.browser) {
+			transform: translateY(-8px) rotate(-1.5deg);
+		}
+		.tile:is(:hover, :focus-visible) :global(.phone) {
+			animation: buzz 0.5s linear;
+		}
+		/* A Moco salta, montanha a montanha. */
+		a.tile:is(:hover, :focus-visible) .moco :global(.peak) {
+			animation: hop 0.7s ease-out;
+		}
+		a.tile:is(:hover, :focus-visible) .moco :global(.late) {
+			animation-delay: 0.12s;
+		}
+		/* A estrela da Nillaris rodopia. */
+		a.tile:is(:hover, :focus-visible) .nillaris :global(.star) {
+			animation: twirl 0.9s cubic-bezier(0.3, 1.5, 0.5, 1);
+		}
+		/* A Lazy deita-se devagar e acorda de repente. */
+		a.tile:is(:hover, :focus-visible) .lazy {
+			transform: translateY(12%) rotate(9deg);
+			transition: transform 1.8s cubic-bezier(0.6, 0, 0.3, 1);
+		}
+		/* A nuvem é fofa. `scale` não interfere com o flutuar, que usa transform. */
+		a.tile:is(:hover, :focus-visible) .cloud {
+			animation:
+				float 5s ease-in-out infinite alternate,
+				squish 0.8s ease-out;
+		}
+	}
+	@keyframes buzz {
+		0%,
+		100% {
+			transform: none;
+		}
+		15%,
+		45%,
+		75% {
+			transform: translateX(-1%) rotate(-1.2deg);
+		}
+		30%,
+		60%,
+		90% {
+			transform: translateX(1%) rotate(1.2deg);
+		}
+	}
+	@keyframes hop {
+		20% {
+			transform: scale(1.12, 0.75);
+		}
+		50% {
+			transform: translateY(-45%) scale(0.94, 1.1);
+		}
+		80% {
+			transform: scale(1.08, 0.88);
+		}
+	}
+	@keyframes twirl {
+		50% {
+			transform: rotate(200deg) scale(1.7);
+		}
+		100% {
+			transform: rotate(360deg);
+		}
+	}
+	@keyframes squish {
+		25% {
+			scale: 1.16 0.8;
+		}
+		50% {
+			scale: 0.92 1.12;
+		}
+		75% {
+			scale: 1.05 0.96;
+		}
+	}
+	:global(.confetti) {
+		position: fixed;
+		z-index: 50;
+		width: 10px;
+		height: 14px;
+		pointer-events: none;
 	}
 	.cloud {
 		width: 58%;
