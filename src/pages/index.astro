@@ -4,7 +4,7 @@ import Phone from '../components/Phone.astro';
 import lazy from '../marcas/lazy.svg?raw';
 import moco from '../marcas/moco.svg?raw';
 import nillaris from '../marcas/nillaris.svg?raw';
-import { areas, artes, email, github, links, nome } from '../data';
+import { areas, artes, cv, email, github, links, nome } from '../data';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 // As duas primeiras artes repetem-se no fim para o loop não ter salto.
@@ -123,7 +123,7 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 	<nav class="tabs" aria-label="Principal">
 		<a href="#projetos">projetos</a>
 		<a href="#contacto">contacto</a>
-		<button class="motion-toggle" type="button" data-motion-toggle>pausar</button>
+		<a class="cv" href={cv} download>baixar CV</a>
 	</nav>
 
 	<footer id="contacto">
@@ -150,26 +150,15 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 	import Lenis from 'lenis';
 	import 'lenis/dist/lenis.css';
 
-	const root = document.documentElement;
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-	const still = () => reduced.matches || root.dataset.motion === 'off';
+	const still = () => reduced.matches;
 
 	// Rolagem suave com a roda do rato. No ecrã tátil, fica a do próprio aparelho.
 	const lenis = new Lenis({ autoRaf: true, lerp: 0.085, anchors: true, smoothWheel: !still() });
 	const updateScroll = () => {
 		lenis.options.smoothWheel = !still();
 	};
-	addEventListener('motionchange', updateScroll);
 	reduced.addEventListener('change', updateScroll);
-
-	// Pausar e retomar as animações.
-	const toggle = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
-	toggle?.addEventListener('click', () => {
-		const paused = root.dataset.motion !== 'off';
-		root.dataset.motion = paused ? 'off' : 'on';
-		toggle.textContent = paused ? 'animar' : 'pausar';
-		dispatchEvent(new Event('motionchange'));
-	});
 
 	// Arrastar os papéis. Um arrasto não conta como clique.
 	const canDrag = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -348,7 +337,6 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 	new ResizeObserver(measure).observe(document.body);
 	addEventListener('resize', measure);
 	addEventListener('scroll', queueBend, { passive: true });
-	addEventListener('motionchange', queueBend);
 	reduced.addEventListener('change', queueBend);
 	measure();
 </script>
@@ -703,7 +691,8 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		min-height: 44px;
 		display: inline-flex;
 		align-items: center;
-		padding: 0 16px;
+		padding: 0 clamp(10px, 3.6vw, 16px);
+		white-space: nowrap;
 		background: var(--petrol-2);
 		color: var(--sand);
 		font-weight: 600;
@@ -720,7 +709,7 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 			color: var(--petrol);
 		}
 	}
-	.motion-toggle {
+	.tabs > .cv {
 		margin-left: auto;
 	}
 	footer {
