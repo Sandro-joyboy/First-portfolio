@@ -2,6 +2,11 @@
 export const nome = 'Sandro';
 export const email = 'sandro2006vieira@gmail.com';
 export const github = 'https://github.com/Sandro-joyboy';
+export const instagram = 'https://www.instagram.com/sandro_joyboy/';
+export const linkedin = 'https://www.linkedin.com/in/sandro-fernando/';
+
+// Para trocar o CV, substitui public/cv-sandro.pdf por outro PDF com o mesmo nome.
+export const cv = '/cv-sandro.pdf';
 
 export const areas = ['branding', 'identidade visual', 'ui design', 'código', 'social media', 'motion'];
 

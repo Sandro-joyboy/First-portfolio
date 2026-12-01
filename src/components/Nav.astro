@@ -1,0 +1,47 @@
+---
+const about = Astro.url.pathname.startsWith('/sobre');
+---
+
+<nav class="nav" aria-label="Principal">
+	<a href="/#projetos" class:list={{ active: !about }}>projetos</a>
+	<a href="/sobre" class:list={{ active: about }} aria-current={about ? 'page' : undefined}>sobre mim</a>
+	<a href="/#contacto">contacto</a>
+</nav>
+
+<style>
+	.nav {
+		position: fixed;
+		top: 12px;
+		left: 50%;
+		z-index: 30;
+		display: flex;
+		padding: 4px;
+		border-radius: 99px;
+		background: var(--glass);
+		box-shadow:
+			0 0 0 1px var(--line),
+			0 8px 24px rgb(0 0 0 / 0.1);
+		backdrop-filter: blur(20px) saturate(1.6);
+		transform: translateX(-50%);
+	}
+	a {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 clamp(12px, 3vw, 18px);
+		border-radius: 99px;
+		font-size: 0.95rem;
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.active {
+		background: var(--blue);
+		color: #fff;
+	}
+	@media (hover: hover) {
+		a:not(.active):hover {
+			color: var(--link);
+		}
+	}
+</style>

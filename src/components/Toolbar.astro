@@ -1,0 +1,205 @@
+---
+---
+
+<div class="toolbar squircle" role="group" aria-label="Opções do site">
+	<div class="cursors squircle" role="group" aria-label="Cursor">
+		<button class="squircle" type="button" data-cursor="seta" aria-pressed="true" aria-label="Cursor normal" title="Cursor normal">
+			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+				<path d="M6 3.5 18.5 13l-5.6.9 3 5.7-2.6 1.3-2.9-5.8L6.4 19z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"></path>
+			</svg>
+		</button>
+		<button class="squircle" type="button" data-cursor="nuvem" aria-pressed="false" aria-label="Nuvem que segue o cursor" title="Nuvem que segue o cursor">
+			<img src="/marcas/nuvi.webp" alt="" width="600" height="401" />
+		</button>
+	</div>
+	<button class="squircle" type="button" data-theme-toggle aria-label="Mudar para o modo escuro">
+		<svg class="moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+			<path d="M20 14.6A8.4 8.4 0 0 1 9.4 4 8.4 8.4 0 1 0 20 14.6z" fill="currentColor"></path>
+		</svg>
+		<svg class="sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+			<circle cx="12" cy="12" r="4" fill="currentColor"></circle>
+			<path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"></path>
+		</svg>
+	</button>
+	<button class="motion-toggle squircle" type="button" data-motion-toggle aria-label="Pausar animações">
+		<svg class="pause" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
+			<rect x="6" y="5" width="4.2" height="14" rx="1.4"></rect>
+			<rect x="13.8" y="5" width="4.2" height="14" rx="1.4"></rect>
+		</svg>
+		<svg class="play" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
+			<path d="M8 5.5v13l10.5-6.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path>
+		</svg>
+	</button>
+</div>
+<img class="buddy" src="/marcas/nuvi.webp" alt="" width="600" height="401" data-buddy hidden />
+
+<script>
+	import { onMotionChange, save, smoothScroll, still } from '../scripts/motion';
+
+	smoothScroll();
+
+	const root = document.documentElement;
+
+	// Claro e escuro. Sem escolha guardada, segue o sistema.
+	const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+	const systemDark = matchMedia('(prefers-color-scheme: dark)');
+	const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : systemDark.matches);
+	const paintTheme = () => {
+		const dark = isDark();
+		themeButton.setAttribute('aria-label', dark ? 'Mudar para o modo claro' : 'Mudar para o modo escuro');
+		themeButton.title = dark ? 'Modo claro' : 'Modo escuro';
+		document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#242427' : '#f5f5f7');
+	};
+	themeButton.addEventListener('click', () => {
+		root.dataset.theme = isDark() ? 'light' : 'dark';
+		save('tema', root.dataset.theme);
+		paintTheme();
+	});
+	systemDark.addEventListener('change', paintTheme);
+	paintTheme();
+
+	// Pausar e retomar as animações.
+	const motionButton = document.querySelector<HTMLButtonElement>('[data-motion-toggle]')!;
+	const paintMotion = () => {
+		const label = root.dataset.motion === 'off' ? 'Retomar animações' : 'Pausar animações';
+		motionButton.setAttribute('aria-label', label);
+		motionButton.title = label;
+	};
+	motionButton.addEventListener('click', () => {
+		root.dataset.motion = root.dataset.motion === 'off' ? 'on' : 'off';
+		save('movimento', root.dataset.motion);
+		paintMotion();
+		dispatchEvent(new Event('motionchange'));
+	});
+	paintMotion();
+
+	// A nuvem da Nuvi segue o cursor (ou o último toque).
+	const buddy = document.querySelector<HTMLImageElement>('[data-buddy]')!;
+	const choices = document.querySelectorAll<HTMLButtonElement>('[data-cursor]');
+	const target = { x: innerWidth / 2, y: innerHeight - 150 };
+	const pos = { ...target };
+	let frame = 0;
+	const draw = () => {
+		const ease = still() ? 1 : 0.12;
+		const dx = target.x - pos.x;
+		const dy = target.y - pos.y;
+		pos.x += dx * ease;
+		pos.y += dy * ease;
+		const lean = still() ? 0 : Math.max(-22, Math.min(22, dx * 0.12));
+		buddy.style.transform = `translate(${pos.x}px, ${pos.y}px) rotate(${lean}deg)`;
+		frame = Math.hypot(dx, dy) > 0.3 && !still() ? requestAnimationFrame(draw) : 0;
+	};
+	const wake = () => {
+		if (!buddy.hidden) frame ||= requestAnimationFrame(draw);
+	};
+	const follow = (e: PointerEvent) => {
+		// Fica ao lado do cursor e nunca sai do ecrã.
+		target.x = Math.max(4, Math.min(innerWidth - 76, e.clientX + 16));
+		target.y = Math.max(4, Math.min(innerHeight - 56, e.clientY + 16));
+		wake();
+	};
+	addEventListener('pointermove', follow, { passive: true });
+	addEventListener(
+		'pointerdown',
+		(e) => {
+			follow(e);
+			if (buddy.hidden || still()) return;
+			buddy.animate({ scale: ['1', '1.25 0.7', '0.85 1.2', '1'] }, { duration: 420, easing: 'ease-out' });
+		},
+		{ passive: true }
+	);
+	const choose = (name: string) => {
+		choices.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.cursor === name)));
+		buddy.hidden = name !== 'nuvem';
+		wake();
+	};
+	choices.forEach((c) =>
+		c.addEventListener('click', () => {
+			choose(c.dataset.cursor!);
+			save('cursor', c.dataset.cursor!);
+		})
+	);
+	let stored: string | null = null;
+	try {
+		stored = localStorage.getItem('cursor');
+	} catch {}
+	choose(stored === 'nuvem' ? 'nuvem' : 'seta');
+	onMotionChange(wake);
+</script>
+
+<style>
+	.toolbar {
+		position: fixed;
+		bottom: calc(14px + env(safe-area-inset-bottom));
+		left: 50%;
+		z-index: 30;
+		display: flex;
+		gap: 4px;
+		padding: 5px;
+		border-radius: var(--r-md);
+		background: var(--glass);
+		box-shadow:
+			0 0 0 1px var(--line),
+			0 8px 24px rgb(0 0 0 / 0.14);
+		backdrop-filter: blur(20px) saturate(1.6);
+		transform: translateX(-50%);
+	}
+	.cursors {
+		display: flex;
+		border-radius: var(--r-sm);
+		background: light-dark(#dedee3, #232326);
+	}
+	button {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border-radius: var(--r-sm);
+		background: none;
+	}
+	button img {
+		width: 34px;
+		height: auto;
+		filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.75)) drop-shadow(0 1px 2px rgb(0 0 0 / 0.4));
+	}
+	button[aria-pressed='true'] {
+		background: light-dark(#fff, #5b5b61);
+		box-shadow: 0 1px 4px rgb(0 0 0 / 0.16);
+	}
+	.sun,
+	.play,
+	:global([data-motion='off']) .pause {
+		display: none;
+	}
+	:global([data-motion='off']) .play {
+		display: block;
+	}
+	:global([data-theme='dark']) .sun {
+		display: block;
+	}
+	:global([data-theme='dark']) .moon {
+		display: none;
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme])) .sun {
+			display: block;
+		}
+		:global(:root:not([data-theme])) .moon {
+			display: none;
+		}
+	}
+	.buddy {
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 40;
+		width: 72px;
+		height: auto;
+		filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.28));
+		pointer-events: none;
+	}
+	.buddy[hidden] {
+		display: none;
+	}
+</style>

@@ -4,7 +4,7 @@ import Phone from '../components/Phone.astro';
 import lazy from '../marcas/lazy.svg?raw';
 import moco from '../marcas/moco.svg?raw';
 import nillaris from '../marcas/nillaris.svg?raw';
-import { areas, artes, email, github, links, nome } from '../data';
+import { areas, artes, cv, email, github, instagram, linkedin, links, nome } from '../data';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 // As duas primeiras artes repetem-se no fim para o loop não ter salto.
@@ -26,15 +26,56 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 
 	<main>
 		<section class="hero" id="inicio">
-			<div class="collage">
-				<div class="paper intro" data-drag>
-					<h1>{nome} cria <em>marcas</em>, desenha interfaces e escreve <em>código</em>.</h1>
-				</div>
-				<div class="paper photo" data-drag data-confetti>
-					<img src="/fotos/agora.webp" alt={`Retrato de ${nome}`} width="640" height="720" draggable="false" />
-				</div>
-				<a class="paper note" href="#projetos" data-drag draggable="false">vê os projetos</a>
+			<div class="squircle paper photo" data-drag data-confetti>
+				<img class="squircle" src="/fotos/agora.webp" alt={`Retrato de ${nome}`} width="640" height="720" draggable="false" />
+				<span class="caption">{nome}</span>
 			</div>
+
+			<h1>
+				Crio{' '}
+				<span class="keep"><span class="chip squircle">
+					<svg viewBox="0 0 48 48" aria-hidden="true">
+						<circle cx="24" cy="24" r="23" fill="#5ac8fa"></circle>
+						<rect x="10" y="19" width="18" height="18" rx="5" fill="#1d1d1f"></rect>
+						<circle cx="29" cy="19" r="10" fill="#fff"></circle>
+					</svg>
+					marcas</span>,</span>{' '}
+				desenho{' '}
+				<span class="chip squircle">
+					<svg viewBox="0 0 48 48" aria-hidden="true">
+						<rect x="1" y="1" width="46" height="46" rx="13" fill="#0071e3"></rect>
+						<rect x="10" y="10" width="11" height="28" rx="4" fill="#fff"></rect>
+						<rect x="25" y="10" width="13" height="12" rx="4" fill="#9fd3ff"></rect>
+						<rect x="25" y="26" width="13" height="12" rx="4" fill="#fff"></rect>
+					</svg>
+					interfaces</span>{' '}
+				e lanço{' '}
+				<span class="chip squircle">
+					<svg viewBox="0 0 48 48" aria-hidden="true">
+						<rect x="9" y="1" width="30" height="46" rx="9" fill="#5e5ce6"></rect>
+						<circle cx="18.5" cy="19" r="2.6" fill="#fff"></circle>
+						<circle cx="29.5" cy="19" r="2.6" fill="#fff"></circle>
+						<path d="M16.5 27c3.5 6 11.500 6 15 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"></path>
+					</svg>
+					apps</span>{' '}
+				para negócios como:
+			</h1>
+
+			<ul class="brands">
+				<li><a href={links.moco} target="_blank" rel="noopener" set:html={moco} /></li>
+				<li>
+					<a class="nuvi" href={links.nuvi} target="_blank" rel="noopener">
+						<img src="/marcas/nuvi.webp" alt="" width="600" height="401" />Nuvi
+					</a>
+				</li>
+				<li><a href={links.lazy} target="_blank" rel="noopener" set:html={lazy} /></li>
+				<li><a class="long" href={links.nillaris} target="_blank" rel="noopener" set:html={nillaris} /></li>
+			</ul>
+
+			<p class="hello">
+				Tens uma ideia? Fala comigo por <a href={`mailto:${email}`}>e-mail</a> ou no{' '}
+				<a href={linkedin} target="_blank" rel="noopener">LinkedIn</a>.
+			</p>
 		</section>
 
 		<div class="marquee">
@@ -49,7 +90,7 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		<section class="work" id="projetos" aria-labelledby="titulo-projetos">
 			<h2 class="sr-only" id="titulo-projetos">Projetos</h2>
 			<div class="grid">
-				<figure class="tile tall c1" style="--bg:#1f5b57">
+				<figure class="squircle tile tall c1" style="--tile:#cfe5fb">
 					<Phone>
 						<div class="arts loop" style={`animation-duration:${n * 2.8}s`}>
 							{
@@ -66,53 +107,53 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 							}
 						</div>
 					</Phone>
-					<figcaption>Artes para redes sociais</figcaption>
+					<figcaption class="dark">Artes para redes sociais</figcaption>
 				</figure>
 
-				<a class="tile c2" href={links.moco} target="_blank" rel="noopener" style="--bg:#0153ff">
+				<a class="squircle tile c2" href={links.moco} target="_blank" rel="noopener" style="--tile:#0153ff">
 					<Browser>
 						<img class="pan pan-site loop" src="/projetos/moco-site.webp" alt="Site da Moco" width="1200" height="3000" />
 					</Browser>
 					<span class="label">Moco, site e código</span>
 				</a>
 
-				<a class="tile c3" href={links.nuvi} target="_blank" rel="noopener" style="--bg:#4da3ea">
+				<a class="squircle tile c3" href={links.nuvi} target="_blank" rel="noopener" style="--tile:#4da3ea">
 					<img class="cloud loop" src="/marcas/nuvi.webp" alt="Nuvem, mascote da Nuvi" width="600" height="401" />
 					<span class="label dark">Nuvi, branding</span>
 				</a>
 
-				<a class="tile tall c2" href={links.nuvi} target="_blank" rel="noopener" style="--bg:#24364d">
+				<a class="squircle tile tall c2" href={links.nuvi} target="_blank" rel="noopener" style="--tile:#24364d">
 					<Phone bar="#0f141b">
 						<img class="fill" src="/projetos/nuvi-ui.webp" alt="Ecrã de entrada da Nuvi no telemóvel" width="640" height="1385" loading="lazy" />
 					</Phone>
 					<span class="label">Nuvi, UI</span>
 				</a>
 
-				<a class="tile c3" href={links.nillaris} target="_blank" rel="noopener" style="--bg:#e4e0ff">
+				<a class="squircle tile c3" href={links.nillaris} target="_blank" rel="noopener" style="--tile:#e4e0ff">
 					<div class="logo wide nillaris" set:html={nillaris} />
 					<span class="label dark">Nillaris, branding</span>
 				</a>
 
-				<a class="tile c1" href={links.moco} target="_blank" rel="noopener" style="--bg:#f4f8ff">
+				<a class="squircle tile c1" href={links.moco} target="_blank" rel="noopener" style="--tile:#e1edff">
 					<div class="logo moco" set:html={moco} />
 					<span class="label dark">Moco, branding</span>
 				</a>
 
-				<a class="tile tall c3" href={links.moco} target="_blank" rel="noopener" style="--bg:#9cc6f5">
+				<a class="squircle tile tall c3" href={links.moco} target="_blank" rel="noopener" style="--tile:#9cc6f5">
 					<Phone bar="#fbfdff" ink="#001522">
 						<img class="pan pan-ui loop" src="/projetos/moco-ui.webp" alt="Site da Moco no telemóvel" width="640" height="4267" loading="lazy" />
 					</Phone>
 					<span class="label dark">Moco, UI</span>
 				</a>
 
-				<a class="tile c1" href={links.nuvi} target="_blank" rel="noopener" style="--bg:#8fd0c4">
+				<a class="squircle tile c1" href={links.nuvi} target="_blank" rel="noopener" style="--tile:#b5dcff">
 					<Browser>
 						<img class="fill" src="/projetos/nuvi-site.webp" alt="Aplicação Nuvi no computador" width="1200" height="750" loading="lazy" />
 					</Browser>
 					<span class="label dark">Nuvi, app e código</span>
 				</a>
 
-				<a class="tile c2" href={links.lazy} target="_blank" rel="noopener" style="--bg:#111111">
+				<a class="squircle tile c2" href={links.lazy} target="_blank" rel="noopener" style="--tile:#111111">
 					<div class="logo lazy" set:html={lazy} />
 					<span class="label">Lazy, branding</span>
 				</a>
@@ -120,26 +161,34 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		</section>
 	</main>
 
-	<nav class="tabs" aria-label="Principal">
-		<a href="#projetos">projetos</a>
-		<a href="#contacto">contacto</a>
-		<button class="motion-toggle" type="button" data-motion-toggle>pausar</button>
-	</nav>
-
 	<footer id="contacto">
-		<div class="desk">
+		<div class="desk squircle">
 			<h2>Vamos criar a próxima?</h2>
-			<a class="paper contact mail" data-drag href={`mailto:${email}`} draggable="false">
-				<span>escreve-me</span>
-				<strong>{email}</strong>
-			</a>
-			<a class="paper contact git" data-drag href={github} target="_blank" rel="noopener" draggable="false">
-				<span>vê o código no GitHub</span>
-				<strong>Sandro-joyboy</strong>
-			</a>
-			<div class="paper photo polaroid" data-drag data-confetti>
-				<img src="/fotos/antes.webp" alt={`${nome} em criança`} width="563" height="633" loading="lazy" draggable="false" />
+			<div class="squircle paper photo polaroid" data-drag data-confetti>
+				<img class="squircle" src="/fotos/antes.webp" alt={`${nome} em criança`} width="563" height="633" loading="lazy" draggable="false" />
 				<span class="caption">onde tudo começou</span>
+			</div>
+			<div class="contacts">
+				<a class="squircle paper contact" data-drag href={`mailto:${email}`} draggable="false">
+					<span>escreve-me</span>
+					<strong>{email}</strong>
+				</a>
+				<a class="squircle paper contact" data-drag href={instagram} target="_blank" rel="noopener" draggable="false">
+					<span>Instagram</span>
+					<strong>@sandro_joyboy</strong>
+				</a>
+				<a class="squircle paper contact" data-drag href={linkedin} target="_blank" rel="noopener" draggable="false">
+					<span>LinkedIn</span>
+					<strong>sandro-fernando</strong>
+				</a>
+				<a class="squircle paper contact" data-drag href={github} target="_blank" rel="noopener" draggable="false">
+					<span>GitHub</span>
+					<strong>Sandro-joyboy</strong>
+				</a>
+				<a class="squircle paper contact" data-drag href={cv} download draggable="false">
+					<span>em PDF</span>
+					<strong>Baixar CV</strong>
+				</a>
 			</div>
 		</div>
 		<p class="legal">© {new Date().getFullYear()} {nome}</p>
@@ -147,17 +196,7 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 </BaseLayout>
 
 <script>
-	const root = document.documentElement;
-	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-	const still = () => reduced.matches || root.dataset.motion === 'off';
-
-	// Pausar e retomar as animações.
-	const toggle = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
-	toggle?.addEventListener('click', () => {
-		const paused = root.dataset.motion !== 'off';
-		root.dataset.motion = paused ? 'off' : 'on';
-		toggle.textContent = paused ? 'animar' : 'pausar';
-	});
+	import { onMotionChange, still } from '../scripts/motion';
 
 	// Arrastar os papéis. Um arrasto não conta como clique.
 	const canDrag = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -256,7 +295,7 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 				bit.className = 'confetti';
 				bit.style.left = `${e.clientX}px`;
 				bit.style.top = `${e.clientY}px`;
-				bit.style.background = `var(--${['lime', 'sand', 'linen', 'petrol-2'][i % 4]})`;
+				bit.style.background = `var(--${['blue', 'sky', 'surface', 'link'][i % 4]})`;
 				document.body.append(bit);
 				const dx = (Math.random() - 0.5) * 360;
 				const up = -60 - Math.random() * 200;
@@ -301,6 +340,43 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		},
 		{ passive: true }
 	);
+
+	// Os projetos curvam-se para fora junto às margens do ecrã. Todos usam o
+	// mesmo ponto de fuga (o centro do ecrã), por isso a grelha dobra em conjunto.
+	const grid = document.querySelector<HTMLElement>('.grid')!;
+	const tiles = [...grid.querySelectorAll<HTMLElement>('.tile')];
+	let boxes: { top: number; height: number }[] = [];
+	let gridTop = 0;
+	let queued = 0;
+	const bend = () => {
+		queued = 0;
+		const half = innerHeight / 2;
+		const middle = scrollY + half;
+		const off = still();
+		grid.style.perspectiveOrigin = `50% ${middle - gridTop}px`;
+		tiles.forEach((tile, i) => {
+			const { top, height } = boxes[i];
+			const distance = (top + height / 2 - middle) / (half + height / 2);
+			const amount = off ? 0 : Math.max(0, Math.min(1, (Math.abs(distance) - 0.4) / 0.6));
+			tile.style.transformOrigin = distance > 0 ? '50% 0' : '50% 100%';
+			tile.style.transform = amount ? `rotateX(${(Math.sign(distance) * amount * amount * 48).toFixed(2)}deg)` : '';
+		});
+	};
+	const queueBend = () => {
+		queued ||= requestAnimationFrame(bend);
+	};
+	const measure = () => {
+		gridTop = grid.getBoundingClientRect().top + scrollY;
+		// offsetTop ignora as transformações, ao contrário de getBoundingClientRect.
+		const first = Math.min(...tiles.map((tile) => tile.offsetTop));
+		boxes = tiles.map((tile) => ({ top: gridTop + tile.offsetTop - first, height: tile.offsetHeight }));
+		bend();
+	};
+	new ResizeObserver(measure).observe(document.body);
+	addEventListener('resize', measure);
+	addEventListener('scroll', queueBend, { passive: true });
+	onMotionChange(queueBend);
+	measure();
 </script>
 
 <style>
@@ -315,20 +391,20 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 
 	/* Abertura */
 	.hero {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: clamp(24px, 4vh, 40px);
 		min-height: 100svh;
-		display: grid;
-		place-items: center;
-		padding: 2rem 1rem 5rem;
+		padding: 88px 20px 104px;
 		overflow: clip;
-	}
-	.collage {
-		position: relative;
-		width: min(780px, 100%);
-		height: 500px;
+		text-align: center;
 	}
 	.paper {
-		position: absolute;
-		box-shadow: 0 10px 30px rgb(0 0 0 / 0.22);
+		position: relative;
+		border-radius: var(--r-md);
+		box-shadow: 0 12px 36px rgb(0 0 0 / 0.16);
 		user-select: none;
 		transform: rotate(var(--tilt, 0deg));
 		transition:
@@ -339,34 +415,12 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		scale: 1.05;
 		transition-duration: 0.15s;
 	}
-	.intro {
-		right: 0;
-		top: 90px;
-		width: 540px;
-		padding: 56px 40px 64px 92px;
-		background: var(--sand);
-		color: var(--petrol);
-		rotate: 1.5deg;
-	}
-	h1 {
-		font-size: 2.35rem;
-		font-weight: 600;
-		line-height: 1.16;
-		letter-spacing: -0.03em;
-		text-wrap: balance;
-	}
-	h1 em {
-		font-style: normal;
-		background: linear-gradient(var(--lime), var(--lime)) 0 88% / 100% 38% no-repeat;
-	}
 	.photo {
-		left: 0;
-		top: 10px;
 		z-index: 2;
-		width: 280px;
-		padding: 12px 12px 44px;
-		background: var(--linen);
-		color: var(--petrol);
+		width: 148px;
+		padding: 8px 8px 4px;
+		background: #fff;
+		color: var(--ink);
 		rotate: -5deg;
 	}
 	.photo img {
@@ -374,34 +428,99 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		height: auto;
 		aspect-ratio: 8 / 9;
 		object-fit: cover;
-	}
-	.caption,
-	.note,
-	.contact span {
-		font-family: var(--hand);
-		font-size: 1.6rem;
-		line-height: 1.2;
+		border-radius: var(--r-sm);
 	}
 	.caption {
 		display: block;
 		padding-block: 4px;
+		font-size: 0.95rem;
+		font-weight: 500;
+		text-align: center;
 	}
-	.note {
-		right: 30px;
-		top: 298px;
-		z-index: 3;
-		padding: 18px 26px;
-		background: var(--lime);
-		color: var(--petrol);
+	h1 {
+		max-width: 960px;
+		color: var(--muted);
+		font-size: clamp(1.75rem, 4.1vw, 3.25rem);
+		font-weight: 500;
+		line-height: 1.72;
+		letter-spacing: -0.035em;
+		text-wrap: balance;
+	}
+	.keep {
+		white-space: nowrap;
+	}
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.28em;
+		padding: 0 0.42em 0 0.34em;
+		border-radius: var(--r-md);
+		background: var(--surface);
+		color: var(--text);
+		font-weight: 600;
+		line-height: 1.5;
+		white-space: nowrap;
+	}
+	.chip svg {
+		width: 0.95em;
+		height: 0.95em;
+		rotate: -5deg;
+		transition: rotate 0.5s cubic-bezier(0.3, 2.4, 0.5, 1);
+	}
+	.brands {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 4px clamp(26px, 5vw, 64px);
+		padding: 0;
+		list-style: none;
+	}
+	.brands a {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
 		text-decoration: none;
-		rotate: -4deg;
+	}
+	.brands a :global(svg) {
+		width: auto;
+		height: 24px;
+	}
+	.brands .long :global(svg) {
+		height: 26px;
+	}
+	.brands a :global(path) {
+		fill: currentColor;
+	}
+	.nuvi {
+		gap: 7px;
+		font-size: 1.45rem;
+		font-weight: 700;
+		letter-spacing: -0.04em;
+	}
+	.nuvi img {
+		width: 46px;
+		height: auto;
+		filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
+	}
+	.hello {
+		color: var(--muted);
+		text-wrap: balance;
+	}
+	.hello a {
+		color: var(--link);
+	}
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		:global(html:not([data-motion='off'])) .chip:hover svg {
+			rotate: 14deg;
+		}
 	}
 
 	/* Faixa */
 	.marquee {
 		overflow: hidden;
-		background: var(--lime);
-		color: var(--petrol);
+		background: var(--blue);
+		color: #fff;
 	}
 	.marquee-track {
 		display: flex;
@@ -422,11 +541,13 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 	/* Mosaico: quadrado = 2 linhas, alto = 3 linhas. As três colunas somam 7. */
 	.work {
 		padding: var(--gap);
-		scroll-margin-top: 42px; /* deixa a faixa visível */
+		scroll-margin-top: 114px; /* deixa ver a faixa por baixo do menu */
+		overflow-x: clip;
 	}
 	.work > .grid {
 		display: grid;
 		gap: var(--gap);
+		perspective: 1300px;
 	}
 	.tile {
 		position: relative;
@@ -437,7 +558,8 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		aspect-ratio: 1;
 		min-width: 0;
 		overflow: hidden;
-		background: var(--bg);
+		border-radius: var(--r-lg);
+		background: var(--tile);
 		text-decoration: none;
 	}
 	.tall {
@@ -447,19 +569,19 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 	.label,
 	figcaption {
 		position: absolute;
-		left: 14px;
-		bottom: 10px;
+		left: 24px;
+		bottom: 13px;
 		font-size: 0.9rem;
 		font-weight: 600;
 		color: #fff;
 	}
-	.label.dark {
-		color: var(--petrol);
+	.dark {
+		color: var(--ink);
 	}
 	a.tile:focus-visible {
-		outline-offset: -5px;
-		outline-color: var(--petrol);
-		box-shadow: inset 0 0 0 10px var(--lime);
+		outline: 4px solid var(--link);
+		outline-offset: -4px;
+		box-shadow: inset 0 0 0 7px #fff;
 	}
 	.logo {
 		width: 48%;
@@ -637,88 +759,64 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		height: auto;
 	}
 
-	/* Abas e painel final */
-	.tabs {
-		position: sticky;
-		bottom: 0;
-		z-index: 20;
-		display: flex;
-		gap: 8px;
-		margin: 2rem var(--gap) 0;
-		pointer-events: none;
-	}
-	.tabs > * {
-		min-height: 44px;
-		display: inline-flex;
-		align-items: center;
-		padding: 0 16px;
-		background: var(--petrol-2);
-		color: var(--sand);
-		font-weight: 600;
-		text-decoration: none;
-		pointer-events: auto;
-	}
-	.tabs > a:first-child {
-		background: var(--sand);
-		color: var(--petrol);
-	}
-	@media (hover: hover) {
-		.tabs > :hover {
-			background: var(--sand);
-			color: var(--petrol);
-		}
-	}
-	.motion-toggle {
-		margin-left: auto;
-	}
+	/* Painel final */
 	footer {
-		padding: 0 var(--gap);
+		padding: 1rem var(--gap) 64px;
 	}
 	.desk {
-		position: relative;
-		height: 540px;
+		display: grid;
+		grid-template: auto 1fr / minmax(0, 1fr) auto;
+		gap: 44px;
+		padding: clamp(32px, 4.5vw, 64px);
 		overflow: clip;
-		background: var(--sand);
-		color: var(--petrol);
+		border-radius: var(--r-lg);
+		background: var(--blue);
+		color: #fff;
 	}
 	.desk h2 {
-		padding: 56px;
 		max-width: 11ch;
-		font-size: clamp(2.6rem, 6vw, 5rem);
+		font-size: clamp(2.5rem, 6vw, 4.75rem);
 		font-weight: 600;
-		line-height: 1;
-		letter-spacing: -0.04em;
+		line-height: 1.02;
+		letter-spacing: -0.045em;
+	}
+	.contacts {
+		display: flex;
+		flex-wrap: wrap;
+		align-content: end;
+		gap: 16px;
 	}
 	.contact {
-		left: 56px;
-		bottom: 44px;
 		display: grid;
-		padding: 18px 26px;
-		background: var(--linen);
+		padding: 14px 22px;
+		background: var(--surface);
+		color: var(--text);
 		text-decoration: none;
-		rotate: 3deg;
+		rotate: 2deg;
 	}
-	.contact.git {
-		bottom: 160px;
-		rotate: -3deg;
+	.contact:nth-child(even) {
+		rotate: -2deg;
+	}
+	.contact span {
+		color: var(--muted);
+		font-size: 0.95rem;
 	}
 	.contact strong {
-		text-decoration: underline;
-		text-underline-offset: 4px;
+		color: var(--link);
+		font-weight: 600;
 	}
 	.photo.polaroid {
-		left: auto;
-		right: 9%;
-		top: 70px;
-		width: 270px;
-		padding-bottom: 8px;
-		text-align: center;
+		grid-area: 1 / 2 / 3 / 3;
+		align-self: center;
+		width: clamp(210px, 22vw, 290px);
+		margin-right: 1vw;
+		padding: 12px 12px 8px;
 		rotate: 6deg;
 	}
 	.legal {
 		padding: 20px 0;
 		font-size: 0.9rem;
-		color: var(--sand);
+		color: var(--muted);
 	}
 
 	@media (hover: hover) and (pointer: fine) {
@@ -757,74 +855,25 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		}
 	}
 
-	@media (max-width: 819px) {
-		.collage {
-			width: min(360px, 100%);
-			height: 570px;
-		}
-		.photo {
-			left: 4px;
-			width: 190px;
-		}
-		.intro {
-			inset: 225px 0 auto;
-			width: auto;
-			padding: 52px 24px 60px;
-		}
-		h1 {
-			font-size: 1.8rem;
-		}
-		.note {
-			right: 16px;
-			top: 200px;
-			padding: 12px 14px;
-			font-size: 1.3rem;
-		}
-	}
-
 	@media (max-width: 719px) {
 		.desk {
-			height: 740px;
-		}
-		.desk h2 {
-			padding: 36px 24px;
+			grid-template: none / minmax(0, 1fr);
+			gap: 32px;
+			padding: 36px 20px;
 		}
 		.photo.polaroid {
-			right: 24px;
-			top: 170px;
-			width: 200px;
+			grid-area: auto;
+			justify-self: center;
+			margin: 0;
+		}
+		.contacts {
+			gap: 12px;
 		}
 		.contact {
-			left: 20px;
-			bottom: 28px;
+			padding: 12px 16px;
 		}
-		.contact.git {
-			bottom: 142px;
-		}
-	}
-
-	@media (min-width: 1000px) {
-		.contact.git {
-			left: 440px;
-			bottom: 90px;
-		}
-	}
-
-	@media (max-width: 359px) {
-		.contact {
-			left: 10px;
-			padding-inline: 16px;
-		}
-		.photo {
-			width: 160px;
-		}
-		.intro {
-			top: 195px;
-		}
-		.note {
-			top: 175px;
-			padding: 8px 10px;
-			font-size: 1.1rem;
+		footer {
+			padding-bottom: 80px;
 		}
 	}
 </style>
