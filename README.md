@@ -10,6 +10,5 @@ npm run build   # gera o site em dist/
 
 - Textos, links e artes do telefone: `src/data.ts`
 - Página: `src/pages/index.astro`
-- CV: substituir `public/cv-sandro.pdf` por outro PDF com o mesmo nome
 - Cores e estilos gerais: `src/styles/global.css`
 - Imagens: `public/artes`, `public/projetos`, `public/marcas`, `public/fotos`

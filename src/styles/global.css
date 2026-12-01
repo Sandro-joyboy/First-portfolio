@@ -1,29 +1,11 @@
 :root {
-	--navy: #0b1f3a;
-	--navy-2: #1a3a63;
-	--blue: #0071e3; /* azul da Apple */
-	--blue-deep: #004a99;
-	--sky: #8ed0ff;
-	--white: #f5f5f7;
-	--r-lg: 32px;
-	--r-md: 20px;
-	--r-sm: 12px;
+	--petrol: #0f2222; /* parede da foto de infância */
+	--petrol-2: #1d3b3a;
+	--sand: #e6cfae; /* cortina do retrato atual */
+	--linen: #f8f4ec; /* camisa */
+	--lime: #c9ec5b;
 	--gap: clamp(12px, 1.4vw, 20px);
 	color-scheme: dark;
-}
-/* Cantos contínuos, como os da Apple. Sem suporte, ficam arredondados normais. */
-@supports (corner-shape: squircle) {
-	:root {
-		--r-lg: 56px;
-		--r-md: 34px;
-		--r-sm: 20px;
-	}
-	.tile,
-	.paper,
-	.photo img,
-	.desk {
-		corner-shape: squircle;
-	}
 }
 *,
 *::before,
@@ -32,8 +14,8 @@
 }
 body {
 	margin: 0;
-	background: var(--navy);
-	color: var(--white);
+	background: var(--petrol);
+	color: var(--linen);
 	/* SF Pro nos aparelhos da Apple; Inter nos restantes. */
 	font: 400 1rem/1.5 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter Variable', sans-serif;
 	letter-spacing: -0.01em;
@@ -61,11 +43,22 @@ button {
 	cursor: pointer;
 }
 :focus-visible {
-	outline: 3px solid var(--sky);
+	outline: 3px solid var(--lime);
 	outline-offset: 3px;
+}
+/* O botão de pausa trava as animações em loop e as reações ao rato. */
+html[data-motion='off'] .loop,
+html[data-motion='off'] .tile * {
+	animation-play-state: paused !important;
+}
+html[data-motion='off'] .tile :is(.lazy, .browser) {
+	transform: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
 	.loop {
 		animation: none !important;
+	}
+	.motion-toggle {
+		display: none !important;
 	}
 }

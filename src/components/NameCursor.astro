@@ -1,0 +1,154 @@
+---
+import { nome } from '../data';
+---
+
+<div class="name-cursor" data-name-cursor aria-hidden="true">
+	<svg class="arrow" viewBox="0 0 26 28" width="26" height="28">
+		<path d="M2 2 23.500 11.500 14 14.800 9.500 24z" stroke-width="2.500" stroke-linejoin="round"></path>
+	</svg>
+	<span class="tag">{nome}</span>
+</div>
+
+<script>
+	const root = document.documentElement;
+	const cursor = document.querySelector<HTMLElement>('[data-name-cursor]')!;
+	const arrow = cursor.querySelector<SVGElement>('.arrow')!;
+	const tag = cursor.querySelector<HTMLElement>('.tag')!;
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+	const fine = matchMedia('(hover: hover) and (pointer: fine)');
+	const forced = matchMedia('(forced-colors: active)');
+	const still = () => reduced.matches || root.dataset.motion === 'off';
+	const active = () => root.classList.contains('has-name-cursor');
+
+	let x = 0;
+	let y = 0;
+	let tagX = 0;
+	let tagY = 0;
+	let frame = 0;
+
+	// A etiqueta fica em baixo, à direita, e muda de lado junto às margens.
+	const rest = () => ({
+		x: x + 18 + tag.offsetWidth > innerWidth - 4 ? x - tag.offsetWidth - 6 : x + 18,
+		y: y + 22 + tag.offsetHeight > innerHeight - 4 ? y - tag.offsetHeight - 6 : y + 22,
+	});
+	const draw = () => {
+		const to = rest();
+		const ease = still() ? 1 : 0.28;
+		tagX += (to.x - tagX) * ease;
+		tagY += (to.y - tagY) * ease;
+		const far = Math.hypot(to.x - tagX, to.y - tagY) > 0.2;
+		if (!far) {
+			tagX = to.x;
+			tagY = to.y;
+		}
+		// A seta não tem atraso: a ponta está sempre onde o clique acontece.
+		arrow.style.translate = `${x - 2}px ${y - 2}px`;
+		tag.style.translate = `${tagX}px ${tagY}px`;
+		frame = far ? requestAnimationFrame(draw) : 0;
+	};
+	const wake = () => {
+		frame ||= requestAnimationFrame(draw);
+	};
+	const hide = () => {
+		root.classList.remove('has-name-cursor');
+		cursor.classList.remove('pressed');
+	};
+	const aim = (target: EventTarget | null) =>
+		cursor.classList.toggle('over', target instanceof Element && !!target.closest('a, button, [data-drag]'));
+
+	addEventListener(
+		'pointermove',
+		(e) => {
+			if (e.pointerType !== 'mouse' || !fine.matches || forced.matches) return hide();
+			x = e.clientX;
+			y = e.clientY;
+			aim(e.target);
+			if (!active()) {
+				// Aparece já no sítio; só depois o cursor normal desaparece.
+				({ x: tagX, y: tagY } = rest());
+				draw();
+				root.classList.add('has-name-cursor');
+			}
+			wake();
+		},
+		{ passive: true }
+	);
+	addEventListener('pointerdown', (e) => {
+		if (e.pointerType !== 'mouse') return hide();
+		cursor.classList.add('pressed');
+	});
+	const release = () => cursor.classList.remove('pressed');
+	addEventListener('pointerup', release);
+	addEventListener('pointercancel', release);
+	addEventListener('blur', hide);
+	root.addEventListener('pointerleave', hide);
+
+	// Ao rolar, muda o que está debaixo do cursor mesmo com o rato parado.
+	addEventListener('scroll', () => active() && aim(document.elementFromPoint(x, y)), { passive: true });
+	forced.addEventListener('change', hide);
+	fine.addEventListener('change', hide);
+</script>
+
+<style>
+	.name-cursor {
+		--cursor: #ff6b4a;
+		position: fixed;
+		inset: 0;
+		z-index: 100;
+		overflow: hidden;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.arrow,
+	.tag {
+		position: absolute;
+		top: 0;
+		left: 0;
+		transition: scale 0.2s cubic-bezier(0.3, 1.8, 0.5, 1);
+	}
+	.arrow {
+		overflow: visible;
+		fill: var(--cursor);
+		stroke: #fff;
+		/* A ponta da seta é o ponto fixo quando ela cresce ou encolhe. */
+		transform-origin: 2px 2px;
+		filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+	}
+	.tag {
+		padding: 4px 11px 5px;
+		border: 1.5px solid #fff;
+		border-radius: 99px;
+		background: var(--cursor);
+		color: var(--petrol);
+		font-size: 0.875rem;
+		font-weight: 600;
+		line-height: 1.3;
+		white-space: nowrap;
+		box-shadow: 0 3px 8px rgb(0 0 0 / 0.25);
+	}
+	.over .arrow {
+		scale: 1.18;
+	}
+	.pressed .arrow {
+		scale: 0.85;
+	}
+	.pressed .tag {
+		scale: 0.94;
+	}
+	:global([data-motion='off']) :is(.arrow, .tag) {
+		transition: none;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.arrow,
+		.tag {
+			transition: none;
+		}
+	}
+	:global(.has-name-cursor),
+	:global(.has-name-cursor *) {
+		cursor: none !important;
+	}
+	:global(.has-name-cursor) .name-cursor {
+		opacity: 1;
+	}
+</style>

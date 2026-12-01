@@ -4,7 +4,7 @@ import Phone from '../components/Phone.astro';
 import lazy from '../marcas/lazy.svg?raw';
 import moco from '../marcas/moco.svg?raw';
 import nillaris from '../marcas/nillaris.svg?raw';
-import { areas, artes, cv, email, github, links, nome } from '../data';
+import { areas, artes, email, github, links, nome } from '../data';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 // As duas primeiras artes repetem-se no fim para o loop não ter salto.
@@ -49,7 +49,7 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		<section class="work" id="projetos" aria-labelledby="titulo-projetos">
 			<h2 class="sr-only" id="titulo-projetos">Projetos</h2>
 			<div class="grid">
-				<figure class="tile tall c1" style="--bg:#1d5fa8">
+				<figure class="tile tall c1" style="--bg:#1f5b57">
 					<Phone>
 						<div class="arts loop" style={`animation-duration:${n * 2.8}s`}>
 							{
@@ -105,7 +105,7 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 					<span class="label dark">Moco, UI</span>
 				</a>
 
-				<a class="tile c1" href={links.nuvi} target="_blank" rel="noopener" style="--bg:#a9d4ff">
+				<a class="tile c1" href={links.nuvi} target="_blank" rel="noopener" style="--bg:#8fd0c4">
 					<Browser>
 						<img class="fill" src="/projetos/nuvi-site.webp" alt="Aplicação Nuvi no computador" width="1200" height="750" loading="lazy" />
 					</Browser>
@@ -123,7 +123,7 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 	<nav class="tabs" aria-label="Principal">
 		<a href="#projetos">projetos</a>
 		<a href="#contacto">contacto</a>
-		<a class="cv" href={cv} download>baixar CV</a>
+		<button class="motion-toggle" type="button" data-motion-toggle>pausar</button>
 	</nav>
 
 	<footer id="contacto">
@@ -150,15 +150,26 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 	import Lenis from 'lenis';
 	import 'lenis/dist/lenis.css';
 
+	const root = document.documentElement;
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-	const still = () => reduced.matches;
+	const still = () => reduced.matches || root.dataset.motion === 'off';
 
 	// Rolagem suave com a roda do rato. No ecrã tátil, fica a do próprio aparelho.
 	const lenis = new Lenis({ autoRaf: true, lerp: 0.085, anchors: true, smoothWheel: !still() });
 	const updateScroll = () => {
 		lenis.options.smoothWheel = !still();
 	};
+	addEventListener('motionchange', updateScroll);
 	reduced.addEventListener('change', updateScroll);
+
+	// Pausar e retomar as animações.
+	const toggle = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
+	toggle?.addEventListener('click', () => {
+		const paused = root.dataset.motion !== 'off';
+		root.dataset.motion = paused ? 'off' : 'on';
+		toggle.textContent = paused ? 'animar' : 'pausar';
+		dispatchEvent(new Event('motionchange'));
+	});
 
 	// Arrastar os papéis. Um arrasto não conta como clique.
 	const canDrag = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -257,7 +268,7 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 				bit.className = 'confetti';
 				bit.style.left = `${e.clientX}px`;
 				bit.style.top = `${e.clientY}px`;
-				bit.style.background = `var(--${['sky', 'blue', 'white', 'navy-2'][i % 4]})`;
+				bit.style.background = `var(--${['lime', 'sand', 'linen', 'petrol-2'][i % 4]})`;
 				document.body.append(bit);
 				const dx = (Math.random() - 0.5) * 360;
 				const up = -60 - Math.random() * 200;
@@ -337,6 +348,7 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 	new ResizeObserver(measure).observe(document.body);
 	addEventListener('resize', measure);
 	addEventListener('scroll', queueBend, { passive: true });
+	addEventListener('motionchange', queueBend);
 	reduced.addEventListener('change', queueBend);
 	measure();
 </script>
@@ -366,7 +378,6 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 	}
 	.paper {
 		position: absolute;
-		border-radius: var(--r-md);
 		box-shadow: 0 10px 30px rgb(0 0 0 / 0.22);
 		user-select: none;
 		transform: rotate(var(--tilt, 0deg));
@@ -383,9 +394,8 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		top: 90px;
 		width: 540px;
 		padding: 56px 40px 64px 92px;
-		border-radius: var(--r-lg);
-		background: var(--blue);
-		color: #fff;
+		background: var(--sand);
+		color: var(--petrol);
 		rotate: 1.5deg;
 	}
 	h1 {
@@ -397,7 +407,7 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 	}
 	h1 em {
 		font-style: normal;
-		background: linear-gradient(var(--blue-deep), var(--blue-deep)) 0 88% / 100% 38% no-repeat;
+		background: linear-gradient(var(--lime), var(--lime)) 0 88% / 100% 38% no-repeat;
 	}
 	.photo {
 		left: 0;
@@ -405,8 +415,8 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		z-index: 2;
 		width: 280px;
 		padding: 12px 12px 44px;
-		background: var(--white);
-		color: var(--navy);
+		background: var(--linen);
+		color: var(--petrol);
 		rotate: -5deg;
 	}
 	.photo img {
@@ -414,7 +424,6 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		height: auto;
 		aspect-ratio: 8 / 9;
 		object-fit: cover;
-		border-radius: var(--r-sm);
 	}
 	.caption,
 	.note,
@@ -432,8 +441,8 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		top: 298px;
 		z-index: 3;
 		padding: 18px 26px;
-		background: var(--sky);
-		color: var(--navy);
+		background: var(--lime);
+		color: var(--petrol);
 		text-decoration: none;
 		rotate: -4deg;
 	}
@@ -441,8 +450,8 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 	/* Faixa */
 	.marquee {
 		overflow: hidden;
-		background: var(--sky);
-		color: var(--navy);
+		background: var(--lime);
+		color: var(--petrol);
 	}
 	.marquee-track {
 		display: flex;
@@ -480,7 +489,6 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		aspect-ratio: 1;
 		min-width: 0;
 		overflow: hidden;
-		border-radius: var(--r-lg);
 		background: var(--bg);
 		text-decoration: none;
 	}
@@ -491,19 +499,19 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 	.label,
 	figcaption {
 		position: absolute;
-		left: 24px;
-		bottom: 13px;
+		left: 14px;
+		bottom: 10px;
 		font-size: 0.9rem;
 		font-weight: 600;
 		color: #fff;
 	}
 	.label.dark {
-		color: var(--navy);
+		color: var(--petrol);
 	}
 	a.tile:focus-visible {
 		outline-offset: -5px;
-		outline-color: var(--navy);
-		box-shadow: inset 0 0 0 10px var(--sky);
+		outline-color: var(--petrol);
+		box-shadow: inset 0 0 0 10px var(--lime);
 	}
 	.logo {
 		width: 48%;
@@ -684,40 +692,36 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 	/* Abas e painel final */
 	.tabs {
 		position: sticky;
-		bottom: 12px;
+		bottom: 0;
 		z-index: 20;
 		display: flex;
 		gap: 8px;
-		margin: 2rem var(--gap) 12px;
+		margin: 2rem var(--gap) 0;
 		pointer-events: none;
 	}
 	.tabs > * {
 		min-height: 44px;
 		display: inline-flex;
 		align-items: center;
-		padding: 0 clamp(12px, 4vw, 20px);
-		border-radius: 99px;
-		background: var(--navy-2);
-		color: #fff;
+		padding: 0 16px;
+		background: var(--petrol-2);
+		color: var(--sand);
 		font-weight: 600;
 		text-decoration: none;
-		white-space: nowrap;
-		box-shadow: 0 4px 16px rgb(0 0 0 / 0.22);
 		pointer-events: auto;
 	}
 	.tabs > a:first-child {
-		background: var(--blue);
-	}
-	.tabs > .cv {
-		margin-left: auto;
-		background: var(--white);
-		color: var(--navy);
+		background: var(--sand);
+		color: var(--petrol);
 	}
 	@media (hover: hover) {
-		.tabs > a:hover {
-			background: var(--sky);
-			color: var(--navy);
+		.tabs > :hover {
+			background: var(--sand);
+			color: var(--petrol);
 		}
+	}
+	.motion-toggle {
+		margin-left: auto;
 	}
 	footer {
 		padding: 0 var(--gap);
@@ -726,9 +730,8 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		position: relative;
 		height: 540px;
 		overflow: clip;
-		border-radius: var(--r-lg);
-		background: var(--blue);
-		color: #fff;
+		background: var(--sand);
+		color: var(--petrol);
 	}
 	.desk h2 {
 		padding: 56px;
@@ -743,8 +746,7 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 		bottom: 44px;
 		display: grid;
 		padding: 18px 26px;
-		background: var(--white);
-		color: var(--navy);
+		background: var(--linen);
 		text-decoration: none;
 		rotate: 3deg;
 	}
@@ -768,7 +770,7 @@ const artKeyframes = `@keyframes artes { ${frames} 100% { transform: translateY(
 	.legal {
 		padding: 20px 0;
 		font-size: 0.9rem;
-		color: var(--sky);
+		color: var(--sand);
 	}
 
 	@media (hover: hover) and (pointer: fine) {
