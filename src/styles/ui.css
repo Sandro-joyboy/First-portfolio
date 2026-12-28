@@ -1,0 +1,202 @@
+/* Peças partilhadas entre a página inicial, os projetos e a página 404. */
+:root {
+	--bubble-fs: clamp(17px, 1.944vw, 30px);
+}
+@media (max-width: 767px), (max-height: 480px) {
+	:root {
+		--bubble-fs: 17px;
+	}
+}
+@media (max-height: 480px) {
+	:root {
+		--bubble-fs: clamp(16px, 5.56vh, 24px);
+	}
+}
+.wallpaper,
+.wallpaper img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+/* O filme da paisagem, por cima da imagem fixa (scripts/home/film.ts). */
+.film {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 1.4s;
+}
+.film.on {
+	opacity: 1;
+}
+
+/* Bolhas de conversa */
+.bubble {
+	position: relative;
+	max-width: 78%;
+	padding: 0.595em 0.93em;
+	border-radius: 1.07em;
+	line-height: 1.24;
+	letter-spacing: -0.018em;
+	overflow-wrap: anywhere;
+}
+.bubble.them {
+	align-self: flex-start;
+	border-bottom-left-radius: 0.32em;
+	background: var(--bubble);
+	color: var(--text);
+}
+.bubble.them:not(.tail),
+.bubble.me:not(.tail) {
+	border-radius: 1.07em;
+}
+.bubble.me {
+	align-self: flex-end;
+	border-bottom-right-radius: 0.32em;
+	background: var(--blue);
+	color: #fff;
+}
+/* A ponta: só a última bolha de cada grupo a tem. */
+.bubble.tail::after {
+	--shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 29 27' preserveAspectRatio='none'%3E%3Cpath d='M11 0v9.5c0 7.2-4 13.3-11 16.5 8.3 2 16.2-.2 21-5.5L29 12V0z'/%3E%3C/svg%3E");
+	content: '';
+	position: absolute;
+	left: -0.39em;
+	bottom: -1px;
+	width: 1.04em;
+	height: 0.96em;
+	background: inherit;
+	-webkit-mask: var(--shape) 0 0 / 100% 100%;
+	mask: var(--shape) 0 0 / 100% 100%;
+	opacity: var(--tail, 1);
+}
+.bubble.me.tail::after {
+	left: auto;
+	right: -0.2em;
+	transform: scaleX(-1);
+}
+
+/* Alguém está a escrever */
+.dots {
+	display: flex;
+	gap: 0.3em;
+}
+.dots i {
+	width: 0.42em;
+	height: 0.42em;
+	border-radius: 50%;
+	background: var(--text-3);
+	animation: dot 1.2s infinite ease-in-out;
+}
+.dots i:nth-child(2) {
+	animation-delay: 0.15s;
+}
+.dots i:nth-child(3) {
+	animation-delay: 0.3s;
+}
+@keyframes dot {
+	0%,
+	60%,
+	100% {
+		opacity: 0.35;
+		translate: 0 0;
+	}
+	30% {
+		opacity: 1;
+		translate: 0 -0.12em;
+	}
+}
+
+/* Bolhas que são ligações: o CV, o e-mail, o endereço de um projeto. */
+.bubble.link a {
+	display: flex;
+	align-items: center;
+	gap: 0.5em;
+	color: var(--blue-text);
+}
+.bubble.link a span {
+	text-decoration: underline;
+	text-decoration-thickness: 0.06em;
+	text-underline-offset: 0.14em;
+}
+.bubble.link .icon {
+	flex: none;
+	width: 1em;
+	height: 1em;
+}
+
+/* Botão principal */
+.cta {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 8px;
+	height: 50px;
+	padding: 0 20px 0 24px;
+	border-radius: 25px;
+	background: var(--blue);
+	color: #fff;
+	font-size: 17px;
+	font-weight: 500;
+	letter-spacing: -0.016em;
+	transition:
+		transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1),
+		background-color 0.2s;
+}
+.cta .icon {
+	transition: translate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@media (hover: hover) {
+	.cta:hover {
+		background: var(--blue-hover);
+	}
+	.cta:hover .icon {
+		translate: 3px 0;
+	}
+}
+.cta:active {
+	transform: scale(0.97);
+}
+
+/* Barra das horas do iPhone (o ecrã do telefone tem container-type: inline-size) */
+.ph-status {
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: 5;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	height: 8.2cqi;
+	padding: 3.6cqi 8cqi 0;
+	color: #fff;
+	font-size: 4.6cqi;
+	pointer-events: none;
+}
+.ph-status b {
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+.ph-island {
+	position: absolute;
+	left: 50%;
+	top: 3.2cqi;
+	width: 30cqi;
+	height: 8.6cqi;
+	border-radius: 5cqi;
+	background: #000;
+	translate: -50% 0;
+}
+.ph-icons {
+	display: flex;
+	gap: 1.4cqi;
+	align-items: center;
+}
+.ph-icons svg {
+	fill: currentColor;
+	width: auto;
+	height: 3.6cqi;
+}
+.ph-status.dark {
+	color: #1d1d1f;
+}

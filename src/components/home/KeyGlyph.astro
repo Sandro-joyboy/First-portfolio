@@ -1,0 +1,32 @@
+---
+// O desenho das teclas da apresentação. Os ícones do telemóvel usam o mesmo.
+interface Props {
+	name: 'brands' | 'apps';
+}
+const { name } = Astro.props;
+---
+
+{
+	name === 'brands' ? (
+		<svg viewBox="0 0 48 48" aria-hidden="true">
+			<path d="M24 4.6c1.2 0 2.2.6 2.8 1.6l7 12.2c1.3 2.2-.3 4.9-2.8 4.9H17c-2.5 0-4.1-2.7-2.8-4.9l7-12.2c.6-1 1.6-1.6 2.8-1.6Z" fill="#fff" />
+			<circle cx="13.6" cy="34.6" r="8.6" fill="#fff" />
+			<rect x="26" y="26.2" width="16.8" height="16.8" rx="4.4" fill="#fff" />
+			<circle cx="13.6" cy="34.6" r="4.7" fill="#d9d9de" />
+			<rect x="30" y="30.2" width="8.8" height="8.8" rx="2" fill="#d9d9de" />
+		</svg>
+	) : (
+		<svg viewBox="0 0 48 48" aria-hidden="true">
+			<rect x="12.4" y="3.4" width="23.2" height="41.2" rx="6.4" fill="#fff" />
+			<rect x="15.6" y="6.6" width="16.8" height="34.8" rx="3.6" fill="#bcdcff" />
+			<rect x="20.4" y="8.8" width="7.2" height="2.5" rx="1.25" fill="#0a5fd0" />
+			<g fill="#0a6cec">
+				<rect x="18.2" y="16" width="5" height="5" rx="1.4" />
+				<rect x="24.8" y="16" width="5" height="5" rx="1.4" />
+				<rect x="18.2" y="22.6" width="5" height="5" rx="1.4" />
+				<rect x="24.8" y="22.6" width="5" height="5" rx="1.4" />
+			</g>
+			<rect x="18.2" y="34.2" width="11.6" height="4.4" rx="1.8" fill="#fff" />
+		</svg>
+	)
+}

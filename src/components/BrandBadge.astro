@@ -1,0 +1,33 @@
+---
+// Símbolos do LinkedIn, Instagram e GitHub, só para identificar as ligações aos perfis do Sandro.
+// Os traços do Instagram e do GitHub vêm do pacote Simple Icons (CC0).
+import githubSvg from 'simple-icons/icons/github.svg?raw';
+import instagramSvg from 'simple-icons/icons/instagram.svg?raw';
+
+interface Props {
+	name: 'linkedin' | 'instagram' | 'github';
+	size?: number;
+}
+const { name, size = 28 } = Astro.props;
+const id = `b${Math.random().toString(36).slice(2, 8)}`;
+const path = (svg: string) => svg.match(/<path[^>]*\/>/)![0].replace('<path', '<path fill="#fff"');
+---
+
+<svg class="brand-badge" viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
+	{
+		name === 'instagram' && (
+			<defs>
+				<linearGradient id={id} x1="0" y1="1" x2="1" y2="0">
+					<stop offset="0" stop-color="#fdb44b" />
+					<stop offset=".35" stop-color="#f2475b" />
+					<stop offset=".7" stop-color="#c32aa3" />
+					<stop offset="1" stop-color="#5b51d8" />
+				</linearGradient>
+			</defs>
+		)
+	}
+	<rect width="48" height="48" rx="12" fill={name === 'linkedin' ? '#0a66c2' : name === 'github' ? '#1f2328' : `url(#${id})`}></rect>
+	{name === 'linkedin' && <path fill="#fff" d="M12.6 19.4h5.1V36h-5.1zM15.1 11.2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM21.3 19.4h4.9v2.3c.8-1.5 2.6-2.8 5.2-2.8 5 0 6.2 3.2 6.2 7.9V36h-5.1v-8.1c0-2.4-.3-4.6-2.9-4.6s-3.2 2-3.2 4.5V36h-5.1z" />}
+	{name === 'instagram' && <g transform="translate(11 11) scale(1.0833)" set:html={path(instagramSvg)} />}
+	{name === 'github' && <g transform="translate(10 10) scale(1.1667)" set:html={path(githubSvg)} />}
+</svg>

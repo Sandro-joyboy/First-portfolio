@@ -1,0 +1,14 @@
+---
+// Ícones pequenos do widget do tempo: sol, nuvem com sol e lua. O data-kind escolhe qual aparece.
+interface Props {
+	kind: 'sun' | 'moon' | 'cloud';
+}
+const { kind } = Astro.props;
+const rays = [0, 45, 90, 135, 180, 225, 270, 315];
+---
+
+<span class="wx-ico" data-kind={kind} aria-hidden="true">
+	<svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.2" fill="#ffd23c" />{rays.map((r) => <rect x="10.9" y="0.8" width="2.2" height="4" rx="1.1" fill="#ffd23c" transform={`rotate(${r} 12 12)`} />)}</svg>
+	<svg class="i-cloud" viewBox="0 0 24 24"><circle cx="15.4" cy="8.2" r="4.4" fill="#ffd23c" /><path d="M7.2 19.4a4.6 4.6 0 0 1-.7-9.1 5.9 5.9 0 0 1 11.2 1.2 4 4 0 0 1-.5 7.9Z" fill="#fff" /></svg>
+	<svg class="i-moon" viewBox="0 0 24 24"><path d="M20.4 14.6A8.8 8.8 0 0 1 9.4 3.6a8.8 8.8 0 1 0 11 11Z" fill="#fff4c4" /></svg>
+</span>

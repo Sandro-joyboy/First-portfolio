@@ -1,0 +1,59 @@
+---
+import { profile, type Lang } from '../data/profile';
+import { t } from '../i18n/ui';
+import Icon from './Icon.astro';
+import Sky from './Sky.astro';
+
+interface Props {
+	lang: Lang;
+	ptHref: string;
+	enHref: string;
+}
+const { lang, ptHref, enHref } = Astro.props;
+const s = t(lang).cc;
+---
+
+<div id="cc" class="cc glass" popover role="dialog" aria-label={s.title}>
+	{/* No telemóvel: três linhas, com o essencial. */}
+	<button class="cc-row cc-mode" type="button" data-theme-flip>
+		<Sky />
+		<b class="cc-when-light">{s.darkMode}</b>
+		<b class="cc-when-dark">{s.lightMode}</b>
+	</button>
+	<div class="cc-row cc-lang" role="group" aria-label={s.lang} data-lang-knob>
+		<span class="cc-knob" aria-hidden="true"></span>
+		<a href={ptHref} hreflang="pt" lang="pt" aria-current={lang === 'pt' ? 'true' : undefined}>PT<span class="sr-only"> Português</span></a>
+		<a href={enHref} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN<span class="sr-only"> English</span></a>
+	</div>
+	<button class="cc-row cc-motion" type="button" data-toggle-motion aria-pressed="true">
+		<b>{s.motion}</b>
+		<i class="cc-switch" aria-hidden="true"></i>
+	</button>
+	{/* Nos outros ecrãs: painéis. */}
+	<div class="cc-tile cc-wide">
+		<span class="cc-label">{s.look}</span>
+		<div class="cc-seg" role="group" aria-label={s.look}>
+			<button type="button" data-set-theme="light"><Icon name="sun" size={18} />{s.light}</button>
+			<button type="button" data-set-theme="dark"><Icon name="moon" size={17} />{s.dark}</button>
+		</div>
+	</div>
+	<div class="cc-tile cc-wide">
+		<span class="cc-label">{s.lang}</span>
+		<div class="cc-seg" role="group" aria-label={s.lang}>
+			<a href={ptHref} hreflang="pt" aria-current={lang === 'pt' ? 'true' : undefined}>Português</a>
+			<a href={enHref} hreflang="en" aria-current={lang === 'en' ? 'true' : undefined}>English</a>
+		</div>
+	</div>
+	<button class="cc-tile cc-toggle" type="button" data-toggle-motion aria-pressed="true" data-on={s.motionOn} data-off={s.motionOff}>
+		<span class="cc-dot"><Icon name="sparkles" size={20} /></span>
+		<span><b>{s.motion}</b><small data-state>{s.motionOn}</small></span>
+	</button>
+	<button class="cc-tile cc-toggle" type="button" data-toggle-cursor aria-pressed="true" data-on={s.cursorOn} data-off={s.cursorOff}>
+		<span class="cc-dot"><Icon name="mouse-pointer-2" size={20} /></span>
+		<span><b>{s.cursor}</b><small data-state>{s.cursorOn}</small></span>
+	</button>
+	<a class="cc-tile cc-cv" href={profile.cv} download>
+		<span class="cc-dot"><Icon name="download" size={20} /></span>
+		<span><b>{s.cv}</b><small>PDF</small></span>
+	</a>
+</div>

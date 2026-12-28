@@ -1,0 +1,9 @@
+---
+// O sol que vira eclipse: botão do tema no menu e no Centro de Controlo.
+const rays = [0, 45, 90, 135, 180, 225, 270, 315];
+---
+
+<span class="sky-face">
+	<svg class="sky-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle>{rays.map((r) => <rect x="11" y="1.3" width="2" height="3.4" rx="1" transform={`rotate(${r} 12 12)`} />)}</svg>
+	<i class="sky-moon"></i>
+</span>

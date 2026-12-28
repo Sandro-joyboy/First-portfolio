@@ -1,0 +1,1365 @@
+/* Base: cores, tipografia, barra de menus, Centro de Controlo e cursor. */
+:root {
+	--font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Inter Variable', 'Helvetica Neue', Arial, sans-serif;
+	--mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+	--bg: #f8f8fa;
+	--bg-2: #eef0f4;
+	--text: #1d1d1f;
+	--text-2: #6e6e73;
+	--text-3: #86868b;
+	--text-nav: #3a3a3e;
+	--blue: #0071e3;
+	--blue-hover: #0066cc;
+	--blue-text: #0066cc;
+	--you: #0a84ff;
+	--green: #30d158;
+	--bubble: #e8e8ed;
+	--surface: #ffffff;
+	--surface-2: #f5f5f7;
+	--fill: rgb(118 118 128 / 0.12);
+	--fill-2: rgb(118 118 128 / 0.2);
+	--line: rgb(0 0 0 / 0.09);
+	--glass: rgb(255 255 255 / 0.64);
+	--glass-edge: inset 1px 1px 0 -0.5px #fff, inset -1px -1px 0 -0.5px rgb(255 255 255 / 0.9), 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 8px 28px rgb(12 16 32 / 0.08);
+	--card: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 6px 20px rgb(12 16 32 / 0.08);
+	--side: linear-gradient(#f7f8fa, #f2f4f7);
+	--page: linear-gradient(#fdfdfe, #f0f1f5);
+	--island: #ffffff;
+	--spring: linear(0, 0.0575, 0.1946, 0.3677, 0.5451, 0.7063, 0.84, 0.9419, 1.0128, 1.0564, 1.0781, 1.0835, 1.078, 1.0662, 1.0516, 1.0369, 1.0235, 1.0126, 1.0043, 0.9986, 0.9951, 0.9934, 0.993, 0.9935, 0.9946, 0.9958, 0.997, 0.9981, 0.999, 1);
+	/* Molas medidas: a ilha de música (0,92 s) e o painel que salta do ícone (0,5 s). */
+	--spring-card: linear(0, 0.1335, 0.2617, 0.3982, 0.529, 0.6459, 0.7451, 0.8257, 0.8885, 0.9356, 0.9693, 0.9923, 1.0069, 1.0152, 1.0191, 1.0199, 1.0188, 1.0167, 1.0141, 1.0114, 1.0088, 1.0066, 1.0047, 1.0031, 1.002, 1.0011, 1);
+	--spring-pop: linear(0, 0.055, 0.1821, 0.3382, 0.4954, 0.6374, 0.7563, 0.8497, 0.919, 0.9673, 0.9987, 1.0169, 1.0258, 1.0284, 1.027, 1.0235, 1.0191, 1.0146, 1.0105, 1.0071, 1.0044, 1.0024, 1);
+	--menu-h: 72px;
+	--pad-x: clamp(12px, 2.35vw, 34px);
+	color-scheme: light;
+}
+html[data-theme='dark'] {
+	--bg: #121214;
+	--bg-2: #1b1b1e;
+	--text: #f5f5f7;
+	--text-2: #a1a1a6;
+	--text-3: #75757b;
+	--text-nav: #d1d1d6;
+	--blue: #0071e3;
+	--blue-text: #3d9bff;
+	--bubble: #2c2c2e;
+	--surface: #1c1c1e;
+	--surface-2: #242427;
+	--fill: rgb(118 118 128 / 0.24);
+	--fill-2: rgb(118 118 128 / 0.34);
+	--line: rgb(255 255 255 / 0.1);
+	--glass: rgb(36 36 40 / 0.62);
+	--glass-edge: inset 1px 1px 0 -0.5px rgb(255 255 255 / 0.18), inset -1px -1px 0 -0.5px rgb(255 255 255 / 0.1), 0 0 0 0.5px rgb(0 0 0 / 0.4), 0 8px 28px rgb(0 0 0 / 0.35);
+	--card: 0 0 0 0.5px rgb(255 255 255 / 0.08), 0 6px 20px rgb(0 0 0 / 0.35);
+	--side: linear-gradient(#232326, #1e1e21);
+	--page: linear-gradient(#141416, #0a0a0c);
+	--island: #000000;
+	color-scheme: dark;
+}
+@media (max-width: 767px), (max-height: 480px) {
+	:root {
+		--menu-h: 64px;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	/* Parar a rolagem (com um painel aberto) não mexe na largura da página. */
+	scrollbar-gutter: stable;
+}
+/* Com as animações ligadas, a linha azul no topo mostra o progresso em vez da barra do navegador. */
+@media (prefers-reduced-motion: no-preference) {
+	html.js:not([data-motion='off']) {
+		scrollbar-width: none;
+		overscroll-behavior-y: none;
+	}
+	html.js:not([data-motion='off'])::-webkit-scrollbar {
+		display: none;
+	}
+}
+body {
+	margin: 0;
+	min-height: 100svh;
+	background: var(--bg);
+	color: var(--text);
+	font: 400 17px/1.45 var(--font);
+	letter-spacing: -0.01em;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	overflow-x: clip;
+}
+/* O fundo é um gradiente muito leve, fixo no ecrã. */
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	background: var(--page);
+}
+html.theming body,
+html.theming body * {
+	transition:
+		background-color 0.4s ease,
+		color 0.4s ease,
+		border-color 0.4s ease !important;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure,
+dl,
+dd {
+	margin: 0;
+}
+ul,
+ol {
+	padding: 0;
+	list-style: none;
+}
+img,
+svg,
+video {
+	display: block;
+	max-width: 100%;
+}
+img {
+	height: auto;
+}
+a {
+	color: inherit;
+	text-decoration: none;
+}
+button,
+input,
+textarea {
+	font: inherit;
+	color: inherit;
+	letter-spacing: inherit;
+}
+button {
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+a {
+	-webkit-tap-highlight-color: transparent;
+}
+/* O atributo hidden ganha sempre, mesmo a regras com display próprio. */
+[hidden] {
+	display: none !important;
+}
+:focus {
+	outline: none;
+}
+:focus-visible {
+	outline: 2.5px solid var(--you);
+	outline-offset: 3px;
+	border-radius: 10px;
+}
+::selection {
+	background: rgb(10 132 255 / 0.28);
+}
+.sr-only {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+.skip {
+	position: fixed;
+	top: 10px;
+	left: 50%;
+	z-index: 200;
+	padding: 10px 18px;
+	border-radius: 99px;
+	background: var(--blue);
+	color: #fff;
+	font-weight: 600;
+	transform: translate(-50%, -160%);
+	transition: transform 0.2s;
+}
+.skip:focus-visible {
+	transform: translate(-50%, 0);
+}
+.glass {
+	background: var(--glass);
+	box-shadow: var(--glass-edge);
+	-webkit-backdrop-filter: blur(26px) saturate(1.8);
+	backdrop-filter: blur(26px) saturate(1.8);
+}
+.avatar {
+	display: block;
+	overflow: hidden;
+	border-radius: 50%;
+	background: linear-gradient(#a7b0c2, #7f899d);
+}
+.avatar img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* Progresso da página */
+.progress {
+	position: fixed;
+	inset: 0 0 auto;
+	z-index: 70;
+	height: 3px;
+	background: var(--blue);
+	transform: scaleX(0);
+	transform-origin: 0 50%;
+	pointer-events: none;
+}
+
+/* Barra de menus */
+.menu {
+	position: fixed;
+	inset: 0 0 auto;
+	z-index: 60;
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	height: var(--menu-h);
+	padding: 0 var(--pad-x);
+	pointer-events: none;
+	transition:
+		transform 0.55s cubic-bezier(0.2, 0.9, 0.2, 1),
+		opacity 0.4s;
+}
+.menu > * {
+	pointer-events: auto;
+}
+/* Durante a abertura, o menu espera fora do ecrã. */
+html.story .menu.menu-wait,
+html.story-boot:not(.quick) .menu.menu-wait {
+	visibility: hidden;
+	transform: translateY(-110%);
+	opacity: 0;
+}
+.menu-home {
+	justify-self: start;
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	height: 44px;
+	border-radius: 22px;
+}
+.menu-home .avatar {
+	width: 30px;
+	height: 30px;
+}
+.menu-home b {
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: -0.017em;
+}
+.menu-mid {
+	position: relative;
+}
+.menu-nav {
+	position: relative;
+	display: flex;
+	align-items: center;
+	height: 48px;
+	padding: 0 6px;
+}
+.menu-plate {
+	position: absolute;
+	inset: 0;
+	border-radius: 24px;
+	transition: background-color 0.4s;
+}
+.menu-mark {
+	position: absolute;
+	top: 6px;
+	left: 6px;
+	width: var(--mw, 44px);
+	height: 36px;
+	border-radius: 18px;
+	background: var(--fill);
+	opacity: 0;
+	transform: translateX(var(--mx, 2px));
+	transition:
+		transform 0.5s var(--spring),
+		width 0.5s var(--spring),
+		opacity 0.3s;
+}
+.menu-nav a {
+	position: relative;
+	display: grid;
+	/* A palavra pode ser mais larga do que o ícone: a coluna segue o botão, para o ícone ficar ao centro. */
+	grid-template-columns: 100%;
+	place-items: center;
+	width: var(--w, auto);
+	height: 44px;
+	padding: 0;
+	border-radius: 22px;
+	color: var(--text-nav);
+	font-size: 15px;
+	font-weight: 500;
+	white-space: nowrap;
+	transition:
+		width 0.5s var(--spring),
+		color 0.2s;
+}
+.menu-nav a > * {
+	grid-area: 1 / 1;
+	transition:
+		opacity 0.22s,
+		scale 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.menu-nav a > span {
+	padding: 0 18px;
+}
+/* Depois de medidas pelo script, as larguras passam para os botões, para o menu encolher com uma transição. */
+.menu.sized .menu-nav a > span {
+	padding: 0;
+}
+.menu-nav a .icon {
+	opacity: 0;
+	scale: 0.5;
+}
+.menu.compact .menu-nav a {
+	width: 48px;
+}
+.menu.compact .menu-nav a > span {
+	opacity: 0;
+	scale: 0.7;
+}
+.menu.compact .menu-nav a .icon {
+	opacity: 1;
+	scale: 1;
+}
+.menu-nav a[aria-current='true'] {
+	color: var(--text);
+	font-weight: 600;
+}
+@media (hover: hover) {
+	.menu-nav a:hover,
+	.menu-cc:hover {
+		color: var(--text);
+	}
+}
+
+/* CD: capa redonda, brilho e furo */
+.disc {
+	position: relative;
+	display: block;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: #d9dbe0;
+	box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+.disc-face,
+.disc-light {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: 50%;
+}
+.disc-face img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.disc-light {
+	background: conic-gradient(from 18deg, rgb(255 255 255 / 0) 0 3%, rgb(255 255 255 / 0.5) 9%, rgb(255 255 255 / 0) 17% 27%, rgb(196 226 255 / 0.34) 33%, rgb(255 255 255 / 0) 41% 52%, rgb(255 255 255 / 0.5) 59%, rgb(255 255 255 / 0) 67% 78%, rgb(255 222 236 / 0.34) 84%, rgb(255 255 255 / 0) 92%);
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55);
+}
+.disc-hub {
+	position: absolute;
+	inset: 35%;
+	border-radius: 50%;
+	background: radial-gradient(circle closest-side, var(--hole, #f5f5f7) 0 38%, rgb(120 124 134 / 0.55) 40% 43%, rgb(255 255 255 / 0.62) 45% 94%, rgb(120 124 134 / 0.4) 97% 100%);
+}
+.disc-spin .disc-face {
+	animation: spin 7s linear infinite paused;
+}
+html[data-music='on'] .disc-spin .disc-face {
+	animation-play-state: running;
+}
+@keyframes spin {
+	to {
+		rotate: 360deg;
+	}
+}
+
+/* Pílula de música: um CD e as barras; ao tocar, abre-se num leitor. Tudo cresce com a mesma mola. */
+.island {
+	--w: 372px;
+	--d: 0s;
+	position: absolute;
+	left: calc(100% + 8px);
+	top: 0;
+	z-index: 2;
+	width: 108px;
+	height: 48px;
+	border-radius: 24px;
+	background: var(--island);
+	box-shadow:
+		0 0 0 0.5px var(--line),
+		0 8px 28px rgb(12 16 32 / 0.1),
+		0 26px 70px rgb(12 16 32 / 0);
+	overflow: hidden;
+	transition: 0.92s var(--spring-card);
+	transition-property: width, height, transform, border-radius, box-shadow;
+}
+.island-tap {
+	position: absolute;
+	inset: 0;
+	border-radius: 24px;
+}
+.island-tap:focus-visible {
+	outline-offset: -4px;
+}
+.island .disc {
+	--hole: var(--island);
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 62px;
+	transform: translate(9px, 9px) scale(0.484);
+	transform-origin: 0 0;
+	pointer-events: none;
+	transition: transform 0.92s var(--spring-card);
+}
+.island-bars {
+	position: absolute;
+	right: 24px;
+	top: 37px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 26px;
+	height: 24px;
+	transform: translate(10px, -22.4px) scale(0.78);
+	transform-origin: 100% 0;
+	pointer-events: none;
+	transition:
+		transform 0.92s var(--spring-card),
+		opacity 0.2s;
+}
+.island-bars i {
+	width: 3.4px;
+	height: 100%;
+	border-radius: 2px;
+	background: #0a84ff;
+	transform: scaleY(0.16);
+	transition: transform 0.3s;
+}
+html[data-music='on'] .island-bars i {
+	animation: bars 0.9s ease-in-out infinite alternate;
+}
+.island-bars i:nth-child(1) {
+	animation-delay: -0.2s !important;
+}
+.island-bars i:nth-child(2) {
+	animation-delay: -0.75s !important;
+}
+.island-bars i:nth-child(3) {
+	animation-delay: -0.45s !important;
+}
+.island-bars i:nth-child(4) {
+	animation-delay: -1.05s !important;
+}
+.island-bars i:nth-child(5) {
+	animation-delay: -0.6s !important;
+}
+@keyframes bars {
+	0% {
+		transform: scaleY(0.24);
+	}
+	45% {
+		transform: scaleY(0.95);
+	}
+	70% {
+		transform: scaleY(0.42);
+	}
+	100% {
+		transform: scaleY(0.78);
+	}
+}
+/* O conteúdo já está no seu sítio final: anda ao contrário da pílula e é ela que o destapa ao crescer. */
+.island-more {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: var(--w);
+	height: 186px;
+	transform: translateX(var(--open-x, 0px));
+	pointer-events: none;
+	transition: transform 0.92s var(--spring-card);
+}
+.island-more > * {
+	position: absolute;
+	opacity: 0;
+	transform: translateY(-10px);
+	transition:
+		opacity 0.06s,
+		transform 0s 0.1s;
+}
+.island-text {
+	left: 96px;
+	right: 66px;
+	top: 28px;
+	display: grid;
+	--d: 0.11s;
+}
+.island-text b {
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 22px;
+	letter-spacing: -0.02em;
+}
+.island-text small {
+	color: var(--text-2);
+	font-size: 15px;
+	line-height: 20px;
+	letter-spacing: -0.012em;
+}
+.island-text > * {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.island-line {
+	inset: 84px 14px auto;
+	display: grid;
+	grid-template-columns: 46px 1fr 46px;
+	align-items: center;
+	height: 40px;
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+	--d: 0.17s;
+}
+.island-keys {
+	inset: 124px 0 auto;
+	display: flex;
+	justify-content: center;
+	gap: clamp(8px, var(--w) * 0.4 - 120px, 24px);
+	--d: 0.2s;
+}
+.island-keys button {
+	display: grid;
+	place-items: center;
+	width: 50px;
+	height: 50px;
+	border-radius: 50%;
+	color: var(--text);
+}
+.island-keys .play svg {
+	width: 31px;
+	height: 31px;
+	fill: currentColor;
+}
+.island-keys .island-big {
+	position: absolute;
+	right: clamp(8px, var(--w) * 0.1 - 21px, 16px);
+	color: var(--text-2);
+}
+@media (hover: hover) {
+	.island-keys button:hover {
+		background: var(--fill);
+	}
+}
+.i-pause,
+html[data-music='on'] .i-play {
+	display: none;
+}
+html[data-music='on'] .i-pause {
+	display: block;
+}
+.island.open {
+	width: var(--w);
+	height: 186px;
+	border-radius: 42px;
+	box-shadow:
+		0 0 0 0.5px var(--line),
+		0 8px 28px rgb(12 16 32 / 0.1),
+		0 26px 70px rgb(12 16 32 / 0.24);
+	transform: translateX(var(--open-x, 0px));
+}
+/* Aberta, só a parte de cima (CD, título e barras) a fecha. */
+.island.open .island-tap {
+	bottom: auto;
+	height: 88px;
+	border-radius: 42px 42px 20px 20px;
+}
+.island.open .disc {
+	transform: translate(18px, 18px);
+}
+.island.open .island-bars {
+	transform: none;
+}
+.island.open .island-more {
+	transform: none;
+}
+.island.open .island-text {
+	pointer-events: none;
+}
+.island.open .island-more > :not(.island-text) {
+	pointer-events: auto;
+}
+.island.open .island-more > * {
+	opacity: 1;
+	transform: none;
+	transition:
+		opacity 0.12s var(--d),
+		transform 0.26s cubic-bezier(0.3, 0.5, 0.4, 1) var(--d);
+}
+
+/* Barra de posição de uma música */
+.seek {
+	--v: 0;
+	width: 100%;
+	min-width: 0;
+	height: 40px;
+	margin: 0;
+	-webkit-appearance: none;
+	appearance: none;
+	background: linear-gradient(90deg, var(--text) calc(var(--v) * 100%), var(--fill-2) 0) 0 50% / 100% 6px no-repeat;
+	border-radius: 3px;
+	cursor: pointer;
+}
+.seek::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow:
+		0 0 0 0.5px rgb(0 0 0 / 0.14),
+		0 2px 6px rgb(12 16 32 / 0.28);
+	opacity: 0;
+	transition: opacity 0.2s;
+}
+.seek::-moz-range-thumb {
+	width: 16px;
+	height: 16px;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 2px 6px rgb(12 16 32 / 0.28);
+	opacity: 0;
+	transition: opacity 0.2s;
+}
+.seek:is(:hover, :focus-visible, :active)::-webkit-slider-thumb {
+	opacity: 1;
+}
+.seek:is(:hover, :focus-visible, :active)::-moz-range-thumb {
+	opacity: 1;
+}
+
+/* Lado direito */
+.menu-side {
+	justify-self: end;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	height: 44px;
+}
+.menu-cc {
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 44px;
+	border-radius: 22px;
+	color: var(--text);
+}
+/* Em ecrãs largos, é a hora que abre o Centro de Controlo; nos outros, o ícone. */
+.menu-time {
+	height: 44px;
+	border-radius: 14px;
+}
+@media (min-width: 1200px) and (min-height: 481px) {
+	.menu-cc {
+		display: none;
+	}
+}
+/* No tablet, o Centro de Controlo não tem lugar na barra: aparece quando se chega lá com o teclado. */
+@media (min-width: 768px) and (max-width: 1199px) and (min-height: 481px) {
+	.menu-cc:not(:focus-visible) {
+		position: absolute;
+		right: 100%;
+		opacity: 0;
+		pointer-events: none;
+	}
+}
+.menu-clock {
+	font-size: 14px;
+	font-weight: 500;
+	white-space: pre;
+	font-variant-numeric: tabular-nums;
+}
+.sky {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+}
+.sky-face {
+	position: relative;
+	display: block;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	background: var(--fill);
+	overflow: hidden;
+	transition: background-color 0.3s;
+}
+.sky-sun {
+	position: absolute;
+	inset: 5px;
+	width: 20px;
+	height: 20px;
+	fill: #ff9500;
+	transition: rotate 0.6s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+.sky-moon {
+	position: absolute;
+	inset: 7.5px;
+	border-radius: 50%;
+	background: #0b0b0d;
+	transform: translate(var(--off, 20px, -15px));
+	transition: transform 0.42s cubic-bezier(0.5, 0, 0.3, 1);
+}
+.moon-in .sky-moon,
+html[data-theme='dark']:not(.moon-out) .sky-moon {
+	transform: none;
+}
+.moon-out .sky-moon {
+	transform: translate(var(--off-out, -20px, 15px));
+}
+html[data-theme='dark'] .sky-face {
+	background: #2a2622;
+	overflow: visible;
+}
+html[data-theme='dark'].moon-out .sky-face {
+	overflow: hidden;
+}
+/* Em modo escuro fica a coroa dourada à volta da lua. */
+html[data-theme='dark']:not(.moon-out) .sky-sun {
+	opacity: 0;
+}
+html[data-theme='dark']:not(.moon-out) .sky-moon {
+	background: #050506;
+	box-shadow:
+		0 0 0 1.5px #ffe7b3,
+		0 0 5px 2px rgb(255 196 92 / 0.85),
+		0 0 12px 4px rgb(255 170 60 / 0.4);
+}
+@media (hover: hover) {
+	.sky:hover .sky-sun {
+		rotate: 45deg;
+	}
+}
+.lang {
+	position: relative;
+	display: flex;
+	margin-left: 0;
+	padding: 2px;
+	border-radius: 15px;
+	background: var(--fill);
+}
+.lang-knob {
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 34px;
+	height: 26px;
+	border-radius: 13px;
+	background: var(--surface);
+	box-shadow:
+		0 0 0 0.5px rgb(0 0 0 / 0.05),
+		0 2px 6px rgb(12 16 32 / 0.14);
+	transform: translateX(2px);
+	transition: transform 0.45s var(--spring);
+}
+html[data-theme='dark'] .lang-knob {
+	background: #636366;
+}
+html[lang^='en'] .lang-knob,
+.lang[data-to='en'] .lang-knob {
+	transform: translateX(38px);
+}
+.lang[data-to='pt'] .lang-knob {
+	transform: translateX(2px);
+}
+.lang a {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 38px;
+	height: 26px;
+	color: #636368;
+	font-size: 12.5px;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+}
+:where(html[data-theme='dark']) .lang a {
+	color: var(--text-2);
+}
+/* A área de toque é maior do que o botão desenhado. */
+.lang a::after {
+	content: '';
+	position: absolute;
+	inset: -9px 0;
+}
+.lang a[aria-current='true'] {
+	color: var(--text);
+}
+@media (max-width: 1199px) {
+	.menu-time {
+		display: none;
+	}
+}
+@media (max-width: 767px), (max-height: 480px) {
+	.menu {
+		grid-template-columns: 44px 1fr 44px;
+		gap: 0;
+		padding: 0 12px;
+	}
+	.menu-home {
+		width: 44px;
+		justify-content: center;
+	}
+	.menu-home .avatar {
+		width: 34px;
+		height: 34px;
+	}
+	.menu-home b,
+	.lang,
+	.sky {
+		display: none;
+	}
+	.menu-mid {
+		justify-self: center;
+		margin-right: 56px;
+	}
+	.menu-time {
+		display: none;
+	}
+	.island {
+		width: 48px;
+	}
+	.island:not(.open) .island-bars {
+		opacity: 0;
+	}
+	.menu-nav {
+		padding: 0 4px;
+	}
+	.menu-nav a {
+		font-size: 14px;
+	}
+	.menu-nav a > span {
+		padding: 0 9.5px;
+	}
+	.menu-mark {
+		left: 4px;
+	}
+	.menu-side {
+		margin-right: -5px;
+	}
+	.menu-cc {
+		width: 54px;
+	}
+}
+
+@media (max-width: 767px) and (min-height: 481px) {
+	.menu.compact .menu-nav a {
+		width: 46px;
+	}
+}
+@media (max-width: 372px) {
+	.menu-cc {
+		width: 46px;
+	}
+}
+/* Sem JavaScript: ficam os links; o que não funciona sai do menu. */
+html:not(.js) :is(.island, .sky, .menu-time, .cc-mode, .cc-motion, .cc-toggle, .cc-seg:has(button)),
+html:not(.js) .cc-tile:has(.cc-seg button) {
+	display: none;
+}
+@media (max-width: 767px), (max-height: 480px) {
+	html:not(.js) .menu-mid {
+		margin-right: 0;
+	}
+}
+@media (max-height: 480px) {
+	.menu-nav a {
+		font-size: 14.4px;
+	}
+}
+
+/* Sobre a paisagem, os dois lados ganham uma pílula de vidro. */
+.menu-home,
+.menu-side {
+	position: relative;
+}
+.menu-home::before,
+.menu-side::before {
+	content: '';
+	position: absolute;
+	inset: 0 -14px 0 -7px;
+	z-index: -1;
+	border-radius: 22px;
+	background: var(--glass);
+	box-shadow: var(--glass-edge);
+	-webkit-backdrop-filter: blur(26px) saturate(1.8);
+	backdrop-filter: blur(26px) saturate(1.8);
+	opacity: 0;
+	transition: opacity 0.35s;
+}
+.menu-side::before {
+	inset: 0 -5px 0 -10px;
+}
+.menu.on-wall .menu-home::before,
+.menu.on-wall .menu-side::before,
+html:is(.page-case, .page-other) .menu-home::before,
+html:is(.page-case, .page-other) .menu-side::before {
+	opacity: 1;
+}
+@media (max-width: 767px), (max-height: 480px) {
+	.menu-home::before,
+	.menu-side::before {
+		inset: 0;
+	}
+}
+
+/* Centro de Controlo */
+.cc {
+	position: fixed;
+	inset: auto;
+	margin: 0;
+	padding: 12px;
+	border: 0;
+	border-radius: 28px;
+	color: var(--text);
+	display: none;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+	opacity: 0;
+	transform: translateY(-8px) scale(0.96);
+	transform-origin: top center;
+	transition:
+		opacity 0.25s,
+		transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1),
+		display 0.35s allow-discrete,
+		overlay 0.35s allow-discrete;
+}
+.cc:popover-open {
+	display: grid;
+	opacity: 1;
+	transform: none;
+}
+@starting-style {
+	.cc:popover-open {
+		opacity: 0;
+		transform: translateY(-8px) scale(0.96);
+	}
+}
+.cc-tile {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 64px;
+	padding: 10px 12px;
+	border-radius: 20px;
+	background: var(--surface);
+	box-shadow: 0 0 0 0.5px var(--line);
+	text-align: left;
+}
+.cc-wide {
+	grid-column: 1 / -1;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 8px;
+	min-height: 0;
+}
+.cc-label {
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+}
+.cc-seg {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 4px;
+	padding: 3px;
+	border-radius: 14px;
+	background: var(--fill);
+}
+.cc-seg > * {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 40px;
+	border-radius: 11px;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--text-2);
+}
+.cc-seg > [aria-pressed='true'],
+.cc-seg > [aria-current='true'] {
+	background: var(--surface);
+	color: var(--text);
+	box-shadow: 0 1px 4px rgb(12 16 32 / 0.14);
+}
+.cc-dot {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: var(--fill);
+	color: var(--text-2);
+	transition:
+		background-color 0.25s,
+		color 0.25s;
+}
+.cc-toggle[aria-pressed='true'] .cc-dot,
+.cc-cv .cc-dot {
+	background: var(--blue);
+	color: #fff;
+}
+.cc-tile b {
+	display: block;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.25;
+}
+.cc-tile small {
+	display: block;
+	color: var(--text-2);
+	font-size: 12.5px;
+}
+.cc-cv {
+	grid-column: 1 / -1;
+}
+
+/* As linhas do telemóvel */
+.cc-row {
+	display: none;
+}
+@media (max-width: 767px), (max-height: 480px) {
+	.cc {
+		grid-template-columns: 1fr;
+		gap: 8px;
+		padding: 10px;
+		border-radius: 39px;
+		transform: scale(0.4);
+		transform-origin: var(--ox, 90%) -10px;
+		transition:
+			opacity 0.16s,
+			transform 0.22s ease-in,
+			display 0.22s allow-discrete,
+			overlay 0.22s allow-discrete;
+	}
+	.cc:popover-open {
+		transition:
+			opacity 0.12s,
+			transform 0.5s var(--spring-pop),
+			display 0.5s allow-discrete,
+			overlay 0.5s allow-discrete;
+	}
+	@starting-style {
+		.cc:popover-open {
+			opacity: 0;
+			transform: scale(0.4);
+		}
+	}
+	.cc-tile {
+		display: none;
+	}
+	.cc-row {
+		position: relative;
+		display: flex;
+		align-items: center;
+		height: 48px;
+		border-radius: 24px;
+		background: var(--fill);
+		color: var(--text);
+		letter-spacing: -0.015em;
+	}
+	.cc-row b {
+		font-weight: 600;
+	}
+	.cc-mode {
+		gap: 12px;
+		height: 58px;
+		padding: 0 9px;
+		border-radius: 29px;
+		font-size: 16px;
+	}
+	.cc-mode .sky-face {
+		width: 40px;
+		height: 40px;
+		background: #fff;
+	}
+	.cc-mode .sky-sun {
+		inset: 7px;
+		width: 26px;
+		height: 26px;
+	}
+	.cc-mode .sky-moon {
+		--off: 30px, -22px;
+		--off-out: -30px, 22px;
+		inset: 10px;
+	}
+	html[data-theme='dark'] .cc-when-light,
+	html:not([data-theme='dark']) .cc-when-dark {
+		display: none;
+	}
+	.cc-lang a {
+		position: relative;
+		display: grid;
+		flex: 1;
+		place-items: center;
+		height: 100%;
+		border-radius: inherit;
+		color: var(--text-2);
+		font-size: 14px;
+		font-weight: 600;
+		letter-spacing: 0.01em;
+	}
+	.cc-lang a[aria-current='true'] {
+		color: var(--text);
+	}
+	.cc-knob {
+		position: absolute;
+		left: 4px;
+		top: 4px;
+		width: calc(50% - 8px);
+		height: 40px;
+		border-radius: 20px;
+		background: var(--surface);
+		box-shadow:
+			0 0 0 0.5px rgb(0 0 0 / 0.04),
+			0 3px 10px rgb(12 16 32 / 0.16);
+		transition: transform 0.45s var(--spring);
+	}
+	html[data-theme='dark'] .cc-knob {
+		background: #636366;
+	}
+	html[lang^='en'] .cc-knob,
+	.cc-lang[data-to='en'] .cc-knob {
+		transform: translateX(calc(100% + 8px));
+	}
+	.cc-lang[data-to='pt'] .cc-knob {
+		transform: none;
+	}
+	.cc-motion {
+		justify-content: space-between;
+		padding: 0 11px 0 18px;
+		font-size: 14px;
+	}
+	.cc-switch {
+		position: relative;
+		width: 44px;
+		height: 26px;
+		border-radius: 13px;
+		background: var(--fill-2);
+		transition: background-color 0.25s;
+	}
+	.cc-switch::before {
+		content: '';
+		position: absolute;
+		left: 2px;
+		top: 2px;
+		width: 22px;
+		height: 22px;
+		border-radius: 50%;
+		background: #fff;
+		box-shadow: 0 2px 5px rgb(0 0 0 / 0.2);
+		transition: transform 0.3s cubic-bezier(0.3, 1.2, 0.5, 1);
+	}
+	.cc-motion[aria-pressed='true'] .cc-switch {
+		background: var(--green);
+	}
+	.cc-motion[aria-pressed='true'] .cc-switch::before {
+		transform: translateX(18px);
+	}
+}
+
+/* Cursor "tu" */
+.you {
+	position: fixed;
+	inset: 0;
+	z-index: 120;
+	width: auto;
+	height: auto;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	overflow: visible;
+	background: none;
+	color: inherit;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 0.15s;
+}
+html.has-you .you {
+	opacity: 1;
+}
+html.has-you,
+html.has-you * {
+	cursor: none !important;
+}
+.you-arrow,
+.you-tag {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+.you-arrow {
+	overflow: visible;
+	fill: var(--blue);
+	stroke: #fff;
+	stroke-width: 1.6;
+	stroke-linejoin: round;
+	transform-origin: 1.5px 1.5px;
+	filter: drop-shadow(0 1px 2px rgb(0 40 110 / 0.35));
+	transition: scale 0.2s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.you-tag {
+	padding: 4px 10px 5px;
+	border-radius: 5px 13px 13px;
+	background: var(--blue);
+	color: #fff;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 17px;
+	letter-spacing: -0.006em;
+	white-space: nowrap;
+	box-shadow: 0 2px 8px rgb(0 40 110 / 0.28);
+	transition: scale 0.2s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.you.over .you-arrow {
+	scale: 1.15;
+}
+.you.down .you-arrow,
+.you.down .you-tag {
+	scale: 0.88;
+}
+@media (prefers-reduced-motion: reduce) {
+	.you-arrow,
+	.you-tag {
+		transition: none;
+	}
+}
+
+/* ---------- Eclipse (mudança de tema) ---------- */
+@property --er {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+.eclipse {
+	position: fixed;
+	inset: 0;
+	z-index: 150;
+	pointer-events: none;
+}
+.eclipse-dim {
+	position: absolute;
+	inset: 0;
+	background: rgb(12 14 26 / 0.27);
+	opacity: 0;
+}
+.eclipse-light .eclipse-dim {
+	background: rgb(255 236 200 / 0.07);
+}
+.eclipse-flare {
+	position: absolute;
+	left: calc(var(--x) - 150px);
+	top: calc(var(--y) - 150px);
+	width: 300px;
+	height: 300px;
+	background:
+		radial-gradient(circle, #fff 0 2.4%, rgb(255 240 204 / 0.95) 5%, rgb(255 206 124 / 0.5) 13%, rgb(255 190 96 / 0.16) 28%, transparent 46%),
+		linear-gradient(90deg, transparent 8%, rgb(255 238 196 / 0.8) 50%, transparent 92%) center / 100% 2px no-repeat,
+		linear-gradient(transparent 8%, rgb(255 238 196 / 0.8) 50%, transparent 92%) center / 2px 100% no-repeat;
+	opacity: 0;
+}
+html.eclipsing .eclipse {
+	view-transition-name: corona;
+}
+html.eclipsing::view-transition-old(root),
+html.eclipsing::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+html.eclipsing[data-theme='dark']::view-transition-old(root) {
+	filter: brightness(0.75);
+}
+html.eclipsing::view-transition-new(root) {
+	clip-path: circle(var(--er) at var(--ex) var(--ey));
+}
+html.eclipsing::view-transition-group(corona) {
+	background: radial-gradient(
+		circle at var(--ex) var(--ey),
+		transparent calc(var(--er) - 60px),
+		rgb(255 176 70 / 0.34) calc(var(--er) - 16px),
+		#fff7df calc(var(--er) - 2px),
+		#ffe9b8 calc(var(--er) + 2px),
+		rgb(255 206 130 / 0.6) calc(var(--er) + 14px),
+		rgb(255 200 120 / 0.24) calc(var(--er) + 52px),
+		transparent calc(var(--er) + 130px)
+	);
+}
+html.eclipsing::view-transition-old(corona) {
+	display: none;
+}
+html.eclipsing::view-transition-new(corona) {
+	animation: none;
+}
+
+/* ---------- Passagem entre páginas (ligada em Base.astro) ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 0.28s;
+}
+/* Na troca de idioma, a página antiga (já com o texto novo) espera pela nova e só depois sai. */
+html.lang-swap::view-transition-old(root) {
+	z-index: 1;
+	mix-blend-mode: normal;
+	animation: swap-hold 0.75s linear both;
+}
+html.lang-swap::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+@keyframes swap-hold {
+	0%,
+	70% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}

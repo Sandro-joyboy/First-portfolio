@@ -1,0 +1,108 @@
+---
+// A conversa final: respostas rápidas, reações e uma caixa para escrever ao Sandro.
+// Sem JavaScript, as respostas rápidas são ligações normais.
+import { getImage } from 'astro:assets';
+import avatar from '../../assets/fotos/avatar.webp';
+import wall from '../../assets/wallpaper/desktop.webp';
+import { profile, type Lang } from '../../data/profile';
+import { t } from '../../i18n/ui';
+import { iconBody } from '../../lib/icons';
+import BrandBadge from '../BrandBadge.astro';
+import Icon from '../Icon.astro';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const c = s.closing;
+const head = await getImage({ src: avatar, width: 192, format: 'webp', quality: 80 });
+const banner = await getImage({ src: wall, width: 860, format: 'webp', quality: 60 });
+const cvName = profile.cv.split('/').pop();
+const bare = (url: string) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
+const cards = [
+	{ id: 'linkedin', name: 'LinkedIn', href: profile.links.linkedin, line: profile.role[lang] },
+	{ id: 'instagram', name: 'Instagram', href: profile.links.instagram, line: profile.instagramHandle },
+	{ id: 'github', name: 'GitHub', href: profile.links.github, line: c.githubLine },
+] as const;
+
+const fill = (name: string) => iconBody(name).replace(/<path/g, '<path fill="currentColor"');
+const reactions = [
+	{ id: 'love', label: c.reactions.love, art: fill('heart') },
+	{ id: 'like', label: c.reactions.like, art: `${fill('thumbs-up')}<path d="M7.4 10v12" stroke="var(--surface)" stroke-width="1.6"/>` },
+	{ id: 'laugh', label: c.reactions.laugh, art: '<circle cx="12" cy="12" r="10" fill="currentColor"/><g fill="#fff"><circle cx="8.6" cy="9.6" r="1.5"/><circle cx="15.4" cy="9.6" r="1.5"/><path d="M6.8 13.4h10.4a5.2 5.2 0 0 1-10.4 0z"/></g>' },
+	{ id: 'wow', label: c.reactions.wow, art: '<g fill="currentColor"><path d="M6.2 3.2h4.2l-.7 11.6H6.9z"/><circle cx="8.3" cy="19" r="2.2"/><path d="M13.6 3.2h4.2l-.7 11.6h-2.8z"/><circle cx="15.7" cy="19" r="2.2"/></g>' },
+	{ id: 'ask', label: c.reactions.ask, art: '<path d="M7.2 8.2C7.4 5.1 9.5 3.4 12.2 3.4c2.900 0 5 1.800 5 4.500 0 4-4.700 4-4.700 7.300" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"/><circle cx="12.4" cy="20" r="2.1" fill="currentColor"/>' },
+];
+---
+
+<section class="scene closing" id="chat" data-closing aria-labelledby="titulo-chat">
+	<h2 class="sr-only" id="titulo-chat">{s.menu.chat}</h2>
+	<div class="talk" data-talk data-scrolls="chain">
+		<div class="chat-head" data-closing-head>
+			<span class="chat-face avatar"><img src={head.src} width="96" height="96" alt="" loading="lazy" /></span>
+			<div class="chat-who">
+				<b>{profile.name}</b>
+				<span><i class="online"></i>{s.chat.online}</span>
+			</div>
+		</div>
+		<div class="thread closing-thread" data-thread role="log">
+			<div class="bubble them" data-c1><span>{c.first}</span></div>
+			<div class="bubble them tail" data-c2><span>{c.second}</span></div>
+		</div>
+		<div class="chips" data-chips>
+			<a class="chip" data-chip="cv" href={profile.cv} download>{c.cvChip}</a>
+			{cards.map((card) => <a class="chip" data-chip={card.id} href={card.href} target="_blank" rel="noopener me">{card.name}</a>)}
+			<a class="chip" data-chip="mail" href={`mailto:${profile.email}`}>{c.mailChip}</a>
+		</div>
+	</div>
+	<form class="composer" data-composer data-mail={profile.email} data-subject={c.subject}>
+		<label class="sr-only" for="mensagem">{c.placeholder}</label>
+		<textarea id="mensagem" name="mensagem" rows="1" autocomplete="off" maxlength="600" enterkeyhint="send" placeholder={c.placeholder}></textarea>
+		<button class="send" type="submit" aria-label={c.send}><Icon name="arrow-up" size={20} stroke={2.6} /></button>
+	</form>
+	<div class="reactions" data-reactions role="group" aria-label={c.reactions.title} data-given={c.reactions.given} hidden>
+		{
+			reactions.map((r, i) => (
+				<button type="button" data-reaction={r.id} aria-label={r.label} title={r.label} style={`--i:${i}`}>
+					<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke-linejoin="round" aria-hidden="true" set:html={r.art} />
+				</button>
+			))
+		}
+	</div>
+
+	<template data-tpl="react">
+		<button type="button" class="react" aria-label={c.react}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" set:html={fill('heart')} /></button>
+	</template>
+	<template data-tpl="me"><div class="bubble me tail extra"><span></span></div></template>
+	<template data-tpl="typing"><div class="bubble them typing tail extra"><span class="dots"><i></i><i></i><i></i></span></div></template>
+	<template data-tpl="them"><div class="bubble them tail extra"><span></span></div></template>
+	<template data-tpl="cv">
+		<div class="bubble them tail link extra"><a href={profile.cv} download><Icon name="file-text" size={28} stroke={1.8} /><span>{cvName}</span></a></div>
+	</template>
+	<template data-tpl="mail">
+		<div class="bubble them tail link extra"><a href={`mailto:${profile.email}`}><Icon name="mail" size={28} stroke={1.8} /><span>{profile.email}</span></a></div>
+	</template>
+	{
+		cards.map((card) => (
+			<template data-tpl={card.id}>
+				<div class="bubble them tail link-card extra">
+					<a href={card.href} target="_blank" rel="noopener me">
+						<span class="lc-pic" aria-hidden="true">
+							<img class="lc-wall" src={banner.src} width="860" height="538" alt="" />
+							<span class="lc-face"><img src={head.src} width="84" height="84" alt="" /><BrandBadge name={card.id} size={34} /></span>
+							<span class="lc-who"><b>{profile.name}</b>{c.lines.map((line) => <span>{line}</span>)}</span>
+						</span>
+						<b class="lc-title">{profile.name} {c.on} {card.name}</b>
+						<span class="lc-line">{card.line}</span>
+						<span class="lc-url">{bare(card.href)}</span>
+					</a>
+				</div>
+			</template>
+		))
+	}
+	<template data-tpl="send">
+		<div class="bubble them tail link extra"><a href={`mailto:${profile.email}`}><Icon name="mail" size={28} stroke={1.8} /><span>{c.mailButton}</span></a></div>
+	</template>
+	<span hidden data-strings={JSON.stringify({ thanks: c.thanks })}></span>
+</section>

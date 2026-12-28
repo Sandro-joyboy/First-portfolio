@@ -1,0 +1,1025 @@
+/* As teclas da apresentação: a página transforma-se num telemóvel ou numa janela de navegador.
+   O movimento está em scripts/home/turn.ts; aqui estão os sítios onde tudo acaba. */
+:root {
+	--behind: linear-gradient(#d3d4da, #e5e6eb);
+}
+html[data-theme='dark'] {
+	--behind: linear-gradient(#303036, #232327);
+}
+
+/* ---------- Peças em voo ---------- */
+/* Os originais ficam escondidos enquanto as cópias voam entre o título e os ícones. */
+html:is(.flying, .on-phone) .hero :is(.hero-face, .key, [data-fly]),
+.device.flying [data-ph-slot] {
+	visibility: hidden;
+}
+.fliers {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	font-size: var(--hero-fs);
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.042em;
+	pointer-events: none;
+}
+.fliers > * {
+	--p: 1;
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: auto;
+	margin: 0;
+	will-change: transform;
+}
+.flier-word {
+	color: color-mix(in srgb, #fff var(--tone, 0%), var(--text));
+	line-height: normal;
+	white-space: nowrap;
+}
+/* A tecla endireita-se e perde a altura até ser um ícone; `--p` vai de 1 a 0. */
+.fliers .key {
+	--h: var(--p);
+}
+.fliers .key-body {
+	transform: translateY(calc(0.05em * var(--p))) rotateX(calc(24deg * var(--p)));
+	translate: none;
+	transition: none;
+}
+.fliers .key-wall {
+	transition: none;
+}
+.fliers .key-face {
+	border-radius: calc(22.5% + 6.5% * var(--p));
+	transform: translateZ(calc(var(--p) * 0.272em)) scale(calc(1 - 0.138 * var(--p)));
+	transition: none;
+}
+.fliers .key-face svg {
+	top: calc(20% - 7% * var(--p));
+}
+.fliers .key-shadow {
+	opacity: var(--p);
+	translate: none;
+	transition: none;
+}
+.fliers .hero-face {
+	border-width: calc(0.037em * var(--p));
+	border-radius: calc(22.5% + 1.5% * var(--p));
+	box-shadow: 0 0.11em 0.28em rgb(18 20 30 / calc(0.2 * var(--p)));
+}
+
+/* ---------- Telemóvel ---------- */
+.device {
+	position: fixed;
+	inset: 0;
+	width: 100vw;
+	height: 100dvh;
+	margin: 0;
+	overflow: hidden;
+	overflow: clip;
+	color: #fff;
+}
+.device:modal {
+	animation: fade 0.3s ease;
+}
+html.story:not([data-motion='off']) .device:modal {
+	animation: none;
+}
+.device::backdrop {
+	display: none;
+}
+.device-back {
+	position: absolute;
+	inset: 0;
+	background: var(--behind);
+}
+.phone-sim {
+	/* Largura do telemóvel, a partir da altura e das proporções da moldura (572 por 1182). */
+	--pw: calc(min(100svh - 22px, 980px) * 0.48393);
+	position: absolute;
+	inset: 0;
+	width: var(--pw);
+	aspect-ratio: 572 / 1182;
+	margin: auto;
+}
+.phone-shell {
+	position: absolute;
+	inset: 0.1% 1.05%;
+	overflow: hidden;
+	border: calc(var(--pw) * 0.03) solid #0b0b0d;
+	border-radius: calc(var(--pw) * 0.157);
+	box-shadow: 0 30px 70px rgb(20 22 34 / 0.22);
+}
+html[data-theme='dark'] .phone-shell {
+	box-shadow: 0 30px 70px rgb(0 0 0 / 0.45);
+}
+.device:not(.flying) .phone-shell {
+	background: linear-gradient(#8fb4ee, #1a4fae);
+}
+.phone-wall {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	object-fit: fill;
+}
+/* Da moldura só interessa o aro: a ilha é desenhada no ecrã, para se poder abrir. */
+.phone-frame {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 34% 2.6%, 66% 2.6%, 66% 7.4%, 34% 7.4%, 34% 2.6%);
+}
+.device-close {
+	position: absolute;
+	top: 22px;
+	left: calc(50% + min(100svh - 22px, 980px) * 0.24197 + 18px);
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: rgb(255 255 255 / 0.72);
+	color: #1d1d1f;
+	transition: background-color 0.2s;
+}
+html[data-theme='dark'] .device-close {
+	background: rgb(255 255 255 / 0.12);
+	color: #f5f5f7;
+}
+@media (hover: hover) {
+	.device-close:hover {
+		background: #fff;
+	}
+	html[data-theme='dark'] .device-close:hover {
+		background: rgb(255 255 255 / 0.2);
+	}
+}
+
+/* O ecrã: `--u` vale um píxel num iPhone de 397 de largura, e tudo o resto conta-se nisso. */
+.phone-screen {
+	position: absolute;
+	inset: 1.78% 4.2% 1.86% 4.02%;
+	overflow: hidden;
+	border-radius: 13.9% / 6.4%;
+	container-type: size;
+}
+.phone-screen > * {
+	--u: min(100cqw / 397, 100cqh / 676);
+}
+.phone-screen .ph-status {
+	height: calc(58 * var(--u));
+	padding: 0;
+	font-size: calc(17 * var(--u));
+	line-height: 1;
+	letter-spacing: -0.02em;
+	transition: color 0.25s;
+}
+.phone-screen .ph-status > b {
+	position: absolute;
+	top: calc(28 * var(--u));
+	left: calc(53 * var(--u));
+	translate: -50% -50%;
+}
+.phone-screen .ph-icons {
+	position: absolute;
+	top: calc(28 * var(--u));
+	right: calc(27 * var(--u));
+	gap: calc(4 * var(--u));
+	translate: 0 -50%;
+}
+.phone-screen .ph-icons svg {
+	height: calc(9.6 * var(--u));
+}
+.phone-screen .ph-island {
+	top: calc(12 * var(--u));
+	display: flex;
+	align-items: center;
+	gap: calc(7 * var(--u));
+	width: calc(124 * var(--u));
+	height: calc(35 * var(--u));
+	padding: 0 calc(15 * var(--u));
+	overflow: hidden;
+	border-radius: calc(18 * var(--u));
+	color: #fff;
+	font-size: calc(15 * var(--u));
+	white-space: nowrap;
+	transition: width 0.62s cubic-bezier(0.3, 1.28, 0.4, 1);
+}
+.ph-island > * {
+	opacity: 0;
+	transition: opacity 0.16s;
+}
+.ph-island i {
+	flex: none;
+	width: calc(7.5 * var(--u));
+	height: calc(7.5 * var(--u));
+	border-radius: 50%;
+	background: #30d158;
+}
+.ph-island strong {
+	flex: 1;
+	font-weight: 600;
+}
+.ph-island small {
+	color: #98989f;
+	font-size: calc(14.5 * var(--u));
+}
+.ph-status.talk .ph-island {
+	width: calc(222 * var(--u));
+}
+.ph-status.talk .ph-island > * {
+	opacity: 1;
+	transition: opacity 0.3s 0.18s;
+}
+
+/* Ecrã principal */
+.ph-home {
+	--left: calc(50cqw - 172.5 * var(--u));
+	position: absolute;
+	inset: 0;
+	transition:
+		scale 0.5s cubic-bezier(0.2, 0.9, 0.3, 1),
+		opacity 0.3s;
+}
+.phone-screen.in-app .ph-home {
+	opacity: 0;
+	scale: 0.92;
+}
+.ph-widgets {
+	position: absolute;
+	top: calc(67 * var(--u));
+	left: var(--left);
+	display: flex;
+	gap: calc(15 * var(--u));
+}
+.ph-widget {
+	position: relative;
+	flex: none;
+	width: calc(165 * var(--u));
+	height: calc(165 * var(--u));
+	overflow: hidden;
+	border-radius: calc(26 * var(--u));
+	box-shadow: 0 calc(5 * var(--u)) calc(18 * var(--u)) rgb(8 20 48 / 0.16);
+}
+.ph-map b {
+	position: absolute;
+	top: calc(9 * var(--u));
+	left: calc(9 * var(--u));
+	display: grid;
+	place-items: center;
+	height: calc(25 * var(--u));
+	padding: 0 calc(10 * var(--u));
+	border-radius: calc(13 * var(--u));
+	background: rgb(255 255 255 / 0.92);
+	color: #1d1d1f;
+	font-size: calc(12.5 * var(--u));
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+.ph-map .map-dot {
+	width: calc(17 * var(--u));
+	height: calc(17 * var(--u));
+	margin: calc(-8.5 * var(--u)) 0 0 calc(-8.5 * var(--u));
+}
+.ph-cal {
+	padding: calc(15 * var(--u)) calc(16 * var(--u));
+	background: #fff;
+	color: #1d1d1f;
+	line-height: 1;
+}
+.ph-cal small {
+	display: block;
+	color: #e0251b;
+	font-size: calc(12.8 * var(--u));
+	font-weight: 600;
+	letter-spacing: -0.005em;
+}
+.ph-cal small::first-letter {
+	text-transform: uppercase;
+}
+.ph-cal b {
+	display: block;
+	margin: calc(7 * var(--u)) 0 0 calc(-2 * var(--u));
+	font-size: calc(46 * var(--u));
+	font-weight: 500;
+	line-height: 1;
+	letter-spacing: -0.045em;
+}
+.ph-cal-dots {
+	position: absolute;
+	right: calc(18 * var(--u));
+	bottom: calc(14 * var(--u));
+	left: calc(16 * var(--u));
+	display: grid;
+	grid-template-columns: repeat(7, calc(7.6 * var(--u)));
+	justify-content: space-between;
+	row-gap: calc(4.6 * var(--u));
+}
+.ph-cal-dots i {
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: #a2a2a8;
+}
+.ph-cal-dots .today {
+	scale: 1.22;
+	background: #ff3b30;
+}
+.ph-cal-dots .next {
+	background: #e2e2e7;
+}
+.ph-apps {
+	position: absolute;
+	top: calc(265 * var(--u));
+	left: var(--left);
+	display: grid;
+	grid-template-columns: repeat(4, calc(63 * var(--u)));
+	grid-auto-rows: calc(97.5 * var(--u));
+	column-gap: calc(31 * var(--u));
+}
+.ph-apps button {
+	display: grid;
+	justify-items: center;
+	width: 100%;
+	color: #fff;
+}
+.ph-ico {
+	position: relative;
+	display: block;
+	width: calc(63 * var(--u));
+	height: calc(63 * var(--u));
+	border-radius: 22.5%;
+	box-shadow: 0 calc(3 * var(--u)) calc(9 * var(--u)) rgb(8 20 48 / 0.2);
+}
+.ph-ico svg,
+.ph-dock svg {
+	width: 100%;
+	height: 100%;
+}
+.ph-ico,
+.ph-dock > * {
+	transition: scale 0.32s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.ph-apps button:active .ph-ico,
+.ph-dock > :active {
+	scale: 0.88;
+}
+.ph-me {
+	overflow: hidden;
+	background: linear-gradient(#a7b0c2, #7f899d);
+}
+.ph-me img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.ph-key {
+	background: linear-gradient(#5b5b61, #2c2c30 62%, #1e1e21);
+}
+.ph-key-blue {
+	background: linear-gradient(#5ab2ff, #1f82f5 58%, #0a6cec);
+}
+.ph-key svg {
+	position: absolute;
+	top: 20%;
+	left: 20%;
+	width: 60%;
+	height: 60%;
+}
+.ph-name {
+	margin-top: calc(5.5 * var(--u));
+	font-size: calc(12.6 * var(--u));
+	font-weight: 500;
+	line-height: 1.2;
+	letter-spacing: -0.008em;
+	white-space: nowrap;
+	text-shadow: 0 calc(0.5 * var(--u)) calc(3 * var(--u)) rgb(6 18 48 / 0.42);
+}
+.ph-dock {
+	position: absolute;
+	bottom: calc(16 * var(--u));
+	left: calc(50cqw - 186.5 * var(--u));
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: calc(373 * var(--u));
+	height: calc(94 * var(--u));
+	padding: 0 calc(14 * var(--u));
+	border-radius: calc(38 * var(--u));
+	background: rgb(255 255 255 / 0.28);
+	box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.34);
+	-webkit-backdrop-filter: blur(20px) saturate(1.5);
+	backdrop-filter: blur(20px) saturate(1.5);
+}
+.ph-dock > * {
+	width: calc(64 * var(--u));
+	height: calc(64 * var(--u));
+}
+.ph-bar {
+	position: absolute;
+	bottom: 0;
+	left: 50%;
+	z-index: 6;
+	width: calc(163 * var(--u));
+	height: max(24px, 22 * var(--u));
+	translate: -50% 0;
+	touch-action: none;
+}
+.phone-screen.in-app .ph-bar {
+	height: max(34px, 34 * var(--u));
+}
+.ph-bar::before {
+	content: '';
+	position: absolute;
+	bottom: calc(7.5 * var(--u));
+	left: 50%;
+	width: calc(133 * var(--u));
+	height: calc(5 * var(--u));
+	border-radius: calc(3 * var(--u));
+	background: #fff;
+	translate: -50% 0;
+	transition: background-color 0.25s;
+}
+.phone-screen.in-app:not(.tone-dark) .ph-bar::before {
+	background: #1d1d1f;
+}
+.phone-screen :focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+	border-radius: calc(16 * var(--u));
+}
+.phone-screen.in-app:not(.tone-dark) :focus-visible {
+	outline-color: var(--blue);
+}
+
+/* As apps */
+.ph-view {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	transform-origin: 0 0;
+	background: #fff;
+	color: #1d1d1f;
+	font-size: calc(16 * var(--u));
+	scrollbar-width: none;
+}
+.ph-view::-webkit-scrollbar {
+	display: none;
+}
+/* Uma vista inteira com o foco: o contorno fica por dentro do ecrã. */
+.phone-screen .ph-view:focus-visible {
+	outline-offset: -4px;
+	border-radius: inherit;
+}
+.ph-view .app-art {
+	position: absolute;
+	inset: 0;
+	z-index: 9;
+	transform-origin: 50% 0;
+	background: var(--art, #fff);
+	pointer-events: none;
+}
+[data-ph-view='nillaris'] {
+	--art: #f1efff;
+}
+[data-ph-view='lazy'] {
+	--art: #0e0f0f;
+}
+[data-ph-view='nuvi'] {
+	--art: linear-gradient(#6ab9ff, #bfe2ff);
+}
+[data-ph-view='maps'] {
+	--art: linear-gradient(#f1ede4 50%, #a6d8fb);
+}
+[data-ph-view='notes'] {
+	--art: linear-gradient(#ffd64a 28%, #fbfaf6 0);
+}
+[data-ph-view='music'] {
+	--art: linear-gradient(#ff6a86, #f8234b);
+}
+[data-ph-view='weather'] {
+	--art: linear-gradient(#3b8cf5, #82c3ff);
+}
+.ph-view .app-art svg {
+	width: 100%;
+	height: 100%;
+}
+.ph-site {
+	background: var(--top, #fff);
+}
+/* Como no Safari do iPhone: a página passa por baixo de uma barra da cor do topo do site. */
+.ph-site::before {
+	content: '';
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: block;
+	height: calc(54 * var(--u));
+	background: var(--top, #fff);
+}
+.ph-site img {
+	width: 100%;
+	height: auto;
+}
+.ph-link {
+	position: sticky;
+	bottom: calc(40 * var(--u));
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: calc(7 * var(--u));
+	width: max-content;
+	margin: calc(-88 * var(--u)) auto calc(40 * var(--u));
+	padding: 0 calc(22 * var(--u));
+	height: calc(48 * var(--u));
+	border-radius: calc(24 * var(--u));
+	background: rgb(20 20 24 / 0.8);
+	color: #fff;
+	font-size: calc(16 * var(--u));
+	font-weight: 600;
+	-webkit-backdrop-filter: blur(14px);
+	backdrop-filter: blur(14px);
+}
+.ph-photos,
+.ph-notes {
+	padding: calc(64 * var(--u)) calc(16 * var(--u)) calc(56 * var(--u));
+}
+.ph-photos h3,
+.ph-notes h3 {
+	margin-bottom: calc(14 * var(--u));
+	font-size: calc(32 * var(--u));
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.026em;
+}
+.ph-photos {
+	padding-inline: 0;
+}
+.ph-photos h3 {
+	padding-inline: calc(16 * var(--u));
+}
+.ph-photos ul {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 2px;
+}
+.ph-photos img {
+	width: 100%;
+	aspect-ratio: 1;
+	object-fit: cover;
+}
+.ph-notes-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: calc(12 * var(--u));
+}
+.ph-notes .sticky {
+	min-height: 0;
+	aspect-ratio: 1;
+	padding: calc(14 * var(--u)) calc(15 * var(--u));
+	overflow: hidden;
+	border-radius: calc(14 * var(--u));
+	font-size: calc(13.4 * var(--u));
+	line-height: 1.36;
+}
+.ph-notes .sticky h4 {
+	margin-bottom: calc(5 * var(--u));
+	font-size: calc(16 * var(--u));
+}
+.ph-maps .map-dot {
+	width: calc(22 * var(--u));
+	height: calc(22 * var(--u));
+	margin: calc(-11 * var(--u)) 0 0 calc(-11 * var(--u));
+}
+.ph-maps .map-credit {
+	bottom: calc(36 * var(--u));
+	font-size: max(10px, 11 * var(--u));
+}
+.ph-music {
+	overflow: hidden;
+	background: #202330;
+	color: #fff;
+}
+.ph-music-back {
+	position: absolute;
+	inset: -20%;
+	width: 140%;
+	max-width: none;
+	height: 140%;
+	object-fit: cover;
+	filter: blur(44px) saturate(1.3) brightness(0.52);
+}
+.ph-music-cover {
+	position: absolute;
+	top: calc(112 * var(--u));
+	left: calc(50% - 158 * var(--u));
+	width: calc(316 * var(--u));
+	height: calc(316 * var(--u));
+	border-radius: calc(16 * var(--u));
+	box-shadow: 0 calc(18 * var(--u)) calc(44 * var(--u)) rgb(0 0 0 / 0.34);
+	transition: scale 0.6s cubic-bezier(0.3, 1.3, 0.4, 1);
+}
+html:not([data-music='on']) .ph-music-cover {
+	scale: 0.86;
+}
+.ph-music-more {
+	position: absolute;
+	right: calc(50% - 158 * var(--u));
+	bottom: calc(92 * var(--u));
+	left: calc(50% - 158 * var(--u));
+}
+.ph-music-text b,
+.ph-music-text span {
+	display: block;
+	line-height: 1.25;
+}
+.ph-music-text b {
+	font-size: calc(22 * var(--u));
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+.ph-music-text span {
+	color: rgb(255 255 255 / 0.78);
+	font-size: calc(18 * var(--u));
+}
+.ph-music input {
+	--v: 0;
+	display: block;
+	width: 100%;
+	height: calc(30 * var(--u));
+	margin: calc(12 * var(--u)) 0 0;
+	-webkit-appearance: none;
+	appearance: none;
+	background: linear-gradient(90deg, #fff calc(var(--v) * 100%), rgb(255 255 255 / 0.3) 0) 0 50% / 100% calc(6 * var(--u)) no-repeat;
+	cursor: pointer;
+}
+.ph-music input::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	width: calc(20 * var(--u));
+	height: calc(20 * var(--u));
+	opacity: 0;
+}
+.ph-music input::-moz-range-thumb {
+	opacity: 0;
+}
+.ph-music-time {
+	display: flex;
+	justify-content: space-between;
+	color: rgb(255 255 255 / 0.78);
+	font-size: calc(12.5 * var(--u));
+	font-variant-numeric: tabular-nums;
+}
+.ph-music-keys {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: calc(38 * var(--u));
+	margin-top: calc(10 * var(--u));
+}
+.ph-music-keys button {
+	display: grid;
+	place-items: center;
+	width: calc(56 * var(--u));
+	height: calc(56 * var(--u));
+	border-radius: 50%;
+	transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.ph-music-keys button:active {
+	scale: 0.86;
+}
+.ph-music-keys svg {
+	width: calc(36 * var(--u));
+	height: auto;
+	fill: currentColor;
+}
+.ph-music-keys .play svg {
+	width: calc(44 * var(--u));
+}
+.ph-weather {
+	padding-top: calc(96 * var(--u));
+	background: linear-gradient(#1c6fd6, #57a5ec);
+	color: #fff;
+	text-align: center;
+}
+.ph-wx-place {
+	font-size: calc(32 * var(--u));
+	font-weight: 500;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+}
+.ph-wx-temp {
+	margin-left: 0.2em;
+	font-size: calc(98 * var(--u));
+	font-weight: 200;
+	line-height: 1.06;
+	letter-spacing: -0.04em;
+}
+.ph-wx-cond,
+.ph-wx-hl {
+	font-size: calc(19 * var(--u));
+	font-weight: 600;
+	line-height: 1.3;
+}
+.ph-wx-card {
+	margin: calc(34 * var(--u)) calc(18 * var(--u)) 0;
+	padding: calc(13 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u));
+	border-radius: calc(18 * var(--u));
+	background: rgb(10 62 138 / 0.42);
+	text-align: left;
+}
+.ph-wx-card > small {
+	display: block;
+	padding-bottom: calc(9 * var(--u));
+	border-bottom: 0.5px solid rgb(255 255 255 / 0.3);
+	font-size: calc(13 * var(--u));
+	font-weight: 500;
+}
+.ph-wx-card ul {
+	display: flex;
+	justify-content: space-between;
+	margin-top: calc(12 * var(--u));
+}
+.ph-wx-card li {
+	display: grid;
+	justify-items: center;
+	gap: calc(8 * var(--u));
+	font-size: calc(16 * var(--u));
+}
+.ph-wx-card li small {
+	font-size: calc(14 * var(--u));
+	font-weight: 600;
+}
+.ph-wx-card li b {
+	font-size: calc(18 * var(--u));
+	font-weight: 600;
+}
+.ph-wx-card .wx-ico {
+	width: calc(24 * var(--u));
+	height: calc(24 * var(--u));
+}
+
+/* Num telemóvel verdadeiro não há moldura: o ecrã é o próprio ecrã. */
+@media (max-width: 767px), (max-height: 480px) {
+	.phone-sim {
+		width: 100%;
+		height: 100%;
+		aspect-ratio: auto;
+	}
+	.phone-shell,
+	.phone-screen {
+		inset: 0;
+		border-radius: 0;
+	}
+	.phone-shell {
+		border-width: 0;
+	}
+	.phone-frame,
+	.device-close {
+		display: none;
+	}
+}
+/* Deitado, os widgets ficam ao lado das apps e a Dock ao meio. */
+@media (max-height: 480px) {
+	.phone-wall {
+		object-fit: cover;
+		object-position: 50% 42%;
+	}
+	.phone-screen > * {
+		--u: min(100cqw / 844, 100cqh / 390);
+	}
+	.phone-screen .ph-icons {
+		right: calc(56 * var(--u));
+	}
+	.ph-widgets {
+		top: calc(58 * var(--u));
+		left: calc(50cqw - 354 * var(--u));
+		gap: calc(14 * var(--u));
+	}
+	.ph-widget {
+		width: calc(162 * var(--u));
+		height: calc(162 * var(--u));
+	}
+	.ph-apps {
+		top: calc(55 * var(--u));
+		left: calc(50cqw + 26 * var(--u));
+		grid-template-columns: repeat(4, calc(54 * var(--u)));
+		grid-auto-rows: calc(78 * var(--u));
+		column-gap: calc(38 * var(--u));
+	}
+	.ph-ico {
+		width: calc(54 * var(--u));
+		height: calc(54 * var(--u));
+	}
+	.ph-name {
+		margin-top: calc(3 * var(--u));
+	}
+	.ph-dock {
+		bottom: calc(15 * var(--u));
+		height: calc(78 * var(--u));
+		padding: 0 calc(20 * var(--u));
+		border-radius: calc(32 * var(--u));
+	}
+	.ph-dock > * {
+		width: calc(58 * var(--u));
+		height: calc(58 * var(--u));
+	}
+	.ph-site img {
+		max-width: calc(480 * var(--u));
+		margin-inline: auto;
+	}
+	.ph-photos ul {
+		grid-template-columns: repeat(6, 1fr);
+	}
+	.ph-notes-grid {
+		grid-template-columns: repeat(4, 1fr);
+	}
+	.ph-music-cover {
+		top: calc(76 * var(--u));
+		left: calc(50% - 300 * var(--u));
+		width: calc(256 * var(--u));
+		height: calc(256 * var(--u));
+	}
+	.ph-music-more {
+		right: calc(50% - 300 * var(--u));
+		bottom: calc(80 * var(--u));
+		left: calc(50% + 4 * var(--u));
+	}
+	.ph-weather {
+		display: grid;
+		grid-template-columns: 1fr 1.15fr;
+		align-content: center;
+		align-items: start;
+		padding: calc(40 * var(--u)) calc(56 * var(--u)) calc(30 * var(--u));
+	}
+	.ph-weather > p {
+		grid-column: 1;
+	}
+	.ph-wx-card {
+		grid-area: 1 / 2 / 5;
+		align-self: center;
+		margin: 0;
+	}
+}
+
+/* ---------- Navegador ---------- */
+.web {
+	display: none;
+}
+html.story .web {
+	position: absolute;
+	inset: 0;
+	display: block;
+	visibility: hidden;
+}
+html.web-on .web {
+	visibility: visible;
+}
+/* A apresentação fica por cima da janela, mas só as suas peças recebem o rato. */
+html.web-on .hero {
+	transform-origin: 0 0;
+	pointer-events: none;
+}
+html.web-on .hero :is(a, button, .sticker-in) {
+	pointer-events: auto;
+}
+html.web-on .menu {
+	transform-origin: 50% 0;
+}
+.web-back {
+	position: absolute;
+	inset: 0;
+	background: var(--behind);
+}
+.web-win {
+	--seen: 172px;
+	--bar: 48px;
+	position: absolute;
+	overflow: hidden;
+	background: var(--page);
+	box-shadow:
+		0 0 0 0.5px rgb(0 0 0 / 0.06),
+		0 34px 80px rgb(24 28 44 / 0.17);
+}
+html[data-theme='dark'] .web-win {
+	box-shadow:
+		0 0 0 0.5px rgb(255 255 255 / 0.1),
+		0 34px 80px rgb(0 0 0 / 0.5);
+}
+.web-bar {
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: 1;
+	height: var(--bar);
+	border-bottom: 1px solid var(--line);
+	background: var(--surface);
+}
+.web-lights {
+	position: absolute;
+	top: 0;
+	left: 5px;
+	display: flex;
+	height: 100%;
+}
+.web-lights .light {
+	height: 100%;
+}
+.web-lights .light::before {
+	top: calc(50% - 7px);
+}
+.web-url {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	width: min(330px, 40%);
+	height: 30px;
+	border-radius: 9px;
+	background: var(--fill);
+	color: #636368;
+	font-size: 13px;
+	letter-spacing: -0.008em;
+	white-space: nowrap;
+	translate: -50% -50%;
+}
+:where(html[data-theme='dark']) .web-url {
+	color: var(--text-2);
+}
+.web-url .icon rect {
+	fill: currentColor;
+}
+.web-load {
+	position: absolute;
+	right: 0;
+	bottom: -1px;
+	left: 0;
+	height: 2px;
+	background: var(--blue);
+	transform-origin: 0 50%;
+}
+.web-covers {
+	position: absolute;
+	top: calc(100% - var(--seen));
+	right: 6.5%;
+	left: 6.5%;
+	display: flex;
+	gap: 1.9%;
+}
+.web-covers li {
+	flex: 1;
+	min-width: 0;
+}
+.web-covers a {
+	display: block;
+	overflow: hidden;
+	border-radius: 16px;
+	background: var(--fill);
+	transition: translate 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.web-covers img {
+	width: 100%;
+	aspect-ratio: 1.29;
+	object-fit: cover;
+}
+@media (hover: hover) {
+	.web-covers a:hover {
+		translate: 0 -8px;
+	}
+}
+@media (max-width: 767px), (max-height: 480px) {
+	.web-lights {
+		left: 4px;
+	}
+	.web-lights .light {
+		width: 34px;
+	}
+	.web-lights .light::before {
+		left: 10px;
+	}
+	.web-url {
+		width: 44%;
+		font-size: 13.5px;
+	}
+}
+@media (max-width: 767px) and (min-height: 481px) {
+	.web-url {
+		left: 58%;
+		width: min(212px, 55%);
+	}
+	.web-covers a {
+		height: calc(var(--seen) + 20px);
+		border-radius: 10px;
+	}
+	.web-covers img {
+		height: var(--seen);
+		aspect-ratio: auto;
+		object-position: var(--at) 50%;
+	}
+}

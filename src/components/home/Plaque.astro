@@ -1,0 +1,19 @@
+---
+// Placa desenhada para uma conquista ou etapa: selo, título e uma linha (não imita um certificado).
+import Icon from '../Icon.astro';
+
+interface Props {
+	tone: string;
+	icon: string;
+	big: string;
+	line?: string;
+}
+const { tone, icon, big, line } = Astro.props;
+---
+
+<div class={`plaque p-${tone}`}>
+	<Icon class="plaque-ghost" name={icon} size={24} stroke={1.1} />
+	<span class="plaque-seal"><Icon name={icon} size={24} stroke={1.6} /></span>
+	<b>{big}</b>
+	{line && <span class="plaque-line">{line}</span>}
+</div>

@@ -1,0 +1,20 @@
+---
+// Tecla 3D: camadas empilhadas fazem a parede, e a face fica por cima.
+import KeyGlyph from './KeyGlyph.astro';
+
+interface Props {
+	kind: 'dark' | 'blue';
+	target: 'brands' | 'apps';
+	label: string;
+}
+const { kind, target, label } = Astro.props;
+const layers = [0, 1, 2, 3, 4, 5, 6];
+---
+
+<button class={`key key-${kind}`} type="button" data-key={target} aria-label={label}>
+	<span class="key-shadow"></span>
+	<span class="key-body">
+		{layers.map((n) => <i class="key-wall" style={`--n:${n}`} />)}
+		<span class="key-face"><KeyGlyph name={target} /></span>
+	</span>
+</button>

@@ -1,0 +1,224 @@
+---
+// O que abre por cima da página toda: o telemóvel, as marcas e a pré-visualização rápida.
+import { getImage, Picture } from 'astro:assets';
+import avatar from '../../assets/fotos/avatar.webp';
+import lazyLogo from '../../assets/marcas/lazy.svg?raw';
+import mocoLogo from '../../assets/marcas/moco.svg?raw';
+import nillarisLogo from '../../assets/marcas/nillaris.svg?raw';
+import nuviCloud from '../../assets/marcas/nuvi.webp';
+import phoneWall from '../../assets/wallpaper/telemovel.webp';
+import MapStill from '../MapStill.astro';
+import { arts } from '../../data/arts';
+import { tracks } from '../../data/music';
+import { profile, type Lang } from '../../data/profile';
+import { projectPath, projects } from '../../data/projects';
+import { t } from '../../i18n/ui';
+import AppIcon from '../AppIcon.astro';
+import Icon from '../Icon.astro';
+import StatusBar from '../StatusBar.astro';
+import PlayIcon from '../PlayIcon.astro';
+import SkipIcon from '../SkipIcon.astro';
+import AppX from './AppX.astro';
+import KeyGlyph from './KeyGlyph.astro';
+import Lights from './Lights.astro';
+import WxIcon from './WxIcon.astro';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const colors = ['pink', 'blue', 'yellow', 'green'];
+const logos: Record<string, string> = { moco: mocoLogo, nillaris: nillarisLogo, lazy: lazyLogo };
+const cloud = await getImage({ src: nuviCloud, width: 360, format: 'webp' });
+const brandTiles = projects.filter((p) => ['moco', 'nuvi', 'nillaris', 'lazy'].includes(p.slug));
+const shotsOf = (slug: string) => projects.find((p) => p.slug === slug)!.shots.find((x) => x.frame === 'phone')!;
+const phoneApps = [
+	{ id: 'weather', label: s.phone.weather },
+	{ id: 'moco', label: 'Moco' },
+	{ id: 'nuvi', label: 'Nuvi' },
+	{ id: 'nillaris', label: 'Nillaris' },
+	{ id: 'lazy', label: 'Lazy' },
+	{ id: 'maps', label: s.phone.maps },
+	{ id: 'photos', label: s.phone.photos },
+	{ id: 'notes', label: s.phone.notes },
+	{ id: 'music', label: s.music.app },
+];
+const face = await getImage({ src: avatar, width: 192, format: 'webp', quality: 80 });
+const cd = await getImage({ src: tracks[0].cover, width: 340, format: 'webp', quality: 82 });
+const clock = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+---
+
+<dialog class="peek" id="peek" aria-labelledby="t-peek" tabindex="-1">
+	<header class="peek-bar">
+		<button type="button" class="peek-x" data-close aria-label={s.win.close}><Icon name="x" size={15} stroke={2.4} /></button>
+		<h2 id="t-peek" data-peek-title></h2>
+		<a class="peek-open" data-peek-open href={`#trabalho`}>{s.win.openProject}</a>
+	</header>
+	<div class="peek-pic" data-peek-pic></div>
+	<p class="peek-sum" data-peek-sum></p>
+	<button type="button" class="peek-nav peek-prev" data-peek-step="-1" aria-label={s.sheets.prev}><Icon name="chevron-left" size={22} stroke={2.1} /></button>
+	<button type="button" class="peek-nav peek-next" data-peek-step="1" aria-label={s.sheets.next}><Icon name="chevron-right" size={22} stroke={2.1} /></button>
+</dialog>
+
+<dialog class="device" id="app-phone" aria-label={s.phone.label} tabindex="-1">
+	<i class="device-back" data-device-back></i>
+	<div class="phone-sim" data-phone>
+		<div class="phone-shell" data-phone-shell>
+			<Picture src={phoneWall} formats={['avif']} fallbackFormat="webp" widths={[430, 720, 1000]} sizes="(max-width: 767px), (max-height: 480px) 100vw, 430px" alt="" loading="lazy" decoding="async" class="phone-wall" />
+		</div>
+		<div class="phone-screen" data-phone-screen>
+			<StatusBar live who={profile.name} state={s.chat.online} />
+			<div class="ph-home" data-ph-home>
+				<div class="ph-widgets">
+					<button type="button" class="ph-widget ph-map" data-ph-open="maps" aria-label={`${s.phone.maps}: Luanda`}>
+						<MapStill widths={[320, 480]} sizes="170px" alt="" />
+						<b>Luanda</b>
+						<i class="map-dot"></i>
+					</button>
+					<div class="ph-widget ph-cal" aria-hidden="true">
+						<small data-cal-wide></small>
+						<b data-cal-num></b>
+						<span class="ph-cal-dots" data-cal-dots></span>
+					</div>
+				</div>
+				<ul class="ph-apps">
+					{/* Os três primeiros são as peças do título, que voam até aqui (scripts/home/turn.ts). */}
+					<li>
+						<button type="button" data-ph-go="about" data-ph-slot="me" aria-label={s.phone.me}>
+							<span class="ph-ico ph-me"><img src={face.src} width="128" height="128" alt="" /></span>
+							<span class="ph-name">{profile.name}</span>
+						</button>
+					</li>
+					<li>
+						<button type="button" data-ph-go="brands" data-ph-slot="brands" aria-label={s.phone.brands}>
+							<span class="ph-ico ph-key"><KeyGlyph name="brands" /></span>
+							<span class="ph-name">{s.hero.brands}</span>
+						</button>
+					</li>
+					<li>
+						<button type="button" data-ph-go="home" data-ph-slot="apps" aria-label={s.phone.apps}>
+							<span class="ph-ico ph-key ph-key-blue"><KeyGlyph name="apps" /></span>
+							<span class="ph-name">{s.hero.apps}</span>
+						</button>
+					</li>
+					{
+						phoneApps.map((app) => (
+							<li>
+								<button type="button" data-ph-open={app.id}>
+									<span class="ph-ico"><AppIcon name={app.id} size={63} /></span>
+									<span class="ph-name">{app.label}</span>
+								</button>
+							</li>
+						))
+					}
+				</ul>
+				<div class="ph-dock">
+					<button type="button" data-ph-go="work" aria-label={s.dock.work}><AppIcon name="folder" size={64} /></button>
+					<button type="button" data-ph-go="chat" aria-label={s.phone.messages}><AppIcon name="chat" size={64} /></button>
+					<a href={`mailto:${profile.email}`} aria-label={s.phone.mail}><AppIcon name="mail" size={64} /></a>
+					<a href={profile.cv} download aria-label={s.dock.cv}><AppIcon name="cv" size={64} /></a>
+				</div>
+			</div>
+			{
+				['moco', 'nuvi', 'nillaris', 'lazy'].map((slug) => (
+					<section class="ph-view ph-site" data-scrolls data-ph-view={slug} data-tone={shotsOf(slug).tone} style={`--top:${shotsOf(slug).top}`} hidden>
+						<Picture src={shotsOf(slug).pic.image} formats={['avif']} fallbackFormat="webp" widths={[390, 780, 1170]} sizes="(max-width: 767px) 100vw, 400px" alt={shotsOf(slug).caption[lang]} loading="lazy" decoding="async" />
+						<a class="ph-link" href={projectPath(lang, slug)}>
+							{projects.find((p) => p.slug === slug)!.title}
+							<Icon name="arrow-right" size={15} stroke={2.4} />
+						</a>
+					</section>
+				))
+			}
+			<section class="ph-view ph-photos" data-scrolls data-ph-view="photos" aria-label={s.photos.title} tabindex="0" hidden>
+				<h3>{s.photos.library}</h3>
+				<ul>
+					{
+						arts.slice(0, 18).map((a) => (
+							<li>
+								<Picture src={a.image} formats={['avif']} fallbackFormat="webp" widths={[160, 280, 420]} sizes="(max-width: 767px) 33vw, 130px" alt={a.alt[lang]} loading="lazy" decoding="async" />
+							</li>
+						))
+					}
+				</ul>
+			</section>
+			<section class="ph-view ph-notes" data-scrolls data-ph-view="notes" aria-label={s.notes.title} tabindex="0" hidden>
+				<h3>{s.notes.title}</h3>
+				<div class="ph-notes-grid">
+					{
+						s.notes.items.map(([title, text], i) => (
+							<div class={`sticky c-${colors[i % 4]}`}>
+								<h4>{title}</h4>
+								<p>{text}</p>
+							</div>
+						))
+					}
+				</div>
+			</section>
+			<section class="ph-view ph-maps" data-ph-view="maps" hidden>
+				<MapStill widths={[640, 960]} sizes="620px" alt={s.widgets.mapAlt} />
+				<i class="map-dot"></i>
+				<small class="map-credit">{s.widgets.mapCredit}</small>
+			</section>
+			<section class="ph-view ph-music" data-ph-view="music" data-tone="dark" aria-label={s.music.app} hidden>
+				<img class="ph-music-back" src={cd.src} width="340" height="340" alt="" loading="lazy" data-music-cover />
+				<img class="ph-music-cover" src={cd.src} width="340" height="340" alt="" loading="lazy" data-music-cover />
+				<div class="ph-music-more">
+					<p class="ph-music-text">
+						<b data-music-title>{tracks[0].title}</b>
+						<span data-music-artist>{tracks[0].artist[lang]}</span>
+					</p>
+					<input type="range" min="0" max="1000" value="0" aria-label={s.music.seek} data-music-seek />
+					<p class="ph-music-time"><span data-music-time>0:00</span><span data-music-left>{clock(tracks[0].seconds)}</span></p>
+					<div class="ph-music-keys">
+						<button type="button" data-music-prev aria-label={s.music.prev}><SkipIcon back /></button>
+						<button type="button" class="play" data-music-toggle data-play={s.music.play} data-pause={s.music.pause} aria-label={s.music.play}><PlayIcon /></button>
+						<button type="button" data-music-next aria-label={s.music.next}><SkipIcon /></button>
+					</div>
+				</div>
+			</section>
+			<section class="ph-view ph-weather" data-ph-view="weather" data-tone="dark" hidden>
+				<p class="ph-wx-place">Luanda</p>
+				<p class="ph-wx-temp" data-ph-wx-temp>29°</p>
+				<p class="ph-wx-cond" data-ph-wx-cond>{s.weather.sunny}</p>
+				<p class="ph-wx-hl" data-ph-wx-hl></p>
+				<div class="ph-wx-card">
+					<small data-ph-wx-note={s.weather.label('#')}></small>
+					<ul>
+						{[0, 1, 2, 3, 4].map(() => <li data-ph-wx-hour><small></small><WxIcon kind="sun" /><b></b></li>)}
+					</ul>
+				</div>
+			</section>
+			<button type="button" class="ph-bar" data-ph-back data-label-close={s.phone.close} data-label-home={s.phone.home} aria-label={s.phone.close}></button>
+		</div>
+		<img class="phone-frame" src="/device-moldura.webp" width="572" height="1182" alt="" loading="lazy" />
+	</div>
+	<button type="button" class="device-close" data-close aria-label={s.phone.close}><Icon name="x" size={18} stroke={2.2} /></button>
+</dialog>
+
+<dialog class="app app-brands" id="app-brands" aria-labelledby="brands-title" tabindex="-1">
+	<header class="app-bar" data-bar>
+		<Lights lang={lang} />
+		<h2 id="brands-title">{s.brands.title}</h2>
+		<AppX lang={lang} />
+	</header>
+	<div class="app-body brands-body" data-scrolls>
+		<p class="brands-hint">{s.brands.hint}</p>
+		<ul class="brand-grid">
+			{
+				brandTiles.map((p) => (
+					<li>
+						<a class={`brand-tile b-${p.slug}`} href={projectPath(lang, p.slug)}>
+							<span class="brand-logo">{p.slug === 'nuvi' ? <img src={cloud.src} width="180" height="120" alt="" /> : <Fragment set:html={logos[p.slug]} />}</span>
+							<span class="brand-meta">
+								<b>{p.title}</b>
+								<small>{p.role[lang]}</small>
+							</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</dialog>

@@ -1,0 +1,1182 @@
+/* As apps no telemóvel: ecrã inteiro, título grande e a barra de baixo, como num iPhone.
+   Vem depois de apps.css. "Telemóvel" é até 767 px de largura, ou deitado (até 480 px de altura). */
+.app-x,
+.home-bar,
+.app-dim,
+.award-nav,
+.award-more {
+	display: none;
+}
+:root {
+	/* Mola sem ressalto (a mesma de scripts/home/zoom.ts). */
+	--calm-spring: linear(0, 0.054, 0.1707, 0.3062, 0.4377, 0.5547, 0.6536, 0.7344, 0.7989, 0.8494, 0.8884, 0.9181, 0.9407, 0.9576, 0.9702, 0.9796, 0.9865, 0.9916, 0.9953, 0.998, 1);
+}
+
+/* ---------- Uma arte em grande, dentro da app Fotos ---------- */
+.photos-back {
+	position: absolute;
+	left: 94px;
+	top: 8px;
+	z-index: 1;
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 36px;
+	border-radius: 12px;
+	color: var(--text-nav);
+	opacity: 0;
+	visibility: hidden;
+	transition:
+		opacity 0.2s,
+		visibility 0.2s,
+		background-color 0.2s;
+}
+.app-photos.deep .photos-back {
+	opacity: 1;
+	visibility: visible;
+}
+@media (hover: hover) {
+	.photos-back:hover {
+		background: var(--fill);
+		color: var(--text);
+	}
+}
+.app-photos :is(.photos-body, .photos-bar) {
+	transition:
+		opacity 0.2s,
+		visibility 0.2s,
+		transform 0.42s cubic-bezier(0.3, 1.1, 0.4, 1);
+}
+.app-photos.viewing :is(.photos-body, .photos-bar) {
+	opacity: 0;
+	visibility: hidden;
+}
+.app-photos.viewing .photos-bar {
+	transform: translateY(96px);
+	transition-duration: 0.2s, 0.2s, 0.3s;
+}
+.viewer {
+	position: absolute;
+	inset: 52px 0 0;
+	z-index: 3;
+	overflow: hidden;
+}
+.viewer-track {
+	position: absolute;
+	inset: 18px 84px 90px;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+.viewer-slide {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	margin: 0;
+}
+.viewer-pic {
+	display: block;
+	overflow: hidden;
+	border-radius: 12px;
+	background: var(--fill) center / cover;
+}
+.viewer-pic img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0;
+	transition: opacity 0.25s;
+}
+.viewer-pic img.loaded {
+	opacity: 1;
+}
+.viewer-cap {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 22px;
+	display: grid;
+	gap: 2px;
+	text-align: center;
+	pointer-events: none;
+	animation: fade 0.3s 0.12s backwards;
+}
+.viewer-cap b {
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 20px;
+	letter-spacing: -0.016em;
+}
+.viewer-cap span {
+	color: var(--text-2);
+	font-size: 13px;
+	line-height: 18px;
+}
+.viewer > .round {
+	position: absolute;
+	top: calc(50% - 48px);
+	width: 44px;
+	height: 44px;
+	background: var(--fill-2);
+	animation: fade 0.3s 0.12s backwards;
+}
+html[data-theme='dark'] .viewer > .round {
+	background: var(--fill-2);
+}
+.viewer-prev {
+	left: 14px;
+}
+.viewer-next {
+	right: 14px;
+}
+.viewer > .round:disabled {
+	opacity: 0.4;
+}
+.viewer.leaving {
+	pointer-events: none;
+}
+.viewer.leaving > :not(.viewer-track) {
+	opacity: 0;
+	animation: none;
+}
+
+@media (max-width: 767px), (max-height: 480px) {
+	/* ---------- A janela é o ecrã inteiro ---------- */
+	.app {
+		/* Espaço da barra de menus, que fica por cima da app (num diálogo normal não há menu). */
+		--head: 4px;
+		border-radius: 0;
+		box-shadow: none;
+	}
+	.app:modal,
+	.app.full:modal {
+		width: 100vw;
+		height: 100dvh;
+	}
+	html.story .desk > .app,
+	html.story .desk > .app.full {
+		--head: 72px;
+		inset: 0;
+		width: auto;
+		height: auto;
+	}
+	/* O desenho do ícone, esticado por cima da app enquanto ela cresce ou encolhe. */
+	.app-art {
+		position: absolute;
+		inset: 0;
+		z-index: 9;
+		transform-origin: 0 0;
+		background: #fff;
+		pointer-events: none;
+	}
+	.app-art svg {
+		width: 100%;
+		height: 100%;
+	}
+	.app-notes .app-art {
+		background: linear-gradient(#ffd64a 28%, #fbfaf6 0);
+	}
+	.app-music .app-art {
+		background: linear-gradient(#ff6a86, #f8234b);
+	}
+	.app-term .app-art {
+		background: #1d1d1f;
+	}
+	.app-dim {
+		position: absolute;
+		inset: 0;
+		z-index: 9;
+		display: block;
+		background: rgb(20 22 34);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.09s;
+	}
+	.app-dim.on {
+		opacity: 0.34;
+		transition: opacity 0.36s cubic-bezier(0.2, 0.7, 0.3, 1);
+	}
+	.desk.covered .widgets {
+		opacity: 1;
+	}
+	html.in-app .progress {
+		opacity: 0;
+	}
+	.progress {
+		transition: opacity 0.2s 0.1s;
+	}
+
+	.app .lights {
+		display: none;
+	}
+	.app-bar,
+	.app-bar-left {
+		z-index: 4;
+		gap: 4px;
+		justify-content: flex-start;
+		height: auto;
+		margin-top: var(--head);
+		padding: 4px 14px 0 20px;
+	}
+	.app-bar h2,
+	.app-bar-left h2 {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		font-size: 32px;
+		font-weight: 700;
+		line-height: 44px;
+		letter-spacing: -0.034em;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	/* Tem dois botões ao lado: nos ecrãs estreitos encolhe para não se cortar. */
+	.app-notes .app-bar h2 {
+		font-size: clamp(22px, 18.3vw - 38px, 32px);
+	}
+	.app-x,
+	.app-add {
+		position: static;
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
+		background: var(--fill);
+		color: var(--text);
+		transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+	}
+	.app-add {
+		color: var(--blue-text);
+	}
+	:is(.app-x, .app-add):active {
+		scale: 0.92;
+	}
+	.app-body {
+		-webkit-mask: linear-gradient(transparent, #000 10px);
+		mask: linear-gradient(transparent, #000 10px);
+	}
+
+	/* A barra de baixo: puxa-se para cima para voltar à secretária. */
+	html.story .desk > .app .home-bar {
+		position: absolute;
+		left: 50%;
+		bottom: 0;
+		z-index: 8;
+		display: block;
+		width: 220px;
+		height: 24px;
+		translate: -50% 0;
+		touch-action: none;
+	}
+	.home-bar::before {
+		content: '';
+		position: absolute;
+		left: 50%;
+		bottom: 9px;
+		width: 135px;
+		height: 5px;
+		border-radius: 3px;
+		background: #1d1d1f;
+		opacity: 0.86;
+		translate: -50% 0;
+	}
+	html[data-theme='dark'] .home-bar::before,
+	.app-term .home-bar::before {
+		background: #fff;
+	}
+
+	/* O ícone escurece debaixo do dedo, dá um salto e só depois a app sai dele. */
+	.dock-item:active .dock-icon svg {
+		scale: 1;
+		filter: brightness(0.72);
+	}
+	.dock-item.bounce .dock-icon svg {
+		animation: hop 0.5s cubic-bezier(0.3, 0.5, 0.5, 1);
+	}
+
+	/* ---------- Notas ---------- */
+	.notes-body {
+		padding: 10px 16px 27px;
+	}
+	.notes-date {
+		font-size: 12px;
+		line-height: 14px;
+	}
+	.notes-grid {
+		grid-template-columns: repeat(auto-fill, minmax(min(173px, 50% - 6px), 1fr));
+		gap: 12px;
+		width: 100%;
+		max-width: 728px;
+		margin: 18px auto 20px;
+	}
+	.sticky {
+		min-height: 0;
+		aspect-ratio: 1;
+		padding: 15px 16px;
+		border-radius: 14px;
+	}
+	.sticky h3 {
+		margin-bottom: 5px;
+	}
+	/* Os papéis vêm empilhados e tortos, e espalham-se enquanto a app cresce. */
+	@media (prefers-reduced-motion: no-preference) {
+		html.story:not([data-motion='off']) .app-notes[open] .sticky:not(.fresh) {
+			animation: pile 0.8s var(--calm-spring) backwards;
+		}
+	}
+	.sticky:nth-child(odd) {
+		--px: 12px;
+		--pr: 3deg;
+	}
+	.sticky:nth-child(even) {
+		--px: -12px;
+		--pr: -3deg;
+	}
+
+	/* ---------- Música ---------- */
+	/* O leitor já enche o ecrã: o disco do menu esconde-se. */
+	.menu .island {
+		transition:
+			width 0.92s var(--spring-card),
+			height 0.92s var(--spring-card),
+			transform 0.92s var(--spring-card),
+			border-radius 0.92s var(--spring-card),
+			box-shadow 0.92s,
+			opacity 0.25s,
+			visibility 0.25s;
+	}
+	html.in-app:has(.app-music[open]:not(.closing)) .menu .island {
+		opacity: 0;
+		visibility: hidden;
+	}
+	.app-music .app-bar h2 {
+		visibility: hidden;
+	}
+	.app-music .app-x {
+		pointer-events: auto;
+	}
+	.music-info {
+		left: 20px;
+		top: calc(var(--head) + 7px);
+		width: 280px;
+	}
+	.music-info h3 {
+		width: calc(100vw - 96px);
+		overflow: hidden;
+		line-height: 38px;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.music-info dl {
+		margin-top: 10px;
+	}
+	.music-info p {
+		margin-top: 14px;
+		font-size: 11px;
+	}
+	.cds {
+		--u: 100px;
+	}
+	.cd {
+		left: -148px;
+		top: -148px;
+		width: 296px;
+	}
+	/* Os lugares da diagonal, em frações do ecrã. */
+	.cd[data-k='-2'] {
+		--x: -0.9;
+		--y: 0.77;
+		--d: 0.68;
+	}
+	.cd[data-k='-1'] {
+		--x: -0.18;
+		--y: 0.673;
+		--d: 0.81;
+	}
+	.cd[data-k='0'] {
+		--x: 0.523;
+		--y: 0.578;
+		--d: 1;
+	}
+	.cd[data-k='1'] {
+		--x: 1.375;
+		--y: 0.46;
+		--d: 1.18;
+	}
+	.player {
+		bottom: 32px;
+		display: grid;
+		grid-template:
+			'now seek seek seek seek seek end' 32px
+			'. . prev play next . .' 58px / 35px 1fr 46px 58px 46px 1fr 35px;
+		align-content: start;
+		align-items: center;
+		justify-items: center;
+		gap: 2px 7px;
+		width: calc(100% - 28px);
+		max-width: 420px;
+		height: 122px;
+		padding: 12px 17px 0;
+		border-radius: 30px;
+	}
+	.player [data-music-time] {
+		grid-area: now;
+	}
+	.player [data-music-left] {
+		grid-area: end;
+	}
+	.player .seek {
+		grid-area: seek;
+		width: 100%;
+		height: 32px;
+	}
+	.player [data-music-prev] {
+		grid-area: prev;
+	}
+	.player [data-music-toggle] {
+		grid-area: play;
+	}
+	.player [data-music-next] {
+		grid-area: next;
+	}
+	.player button {
+		width: 46px;
+		height: 46px;
+		border-radius: 50%;
+	}
+	.player .player-play {
+		width: 58px;
+		height: 58px;
+	}
+	.player-play svg {
+		width: 32px;
+		height: 32px;
+	}
+
+	/* ---------- Terminal ---------- */
+	.app-term .app-bar {
+		background: none;
+	}
+	.app-term .app-bar h2 {
+		color: #fff;
+	}
+	.app-term .app-x {
+		background: rgb(255 255 255 / 0.16);
+		color: #fff;
+	}
+	.term-body {
+		padding: 12px 20px;
+		font-size: 13px;
+		line-height: 21px;
+	}
+	.term-out .tk {
+		min-width: 104px;
+	}
+	/* Com menos de 16 px, o iPhone aproximava o ecrã ao escrever. */
+	.term-line input {
+		font-size: 16px;
+	}
+	.term-quick {
+		padding: 8px 20px 38px;
+	}
+	.term-quick button {
+		height: 44px;
+		padding: 0 16px;
+		border-radius: 22px;
+		background: rgb(255 255 255 / 0.11);
+		font-weight: 500;
+	}
+
+	/* ---------- Fotos ---------- */
+	.app-photos,
+	html[data-theme='dark'] .app-photos {
+		background: var(--surface);
+	}
+	.photos-back {
+		left: 8px;
+		top: 4px;
+		width: 44px;
+		height: 44px;
+		color: var(--blue-text);
+		translate: 8px 0;
+		transition:
+			opacity 0.2s,
+			visibility 0.2s,
+			translate 0.36s var(--calm-spring);
+	}
+	.app-photos.deep .photos-back {
+		translate: 0 0;
+	}
+	.app-photos .app-bar h2 {
+		transition: translate 0.36s var(--calm-spring);
+	}
+	.app-photos.deep .app-bar h2 {
+		translate: 34px 0;
+	}
+	.photos-body {
+		padding: 0 0 112px;
+		-webkit-mask: none;
+		mask: none;
+	}
+	.photos-head {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 7px 20px 9px;
+		background: var(--surface);
+	}
+	.photos-head h3 {
+		font-size: 20px;
+		line-height: 28px;
+		letter-spacing: -0.02em;
+	}
+	.photos-head small {
+		margin: 0;
+		font-size: 14px;
+	}
+	.photos-grid {
+		grid-template-columns: repeat(3, 1fr);
+		gap: 2px;
+		margin: 0;
+		border-radius: 0;
+	}
+	.albums {
+		grid-template-columns: repeat(auto-fill, minmax(min(168px, 50% - 7px), 1fr));
+		gap: 14px;
+		margin: 0;
+		padding: 0 20px;
+	}
+	.photos-bar {
+		bottom: 33px;
+		width: min(324px, 100% - 24px);
+		height: 56px;
+		padding: 4px;
+	}
+	.photos-search input {
+		font-size: 16px;
+	}
+	.viewer {
+		inset: 0;
+		z-index: 3;
+	}
+	.viewer-track {
+		inset: calc(var(--head) + 56px) 0 84px;
+	}
+	.viewer-pic {
+		border-radius: 0;
+	}
+	.viewer-cap {
+		bottom: 37px;
+		gap: 0;
+	}
+	.viewer > .round {
+		display: none;
+	}
+	/* A legenda e as setas não chegam a tapar o título. */
+	.app-photos.viewing .app-bar {
+		pointer-events: none;
+	}
+	.app-photos.viewing .app-bar button {
+		pointer-events: auto;
+	}
+
+	/* ---------- Marcas ---------- */
+	.app-brands:modal:not(.full) {
+		max-height: none;
+		height: 100dvh;
+	}
+	.brands-body {
+		padding: 6px 20px 26px;
+	}
+	.brand-logo {
+		aspect-ratio: 4 / 3;
+	}
+	.brand-logo svg {
+		width: 62%;
+	}
+	.brand-logo img {
+		height: 56%;
+	}
+
+	/* ---------- Widgets em grande ---------- */
+	.sheet {
+		--head: 8px;
+		border-radius: 0;
+		box-shadow: none;
+		transform-origin: 0 0;
+	}
+	.sheet:modal {
+		width: 100vw;
+		height: 100dvh;
+	}
+	html.story .desk > .sheet {
+		--head: 72px;
+		inset: 0;
+	}
+	/* O que o widget tinha dentro, enquanto se transforma no painel (ou volta). */
+	html.story .desk > .sheet > .widget-ghost {
+		position: absolute !important;
+		inset: 0 auto auto 0 !important;
+		z-index: 9;
+		margin: 0;
+		box-shadow: none;
+		pointer-events: none;
+	}
+	.sheet-title {
+		left: 20px;
+		top: var(--head);
+		font-size: 32px;
+		line-height: 46px;
+		letter-spacing: -0.034em;
+	}
+	.sheet-btns {
+		right: 14px;
+		top: var(--head);
+		gap: 8px;
+	}
+
+	/* Experiência: a linha azul desce até ao fim da fotografia. */
+	.sheet-exp,
+	.sheet-exp[open] {
+		--x: 21px;
+		--y: calc(var(--head) + 74px);
+		--col: 260px;
+		--foot: 78px;
+		overflow: hidden;
+	}
+	.time {
+		position: absolute;
+		inset: 0;
+		height: auto;
+		overflow: hidden;
+	}
+	.time-line {
+		top: var(--y);
+		bottom: var(--foot);
+		height: auto;
+	}
+	.time-dot {
+		width: 10px;
+		height: 10px;
+		margin: -5px 0 0 -4px;
+	}
+	.time-track {
+		top: calc(var(--y) + 4px);
+	}
+	.time-track li::before {
+		height: 142px;
+	}
+	.time-track li:first-child::before {
+		opacity: 0;
+	}
+	.time-track button {
+		padding-left: 18px;
+	}
+	.time-track b {
+		font-size: 48px;
+		line-height: 40px;
+	}
+	.time-track span {
+		margin-top: 11px;
+		font-size: 14px;
+		font-weight: 500;
+		line-height: 20px;
+	}
+	.time-ruler {
+		inset: calc(var(--y) + 87px) 0 auto;
+		height: 70px;
+		background-size: 3000px 100%;
+	}
+	.time-details {
+		position: absolute;
+		inset: calc(var(--y) + 180px) 0 var(--foot) 0;
+		padding: 0;
+		pointer-events: none;
+	}
+	.time-detail {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-start;
+		gap: 18px;
+		padding: 0 22px 0 40px;
+		overflow: hidden auto;
+		overscroll-behavior: contain;
+		scrollbar-width: none;
+		pointer-events: auto;
+	}
+	.time-words {
+		flex: none;
+		max-width: none;
+	}
+	.time-words h3 {
+		line-height: 28px;
+	}
+	.time-tags {
+		margin-top: 7px;
+		font-size: 14px;
+	}
+	.time-words ul {
+		margin-top: 11px;
+		font-size: 15px;
+	}
+	.time-pic {
+		flex: 0 1 auto;
+		width: 100%;
+		min-height: 96px;
+		aspect-ratio: 16 / 9;
+	}
+	/* Os botões de andar no tempo ficam em baixo, à mão do polegar. */
+	.sheet-exp .sheet-btns {
+		position: static;
+		display: block;
+	}
+	.sheet-exp .sheet-btns > * {
+		position: absolute;
+		z-index: 5;
+	}
+	.sheet-exp .sheet-btns [data-close] {
+		right: 14px;
+		top: var(--head);
+	}
+	.sheet-exp .sheet-btns [data-step] {
+		right: 14px;
+		bottom: 18px;
+	}
+	.sheet-exp .sheet-btns [data-step='-1'] {
+		right: 68px;
+	}
+
+	/* Conquistas: a lista é uma página e cada conquista entra pela direita. */
+	.sheet-awards,
+	.sheet-awards[open] {
+		--page: #f2f2f7;
+		padding: 0;
+		overflow: hidden;
+	}
+	.sheet-awards[open] {
+		display: block;
+	}
+	html[data-theme='dark'] .sheet-awards {
+		--page: #131315;
+	}
+	.awards-side {
+		position: absolute;
+		inset: 0;
+		padding: var(--head) 16px 32px;
+		border-radius: 0;
+		background: var(--page);
+		box-shadow: none;
+		scrollbar-width: none;
+		transition: translate 0.5s var(--calm-spring);
+	}
+	.awards-side h2 {
+		margin: 0 0 18px 4px;
+		font-size: 32px;
+		line-height: 46px;
+		letter-spacing: -0.034em;
+	}
+	.awards-side h2 .wide {
+		display: none;
+	}
+	.sheet-awards .round,
+	html[data-theme='dark'] .sheet-awards .round {
+		background: var(--fill);
+	}
+	.awards-side ul {
+		overflow: hidden;
+		border-radius: 20px;
+		background: var(--surface);
+	}
+	.awards-side li + li {
+		margin: 0;
+	}
+	.awards-side::after {
+		content: '';
+		position: fixed;
+		inset: 0;
+		background: #000;
+		opacity: calc(var(--shade, 0) * 0.16);
+		pointer-events: none;
+		transition: opacity 0.5s var(--calm-spring);
+	}
+	.sheet-awards.deep {
+		--shade: 1;
+	}
+	.sheet-awards.deep .awards-side {
+		translate: -30% 0;
+	}
+	.award-pick {
+		position: relative;
+		gap: 14px;
+		height: 57px;
+		padding: 0 16px 0 14px;
+		border-radius: 0;
+	}
+	.award-pick:active {
+		background: var(--fill);
+	}
+	/* O risco começa por baixo do texto. */
+	li + li > .award-pick::before {
+		content: '';
+		position: absolute;
+		left: 62px;
+		right: 0;
+		top: 0;
+		height: 0.5px;
+		background: var(--text);
+		opacity: 0.2;
+	}
+	.award-pick .award-words {
+		flex: 1;
+	}
+	.award-pick .award-words b {
+		font-size: 17px;
+		font-weight: 500;
+		line-height: 22px;
+		letter-spacing: -0.024em;
+	}
+	.award-pick .award-words small {
+		font-size: 14px;
+		line-height: 18px;
+	}
+	.award-pick .award-tile {
+		width: 34px;
+		height: 34px;
+	}
+	.award-more {
+		display: block;
+		flex: none;
+		color: var(--text-2);
+	}
+	.awards-main {
+		position: absolute;
+		inset: 0;
+		z-index: 6;
+		display: block;
+		overflow: hidden;
+		background: var(--page);
+		box-shadow: 0 0 40px rgb(12 16 32 / 0.12);
+		visibility: hidden;
+		touch-action: pan-y;
+		translate: 100% 0;
+		transition:
+			translate 0.5s var(--calm-spring),
+			visibility 0.5s;
+	}
+	.sheet-awards.deep .awards-main {
+		visibility: visible;
+		translate: 0 0;
+	}
+	.sheet-awards.dragging :is(.awards-main, .awards-side, .awards-side::after) {
+		transition: none;
+	}
+	.award-nav {
+		position: absolute;
+		inset: var(--head) 14px auto;
+		z-index: 2;
+		display: flex;
+		justify-content: space-between;
+	}
+	.award-view {
+		position: absolute;
+		inset: calc(var(--head) + 59px) 0 0;
+		flex-direction: column;
+		align-items: stretch;
+		justify-content: flex-start;
+		gap: 24px;
+		padding: 0 16px 32px;
+		overflow: hidden auto;
+		scrollbar-width: none;
+		transition: none;
+	}
+	.award-frame {
+		flex: none;
+		width: 100%;
+		aspect-ratio: 358 / 256;
+		padding: 0;
+		background: none;
+		box-shadow: 0 14px 34px rgb(12 16 32 / 0.12);
+	}
+	html[data-theme='dark'] .award-frame {
+		background: none;
+	}
+	.award-frame .plaque {
+		border-radius: 20px;
+	}
+	.award-facts {
+		flex: none;
+		display: grid;
+		grid-template-columns: 46px 1fr;
+		align-items: center;
+		gap: 22px 12px;
+		width: 100%;
+	}
+	.award-facts > .award-tile {
+		display: grid;
+		width: 46px;
+		height: 46px;
+		border-radius: 12px;
+	}
+	.award-facts h3 {
+		margin: 0;
+		font-size: 24px;
+		line-height: 29px;
+	}
+	.award-facts dl {
+		grid-column: 1 / -1;
+		border-radius: 20px;
+		box-shadow: none;
+		font-size: 16px;
+	}
+	html:not([data-motion='off']) .award-view.on :is(.award-frame, .award-facts) {
+		animation: none;
+	}
+
+	/* Mapa */
+	.map-view:focus-visible {
+		border-radius: 0;
+	}
+	.map-chip {
+		left: 16px;
+		top: var(--head);
+		border-radius: 23px;
+		line-height: 46px;
+	}
+	.map-tools {
+		right: 14px;
+		bottom: 18px;
+	}
+}
+@keyframes hop {
+	0%,
+	100% {
+		translate: 0 0;
+	}
+	45% {
+		translate: 0 -17px;
+	}
+}
+@keyframes pile {
+	from {
+		transform: translate(var(--px), calc(var(--i) * -5px)) rotate(var(--pr));
+	}
+}
+
+/* ---------- Telemóvel deitado ---------- */
+@media (max-height: 480px) {
+	.app-music {
+		--disc: 45.5vh;
+	}
+	/* Um disco passa por trás do botão de fechar. */
+	.app-music .app-x {
+		background: var(--glass);
+		-webkit-backdrop-filter: blur(14px);
+		backdrop-filter: blur(14px);
+	}
+	.music-info {
+		top: calc(var(--head) - 8px);
+		width: 200px;
+	}
+	.music-info h3 {
+		width: 220px;
+		font-size: 26px;
+		line-height: 40px;
+	}
+	.music-info dl {
+		margin-top: 5px;
+	}
+	.music-info dl div {
+		height: 25px;
+	}
+	.cd {
+		left: calc(var(--disc) / -2);
+		top: calc(var(--disc) / -2);
+		width: var(--disc);
+	}
+	.cd[data-k='-2'] {
+		--x: 0.15;
+		--y: 0.8;
+		opacity: 0;
+		visibility: hidden;
+	}
+	.cd[data-k='-1'] {
+		--x: 0.358;
+		--y: 0.672;
+		--d: 0.85;
+	}
+	.cd[data-k='0'] {
+		--x: 0.557;
+		--y: 0.562;
+	}
+	.cd[data-k='1'] {
+		--x: 0.786;
+		--y: 0.43;
+		--d: 1.16;
+	}
+	.cd[data-k='2'] {
+		--x: 1.03;
+		--y: 0.28;
+		--d: 1.36;
+		opacity: 1;
+		visibility: visible;
+	}
+	/* O leitor fica numa só linha, à direita dos dados. */
+	.player {
+		left: 27.5%;
+		bottom: 26px;
+		display: flex;
+		gap: 0;
+		width: 55%;
+		max-width: 463px;
+		height: 55px;
+		padding: 0 26px 0 10px;
+		border-radius: 28px;
+		translate: none;
+	}
+	.player .player-play {
+		width: 46px;
+		height: 46px;
+	}
+	.player-play svg {
+		width: 26px;
+		height: 26px;
+	}
+	.player-time {
+		min-width: 44px;
+	}
+	.photos-grid {
+		grid-template-columns: repeat(6, 1fr);
+	}
+	/* A fotografia ocupa quase toda a altura e a legenda fica ao lado. */
+	.viewer-track {
+		inset: calc(var(--head) + 2px) 0 26px;
+	}
+	.viewer-cap {
+		right: auto;
+		bottom: 28px;
+		left: 20px;
+		max-width: 22vw;
+		text-align: left;
+	}
+	.term-quick {
+		padding-bottom: 30px;
+	}
+
+	.sheet-title,
+	.awards-side h2 {
+		font-size: 26px;
+		line-height: 32px;
+	}
+	.sheet-title {
+		top: calc(var(--head) - 6px);
+	}
+	.sheet-btns,
+	.sheet-exp .sheet-btns {
+		position: absolute;
+		top: calc(var(--head) - 6px);
+		display: flex;
+	}
+	.sheet-exp .sheet-btns > *,
+	.sheet-exp .sheet-btns [data-step] {
+		position: static;
+	}
+	.sheet-exp,
+	.sheet-exp[open] {
+		--x: 19.9vw;
+		--y: calc(var(--head) + 48px);
+		--col: 230px;
+		--foot: 16px;
+	}
+	.time-track b {
+		font-size: 42px;
+		line-height: 34px;
+	}
+	.time-track span {
+		margin-top: 7px;
+		font-size: 13px;
+		font-weight: 500;
+	}
+	.time-track li::before {
+		height: 96px;
+	}
+	.time-ruler {
+		inset: calc(var(--y) + 74px) 0 auto;
+		height: 30px;
+		background-size: 3000px 100%;
+		-webkit-mask: none;
+		mask: none;
+	}
+	.time-details {
+		inset: calc(var(--y) + 116px) 57px 0 calc(var(--x) + 18px);
+	}
+	.time-detail {
+		flex-direction: row;
+		justify-content: space-between;
+		gap: 40px;
+		padding: 0 0 24px;
+		-webkit-mask: linear-gradient(#000 calc(100% - 44px), transparent);
+		mask: linear-gradient(#000 calc(100% - 44px), transparent);
+	}
+	.time-words {
+		flex: 1;
+		max-width: 330px;
+	}
+	.time-words h3 {
+		font-size: 18px;
+		line-height: 24px;
+	}
+	.time-pic {
+		position: sticky;
+		top: 0;
+		flex: none;
+		width: 207px;
+		min-height: 0;
+	}
+
+	.awards-side {
+		padding: calc(var(--head) - 6px) 20px 24px;
+	}
+	.awards-side h2 {
+		margin: 0 0 14px;
+	}
+	.awards-side ul {
+		width: min(560px, 100% - 84px);
+	}
+	.award-pick {
+		height: 62px;
+	}
+	.award-nav {
+		top: calc(var(--head) - 6px);
+	}
+	.award-view {
+		inset: calc(var(--head) + 52px) 0 0;
+		flex-direction: row;
+		align-items: flex-start;
+		gap: 28px;
+		padding: 0 74px 24px 20px;
+	}
+	.award-frame {
+		width: min(44%, 330px);
+	}
+	.award-facts {
+		flex: 1;
+		width: auto;
+		gap: 14px 12px;
+	}
+	.map-chip {
+		top: calc(var(--head) - 6px);
+	}
+	/* As quatro marcas cabem numa linha. */
+	.brand-grid {
+		grid-template-columns: repeat(4, 1fr);
+	}
+}

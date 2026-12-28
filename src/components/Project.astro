@@ -1,0 +1,166 @@
+---
+// Um projeto contado em conversa: capa, título, perguntas, respostas e imagens.
+// É o conteúdo da página própria e também o que a janela "Trabalho" mostra ao abrir um cartão (scripts/home/project.ts).
+import { Picture } from 'astro:assets';
+import type { Lang } from '../data/profile';
+import { categories, projectPath, projects, type Project } from '../data/projects';
+import { t } from '../i18n/ui';
+import { lqip } from '../lib/lqip';
+import Icon from './Icon.astro';
+import StatusBar from './StatusBar.astro';
+
+interface Props {
+	lang: Lang;
+	project: Project;
+}
+const { lang, project: p } = Astro.props;
+const s = t(lang);
+const cat = categories.find((c) => c.id === p.category)!;
+const role = p.role[lang];
+const story = p.story[lang];
+const next = projects[(projects.findIndex((x) => x.slug === p.slug) + 1) % projects.length];
+const coverBlur = await lqip(p.cover.file);
+const nextBlur = await lqip(next.cover.file);
+const host = p.url ? new URL(p.url).host.replace(/^www\./, '') : null;
+const wide = p.shots.filter((x) => x.frame === 'browser');
+const small = p.shots.filter((x) => x.frame !== 'browser');
+---
+
+<article class="project" data-project={p.slug} data-scrolls tabindex="0" aria-label={p.title} style={`--tint:${p.color}`}>
+	<div class="pj-body">
+		<div class="pj-cover" style={`--focus:${p.focus}`}>
+			<div class="pj-pic" style={`background-image:url(${coverBlur})`}>
+				<Picture
+					src={p.cover.image}
+					formats={['avif']}
+					fallbackFormat="webp"
+					widths={[640, 960, 1280, 1920, 2400]}
+					sizes="(max-width: 767px) calc(100vw - 48px), 960px"
+					alt={`${p.title}: ${p.summary[lang]}`}
+					priority
+				/>
+			</div>
+		</div>
+
+		<header class="pj-head">
+			<h1>{p.title}</h1>
+			<p class="pj-sum">{p.summary[lang]}</p>
+			<div class="tags">
+				<span class="tag"><Icon name={cat.icon} size={17} stroke={1.9} />{cat.label[lang]}</span>
+				{role !== cat.label[lang] && <span class="tag"><Icon name="sparkles" size={17} stroke={1.9} class="gold" />{role}</span>}
+				{
+					p.url && (
+						<a class="tag tag-visit" href={p.url} target="_blank" rel="noopener">
+							<Icon name="globe" size={17} stroke={1.9} />
+							{s.case.visit}
+							<Icon name="arrow-up-right" size={15} stroke={2.2} />
+						</a>
+					)
+				}
+			</div>
+		</header>
+
+		<div class="pj-talk">
+			{
+				story.map((turn, i) => (
+					<section class="pj-turn">
+						<h2 class="bubble me tail" data-pop>
+							{turn.q}
+						</h2>
+						<div class="pj-answer">
+							<span class="bubble them tail pj-dots" aria-hidden="true">
+								<span class="dots">
+									<i />
+									<i />
+									<i />
+								</span>
+							</span>
+							<p class:list={['bubble', 'them', { tail: !(p.url && i === story.length - 1) }]} data-pop>
+								{turn.a}
+							</p>
+							{p.url && i === story.length - 1 && (
+								<p class="bubble them tail link" data-pop>
+									<a href={p.url} target="_blank" rel="noopener">
+										<Icon name="globe" size={22} stroke={1.9} />
+										<span>{host}</span>
+									</a>
+								</p>
+							)}
+						</div>
+						{i === p.shotsAt && (
+							<div class="pj-shots">
+								{wide.map((shot) => (
+									<figure class="pj-wide" data-pop>
+										<div class="browser-win">
+											<span class="bar" aria-hidden="true">
+												<i />
+												<i />
+												<i />
+												{host && <b>{host}</b>}
+											</span>
+											<div class="frame-scroll" data-pan>
+												<Picture
+													src={shot.pic.image}
+													formats={['avif']}
+													fallbackFormat="webp"
+													widths={[720, 1080, 1720, 2160]}
+													sizes="(max-width: 767px) calc(100vw - 48px), 860px"
+													alt={shot.caption[lang]}
+													loading="lazy"
+													decoding="async"
+												/>
+											</div>
+										</div>
+										<figcaption>{shot.caption[lang]}</figcaption>
+									</figure>
+								))}
+								{small.length > 0 && (
+									<div class:list={['pj-row', { odd: small.length > 1 && small.length % 2 === 1, lone: small.length === 1 }]} data-row={s.case.pictures}>
+										{small.map((shot) => (
+											<figure class={`shot-${shot.frame}`} data-pop>
+												{shot.frame === 'phone' && (
+													<div class="pj-panel">
+														<div class="phone-win">
+															<div class="frame-screen" data-pan style={`--top:${shot.top}`}>
+																<StatusBar dark={shot.tone !== 'dark'} />
+																<Picture src={shot.pic.image} formats={['avif']} fallbackFormat="webp" widths={[390, 780, 1170]} sizes="280px" alt={shot.caption[lang]} loading="lazy" decoding="async" />
+															</div>
+															<img class="frame-device" src="/device-moldura.webp" width="572" height="1182" alt="" loading="lazy" />
+														</div>
+													</div>
+												)}
+												{shot.frame === 'plain' && (
+													<div class="pj-panel plain">
+														<Picture src={shot.pic.image} formats={['avif']} fallbackFormat="webp" widths={[360, 600]} sizes="300px" alt={shot.caption[lang]} loading="lazy" decoding="async" />
+													</div>
+												)}
+												{shot.frame === 'art' && (
+													<div class="pj-panel">
+														<Picture src={shot.pic.image} formats={['avif']} fallbackFormat="webp" widths={[424, 640, 848, 1272]} sizes="(max-width: 767px) 296px, 424px" alt={shot.caption[lang]} loading="lazy" decoding="async" />
+													</div>
+												)}
+												<figcaption>{shot.caption[lang]}</figcaption>
+											</figure>
+										))}
+									</div>
+								)}
+							</div>
+						)}
+					</section>
+				))
+			}
+		</div>
+
+		<a class="pj-next" href={projectPath(lang, next.slug)}>
+			<span class="pj-next-pic" style={`background-image:url(${nextBlur})`}>
+				<Picture src={next.cover.image} formats={['avif']} fallbackFormat="webp" widths={[320, 480]} sizes="150px" alt="" loading="lazy" decoding="async" />
+			</span>
+			<span class="pj-next-text">
+				<small>{s.case.next}</small>
+				<b>{next.title}</b>
+				<span>{next.summary[lang]}</span>
+			</span>
+			<Icon name="arrow-right" size={20} stroke={2.2} />
+		</a>
+	</div>
+</article>

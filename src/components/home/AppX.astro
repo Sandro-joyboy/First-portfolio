@@ -1,0 +1,12 @@
+---
+// O botão de fechar das apps no telemóvel (no computador há os três botões de cor).
+import type { Lang } from '../../data/profile';
+import { t } from '../../i18n/ui';
+import Icon from '../Icon.astro';
+
+interface Props {
+	lang: Lang;
+}
+---
+
+<button type="button" class="app-x" data-close aria-label={t(Astro.props.lang).win.close}><Icon name="x" size={19} stroke={2} /></button>

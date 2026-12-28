@@ -1,0 +1,98 @@
+---
+// Página de um projeto: a janela "Trabalho" em grande, com o separador do projeto aberto.
+// É igual à vista que se abre na secretária (scripts/home/project.ts), mas tem endereço próprio.
+import { getImage } from 'astro:assets';
+import '../styles/ui.css';
+import '../styles/desk.css';
+import '../styles/project.css';
+import '../styles/case.css';
+import { profile, type Lang } from '../data/profile';
+import { categories, projectPath, type Project as Item } from '../data/projects';
+import { homePath, otherLang, t } from '../i18n/ui';
+import Base from '../layouts/Base.astro';
+import AppIcon from './AppIcon.astro';
+import Icon from './Icon.astro';
+import Project from './Project.astro';
+import Wallpaper from './Wallpaper.astro';
+
+interface Props {
+	lang: Lang;
+	project: Item;
+}
+const { lang, project: p } = Astro.props;
+const s = t(lang);
+const path = projectPath(lang, p.slug);
+const altPath = projectPath(otherLang(lang), p.slug);
+const home = homePath(lang);
+const work = `${home}#trabalho`;
+const cat = categories.find((c) => c.id === p.category)!;
+const og = await getImage({ src: p.coverWide.image, width: 1200, height: 630, fit: 'cover', format: 'jpeg', quality: 82 });
+const site = profile.site;
+const title = `${p.title} · ${p.role[lang]} | ${s.case.titleSuffix}`;
+const description = `${p.summary[lang]}. ${s.case.role}: ${p.role[lang]}.`;
+
+const jsonLd = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'CreativeWork',
+		name: p.title,
+		headline: `${p.title}: ${p.summary[lang]}`,
+		description,
+		url: new URL(path, site).href,
+		image: new URL(og.src, site).href,
+		inLanguage: lang,
+		genre: cat.label[lang],
+		creator: { '@type': 'Person', '@id': `${site}/#sandro`, name: profile.fullName, url: new URL(home, site).href },
+		...(p.url ? { sameAs: p.url } : {}),
+	},
+	{
+		'@context': 'https://schema.org',
+		'@type': 'BreadcrumbList',
+		itemListElement: [
+			{ '@type': 'ListItem', position: 1, name: profile.fullName, item: new URL(home, site).href },
+			{ '@type': 'ListItem', position: 2, name: s.case.back, item: new URL(work, site).href },
+			{ '@type': 'ListItem', position: 3, name: p.title, item: new URL(path, site).href },
+		],
+	},
+];
+---
+
+<Base lang={lang} title={title} description={description} path={path} altPath={altPath} page="case" ogImage={og.src} ogImageAlt={`${p.title}: ${p.summary[lang]}`} ogType="article" jsonLd={jsonLd}>
+	<div class="case-wall" aria-hidden="true"><Wallpaper /></div>
+	<main class="win work-win case-win tabbed cased" id="conteudo">
+		<div class="win-side" aria-hidden="true"></div>
+		<div class="win-bar">
+			{/* Os botões da janela repetem o que os separadores já fazem: ficam só para o rato. */}
+			<div class="lights" aria-hidden="true">
+				<a class="light red" href={work} tabindex="-1" data-leave="close"></a>
+				<a class="light yellow" href={work} tabindex="-1" data-leave="keep"></a>
+				<a class="light green" href={work} tabindex="-1" data-leave="keep"></a>
+			</div>
+			<nav class="tabs" aria-label={s.case.tabs}>
+				<span class="tab tab-work">
+					<span class="tab-plate"></span>
+					<span class="tab-glyph"><AppIcon name="folder" size={17} /></span>
+					<span class="win-title">{s.win.title}</span>
+					<a class="tab-hit" href={work} aria-label={s.win.all} data-leave="keep"></a>
+				</span>
+				<span class="tab on">
+					<span class="tab-plate"></span>
+					<span class="tab-name" aria-current="page">{p.title}</span>
+					<a class="tab-x" href={work} aria-label={s.case.close} data-leave="close" data-leave-main><Icon name="x" size={13} stroke={2.4} /></a>
+				</span>
+			</nav>
+		</div>
+		<div class="win-case">
+			<div class="pj-page on">
+				<div class="case-top">
+					<a class="case-x" href={work} aria-label={s.case.close} data-leave="close"><Icon name="x" size={17} stroke={2.3} /></a>
+					<span class="case-name" aria-hidden="true">{p.title}</span>
+				</div>
+				<Project lang={lang} project={p} />
+			</div>
+		</div>
+	</main>
+	<script>
+		import '../scripts/case';
+	</script>
+</Base>

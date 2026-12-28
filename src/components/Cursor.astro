@@ -1,0 +1,22 @@
+---
+// O cursor do visitante, com a etiqueta "tu", como nos cursores de colaboração.
+// É um popover manual para poder ficar por cima das janelas modais e do Centro de Controlo.
+import type { Lang } from '../data/profile';
+import { t } from '../i18n/ui';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<div class="you" data-you aria-hidden="true" popover="manual">
+	<svg class="you-arrow" viewBox="0 0 16 19" width="16" height="19">
+		<path d="M1.5 1.5 14 9.2 8.4 10.4 5.5 16.8z"></path>
+	</svg>
+	<b class="you-tag">{t(lang).you}</b>
+</div>
+
+<script>
+	import '../scripts/shared/cursor';
+</script>

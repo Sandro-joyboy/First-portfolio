@@ -1,0 +1,56 @@
+/* Página própria de um projeto: a janela já em grande, por cima da paisagem. */
+html.page-case {
+	scrollbar-gutter: auto;
+}
+.page-case .progress {
+	display: none;
+}
+.case-wall {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+	background: #5c8fe6;
+}
+/* Os mesmos 14 px a mais da secretária, para a paisagem não saltar ao voltar. */
+.case-wall .wallpaper {
+	position: absolute;
+	inset: -14px;
+	width: calc(100% + 28px);
+	height: calc(100% + 28px);
+}
+html.page-case .case-win {
+	position: fixed;
+	inset: 72px 12px 12px;
+	z-index: 1;
+	max-width: none;
+	min-height: 0;
+	margin: 0;
+}
+.case-win .win-side {
+	visibility: hidden;
+}
+/* Sem JavaScript, os botões da janela continuam a ser ligações. */
+html:not(.js) .case-win .lights {
+	display: flex;
+}
+@media (max-width: 767px), (max-height: 480px) {
+	/* No telemóvel o projeto ocupa o ecrã todo e o X volta ao trabalho. */
+	html.js.page-case .menu {
+		visibility: hidden;
+		translate: 0 -100%;
+	}
+	html.js.page-case .case-win {
+		inset: 0;
+		z-index: 60;
+		border-radius: 0;
+		box-shadow: none;
+	}
+	html:not(.js).page-case .case-win {
+		inset: 64px 0 0;
+		border-radius: 28px 28px 0 0;
+	}
+	.case-win .win-bar {
+		display: none;
+	}
+}

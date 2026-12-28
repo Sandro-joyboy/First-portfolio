@@ -1,0 +1,438 @@
+/* "Sobre": o texto que acende letra a letra, com o tempo de Luanda, as ferramentas e o interruptor. */
+.about {
+	display: grid;
+	place-items: center;
+	padding: 18vh 20px;
+}
+html.story .about {
+	padding: 50px 0 0;
+}
+.about-text {
+	width: min(1002px, 88vw);
+	font-size: var(--about-fs);
+	font-weight: 600;
+	line-height: 1.38;
+	letter-spacing: -0.042em;
+}
+.word {
+	display: inline-block;
+	white-space: nowrap;
+}
+.ch {
+	display: inline-block;
+}
+.wavy {
+	--wave: 0;
+}
+html.story .wavy {
+	--wave: 1;
+}
+.wavy .ch {
+	translate: 0 calc(sin(var(--i) * 1.25rad) * 0.2em * var(--wave));
+	rotate: calc(sin(var(--i) * 1.25rad + 1.2rad) * 14deg * var(--wave));
+}
+
+/* ---------- Tempo em Luanda ---------- */
+.wx {
+	--wx-w: 29em;
+	--wx-h: 10.5em;
+	--wx-r: 3.1em;
+	position: relative;
+	top: -0.45em;
+	z-index: 2;
+	display: inline-block;
+	width: var(--wx-w);
+	height: var(--wx-h);
+	vertical-align: middle;
+	color: #fff;
+	font-size: 0.122em;
+	font-weight: 500;
+	line-height: 1.15;
+	letter-spacing: 0;
+	filter: drop-shadow(0 0.5em 1em rgb(24 50 104 / var(--sh, 0.24)));
+}
+/* O cartão existe sempre em largo; a história só mostra o quadrado e depois destapa o resto. */
+.wx-card {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	gap: 1.2em;
+	padding: 1.1em 1.1em 1.1em 1.35em;
+	border-radius: var(--wx-r);
+	overflow: hidden;
+}
+.wx-sky,
+.wx-tint {
+	position: absolute;
+	inset: 0;
+}
+.wx-sky[data-sky='sun'] {
+	background: linear-gradient(115deg, #1f5cbc, #4a8be0 62%, #6ba6ee);
+}
+.wx-sky[data-sky='cloud'] {
+	background: linear-gradient(115deg, #3a4866, #56678a 62%, #6f80a2);
+}
+.wx-sky[data-sky='moon'] {
+	background: linear-gradient(115deg, #131d3f, #26386d 62%, #3c5290);
+}
+.wx-tint {
+	background: linear-gradient(#a7b0c2, #7f899d);
+	opacity: 0;
+}
+.wx-tint-end {
+	background: var(--bubble);
+}
+.wx-now {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	min-width: 7.8em;
+}
+.wx-place {
+	display: flex;
+	align-items: center;
+	gap: 0.25em;
+	font-size: 1.05em;
+	font-weight: 600;
+}
+.wx-place .icon {
+	width: 0.85em;
+	height: 0.85em;
+}
+.wx-temp {
+	display: block;
+	height: 1em;
+	overflow: hidden;
+	font-size: 3.5em;
+	font-weight: 400;
+	line-height: 1;
+	letter-spacing: -0.04em;
+}
+.wx-roll {
+	--k: 0;
+	display: block;
+	transform: translateY(calc(var(--k) * -1em));
+}
+.wx-roll b {
+	display: block;
+	height: 1em;
+	font-weight: 400;
+}
+.wx-conds {
+	display: grid;
+}
+.wx-cond {
+	grid-area: 1 / 1;
+	display: flex;
+	align-items: center;
+	gap: 0.35em;
+	white-space: nowrap;
+}
+.wx-cond[data-wx-cond-a] {
+	opacity: 0;
+}
+.wx-ico {
+	display: block;
+	width: 1.35em;
+	height: 1.35em;
+}
+.wx-ico svg {
+	display: none;
+	width: 100%;
+	height: 100%;
+}
+.wx-ico[data-kind='sun'] .i-sun,
+.wx-ico[data-kind='moon'] .i-moon,
+.wx-ico[data-kind='cloud'] .i-cloud {
+	display: block;
+}
+.wx-hl {
+	opacity: 0.88;
+	white-space: nowrap;
+}
+.wx-hours {
+	position: relative;
+	display: grid;
+	flex: 1;
+	grid-template-columns: repeat(5, 1fr);
+	align-items: center;
+}
+.wx-pill {
+	position: absolute;
+	left: 0;
+	top: -0.2em;
+	bottom: -0.2em;
+	width: 20%;
+	border-radius: 1.2em;
+	background: rgb(255 255 255 / 0.22);
+	/* A última coluna é a hora atual. */
+	transform: translateX(400%);
+}
+.wx-hour {
+	position: relative;
+	display: grid;
+	justify-items: center;
+	gap: 0.75em;
+}
+.wx-hour small {
+	font-size: 0.92em;
+	opacity: 0.9;
+}
+.wx-hour .wx-ico {
+	width: 1.55em;
+	height: 1.55em;
+}
+.wx-hour b {
+	font-size: 1.02em;
+	font-weight: 600;
+}
+
+/* ---------- Ferramentas ---------- */
+.tools-slot {
+	position: relative;
+	top: -0.055em;
+	display: inline-grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.09em;
+	width: 1.09em;
+	height: 1.09em;
+	padding: 0.14em;
+	vertical-align: middle;
+}
+.tools-plate {
+	position: absolute;
+	inset: 0;
+	border-radius: 0.27em;
+	background: #dcdce2;
+}
+html[data-theme='dark'] .tools-plate {
+	background: #2f2f33;
+}
+.tools-cell {
+	position: relative;
+}
+.tools-cell svg {
+	width: 100%;
+	height: 100%;
+}
+.tools-fly {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	pointer-events: none;
+}
+.tool {
+	--tw: clamp(54px, 5.5vw, 86px);
+	position: absolute;
+	left: var(--tx);
+	top: var(--ty);
+	display: grid;
+	justify-items: center;
+	gap: 7px;
+	width: var(--tw);
+	/* Roda à volta do centro do ícone, para o voo acertar no lugar certo. */
+	transform: rotate(var(--rot));
+	transform-origin: 50% calc(var(--tw) / 2);
+}
+.tool-icon {
+	display: block;
+	width: 100%;
+	perspective: 500px;
+}
+.tool-icon svg {
+	width: 100%;
+	height: auto;
+	border-radius: 24%;
+	box-shadow: 0 10px 26px rgb(12 16 32 / 0.24);
+	backface-visibility: hidden;
+}
+.tool small {
+	color: var(--text);
+	font-size: 11px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+.tool[data-tool='figma'] {
+	--tx: 6.2%;
+	--ty: 12.6%;
+	--rot: -8deg;
+}
+.tool[data-tool='ps'] {
+	--tx: 59.6%;
+	--ty: 8.8%;
+	--rot: 5deg;
+}
+.tool[data-tool='ai'] {
+	--tx: 86%;
+	--ty: 17%;
+	--rot: 10deg;
+}
+.tool[data-tool='ia'] {
+	--tx: 78%;
+	--ty: 76%;
+	--rot: -8deg;
+}
+
+/* ---------- Interruptor ---------- */
+.toggle {
+	position: relative;
+	display: inline-block;
+	width: 1.7em;
+	height: 1.01em;
+	border-radius: 0.51em;
+	vertical-align: -0.16em;
+	background: #dcdce2;
+	transition: background-color 0.35s;
+}
+html.story[data-theme='dark'] .toggle:not(.on) {
+	background: #3a3a3c;
+}
+.toggle .knob {
+	position: absolute;
+	top: 0.07em;
+	left: 0.07em;
+	width: 0.87em;
+	height: 0.87em;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow:
+		0 0.03em 0.08em rgb(0 0 0 / 0.18),
+		0 0.01em 0.01em rgb(0 0 0 / 0.1);
+	transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.toggle.on,
+html:not(.story) .toggle {
+	background: var(--green);
+}
+.toggle.on .knob,
+html:not(.story) .toggle .knob {
+	transform: translateX(0.69em);
+}
+
+@media (max-width: 767px) and (min-height: 481px) {
+	.about {
+		place-items: start;
+		padding-left: 20px;
+	}
+	html.story .about {
+		padding: clamp(92px, 18.6svh, 170px) 20px 0;
+	}
+	.about-text {
+		width: 100%;
+	}
+}
+@media (max-width: 767px), (max-height: 480px) {
+	/* No telemóvel o tempo mostra só o essencial, para se ler. */
+	.wx {
+		--wx-w: 11.6em;
+		--wx-h: 4.05em;
+		--wx-r: 1.2em;
+		top: -0.18em;
+		font-size: 0.31em;
+	}
+	.wx-card {
+		gap: 0.5em;
+		padding: 0.42em 0.42em 0.42em 0;
+	}
+	.wx-now {
+		align-items: center;
+		justify-content: center;
+		gap: 0.12em;
+		min-width: 4.05em;
+	}
+	.wx-place,
+	.wx-hl,
+	.wx-cond > span:last-child,
+	.wx-hour small,
+	.wx-hour:nth-of-type(1),
+	.wx-hour:nth-of-type(2) {
+		display: none;
+	}
+	.wx-conds {
+		order: -1;
+	}
+	.wx-cond {
+		justify-content: center;
+	}
+	.wx-temp {
+		font-size: 1.24em;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+	.wx-roll b {
+		font-weight: 600;
+	}
+	.wx-hours {
+		grid-template-columns: repeat(3, 1fr);
+	}
+	.wx-hour {
+		gap: 0.2em;
+	}
+	.wx-hour .wx-ico {
+		width: 1.3em;
+		height: 1.3em;
+	}
+	.wx-hour b {
+		font-size: 0.86em;
+	}
+	.wx-pill {
+		top: 0;
+		bottom: 0;
+		width: 33.33%;
+		border-radius: 0.8em;
+		transform: translateX(200%);
+	}
+	/* As ferramentas descem pelo lado direito, longe do texto. */
+	.tool {
+		--tw: 48px;
+		gap: 5px;
+	}
+	.tool small {
+		font-size: 10.5px;
+	}
+	.tool[data-tool='figma'] {
+		--tx: 81%;
+		--ty: 17%;
+	}
+	.tool[data-tool='ps'] {
+		--tx: 64%;
+		--ty: 34%;
+	}
+	.tool[data-tool='ai'] {
+		--tx: 80%;
+		--ty: 47%;
+	}
+	.tool[data-tool='ia'] {
+		--tx: 70%;
+		--ty: 77%;
+	}
+}
+/* Deitado, o texto fica ao centro e as ferramentas dos dois lados. */
+@media (max-height: 480px) {
+	html.story .about {
+		padding: 23px 0 0;
+	}
+	.about-text {
+		width: 64vw;
+	}
+	.tool {
+		--tw: clamp(42px, 13.4vh, 54px);
+	}
+	.tool[data-tool='figma'] {
+		--tx: 6%;
+		--ty: 26.5%;
+	}
+	.tool[data-tool='ps'] {
+		--tx: 7.3%;
+		--ty: 59.5%;
+	}
+	.tool[data-tool='ai'] {
+		--tx: 81%;
+		--ty: 21%;
+	}
+	.tool[data-tool='ia'] {
+		--tx: 88%;
+		--ty: 53.5%;
+	}
+}

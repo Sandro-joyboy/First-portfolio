@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sandro-joyboy.vercel.app/sitemap.xml

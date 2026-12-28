@@ -1,0 +1,967 @@
+/* Projetos: a janela com separadores, a conversa que conta cada projeto e a vista de telemóvel.
+   Serve a página própria (CasePage) e a janela "Trabalho" da página inicial. */
+
+/* ---------- Separadores ---------- */
+.tabs {
+	position: absolute;
+	left: var(--tabs-x, 210px);
+	right: 200px;
+	top: 9px;
+	display: flex;
+	gap: 4px;
+	height: 34px;
+	transition: left 0.6s cubic-bezier(0.25, 0.9, 0.25, 1);
+	pointer-events: none;
+}
+.tabbed .tabs {
+	--tabs-x: 98px;
+}
+.cased .tabs {
+	right: 16px;
+}
+.tab {
+	position: relative;
+	display: flex;
+	flex: 0 1 auto;
+	align-items: center;
+	min-width: 0;
+	height: 34px;
+	border-radius: 17px;
+	pointer-events: auto;
+}
+.tab-work {
+	flex: none;
+	padding: 0 15px;
+}
+.tab-plate {
+	position: absolute;
+	inset: 0;
+	border-radius: 17px;
+	background: var(--fill);
+	opacity: 0;
+	transition: opacity 0.22s;
+}
+.tabbed .tab.on .tab-plate {
+	opacity: 1;
+}
+.tab-glyph {
+	flex: none;
+	width: 0;
+	opacity: 0;
+	transition:
+		width 0.4s cubic-bezier(0.25, 0.9, 0.25, 1),
+		margin 0.4s cubic-bezier(0.25, 0.9, 0.25, 1),
+		opacity 0.25s;
+}
+.tabbed .tab-glyph {
+	width: 17px;
+	margin-right: 7px;
+	opacity: 1;
+}
+.win-title {
+	position: relative;
+	white-space: nowrap;
+}
+.tab-hit {
+	position: absolute;
+	inset: 0;
+	border-radius: 17px;
+}
+.tab-name {
+	position: relative;
+	min-width: 0;
+	height: 34px;
+	padding: 0 37px 0 14px;
+	overflow: hidden;
+	border-radius: 17px;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 34px;
+	letter-spacing: -0.006em;
+	text-align: left;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+/* Enquanto o separador cresce ou encolhe, o nome é cortado em vez de levar reticências. */
+.tab.sizing .tab-name {
+	text-overflow: clip;
+}
+.tab.sizing .tab-x {
+	opacity: 0;
+}
+.tab-x {
+	position: absolute;
+	right: 5px;
+	top: 5px;
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	color: var(--text-2);
+	opacity: 0;
+	transition:
+		opacity 0.2s,
+		background-color 0.2s;
+}
+.tab.on .tab-x,
+.tab:focus-within .tab-x {
+	opacity: 1;
+}
+@media (hover: hover) {
+	.tab:hover .tab-x {
+		opacity: 1;
+	}
+	.tab-x:hover {
+		background: var(--fill-2);
+		color: var(--text);
+	}
+	.tabbed .tab:not(.on):hover .tab-plate {
+		opacity: 0.55;
+	}
+}
+.tab-hit:focus-visible,
+.tab-name:focus-visible,
+.tab-x:focus-visible {
+	outline-offset: -2px;
+	border-radius: 17px;
+}
+
+/* ---------- A janela com um projeto aberto ---------- */
+/* A lista apaga-se num instante e volta aos poucos (os cartões, fila a fila: scripts/home/project.ts). */
+.work-win :is(.win-side, .win-search, .win-scroll) {
+	transition:
+		opacity 0.24s 0.1s,
+		visibility 0s;
+}
+.work-win .win-scroll {
+	transition-duration: 0.08s, 0s;
+}
+.work-win.cased :is(.win-side, .win-search, .win-scroll) {
+	visibility: hidden;
+	opacity: 0 !important;
+	transition:
+		opacity 0.17s,
+		visibility 0s 0.17s;
+}
+/* Mudanças que não se devem ver a acontecer (sair da pilha, voltar a medir a página). */
+.work-win.snap :is(.win-side, .win-bar, .win-search, .win-scroll) {
+	transition: none !important;
+}
+.work-win.returning .win-case {
+	pointer-events: none;
+}
+.card-item.lent .card-cover {
+	visibility: hidden;
+}
+/* Capa em viagem entre o cartão e a página: o recorte é feito pelo script. */
+.pj-cover.fly {
+	overflow: visible;
+	border-radius: 0;
+	transform-origin: 0 0;
+	will-change: transform, clip-path;
+}
+.pj-pic img.late {
+	opacity: 0;
+	transition: opacity 0.3s;
+}
+.pj-pic img.late.loaded {
+	opacity: 1;
+}
+.pj-page:not(.on) {
+	visibility: hidden;
+}
+/* Ao abrir, o título e as etiquetas sobem um a seguir ao outro. */
+.pj-page.enter .pj-head > * {
+	animation: pj-rise 0.42s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+	animation-delay: calc(0.27s + var(--n, 0) * 0.05s);
+}
+.pj-head > :nth-child(2) {
+	--n: 1;
+}
+.pj-head > :nth-child(3) {
+	--n: 2;
+}
+.pj-page.enter .case-top {
+	animation: pj-in 0.25s 0.16s backwards;
+}
+.pj-page.back {
+	animation: pj-in 0.3s 0.14s backwards;
+}
+/* Ao fechar, tudo se apaga menos a capa, que volta para o cartão. */
+.pj-page.leave :is(.case-top, .pj-head, .pj-talk, .pj-next),
+.pj-page.leave.soft .pj-cover {
+	opacity: 0;
+	transition: opacity 0.11s;
+}
+@keyframes pj-rise {
+	from {
+		opacity: 0;
+		translate: 0 24px;
+	}
+}
+@keyframes pj-in {
+	from {
+		opacity: 0;
+	}
+}
+
+/* ---------- Página do projeto dentro da janela ---------- */
+.win-case {
+	position: absolute;
+	inset: 52px 0 0;
+	z-index: 3;
+	overflow: hidden;
+	overflow: clip;
+	border-radius: 0 0 28px 28px;
+}
+/* A página tem já o tamanho final, para nada mudar de sítio enquanto a janela cresce à volta dela. */
+.pj-page {
+	position: absolute;
+	top: var(--case-y, 0);
+	left: 50%;
+	width: var(--case-w, 100%);
+	height: var(--case-h, 100%);
+	margin-left: calc(var(--case-w, 100%) / -2);
+}
+.project {
+	position: absolute;
+	inset: 0;
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+	outline: none;
+}
+.project:focus-visible {
+	border-radius: 0 0 28px 28px;
+	outline: 2.5px solid var(--you);
+	outline-offset: -4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+	html.js:not([data-motion='off']) .project {
+		scrollbar-width: none;
+	}
+	html.js:not([data-motion='off']) .project::-webkit-scrollbar {
+		display: none;
+	}
+}
+.pj-body {
+	padding: 8px 0 72px;
+}
+.pj-cover {
+	position: relative;
+	z-index: 1;
+	width: min(960px, 100% - 48px);
+	aspect-ratio: 960 / 429;
+	margin: 0 auto;
+	overflow: hidden;
+	border-radius: 28px;
+}
+/* A capa do cartão, à mesma proporção, por trás do recorte. */
+.pj-pic {
+	position: absolute;
+	inset: 0 0 auto;
+	aspect-ratio: 15 / 11;
+	background: #e9edf3 center / cover;
+	translate: 0 calc(var(--focus, 0.5) * -39.06%);
+}
+.pj-pic img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.pj-head {
+	display: grid;
+	justify-items: start;
+	width: min(860px, 100% - 48px);
+	margin: 34px auto 0;
+}
+.pj-head :is(h1, h2) {
+	margin-left: -2px;
+	font-size: 52px;
+	font-weight: 600;
+	line-height: 1.08;
+	letter-spacing: -0.042em;
+}
+.pj-sum {
+	margin-top: 13px;
+	color: var(--text-2);
+	font-size: 21px;
+	line-height: 1.4;
+	letter-spacing: -0.016em;
+}
+.pj-head .tags {
+	gap: 6px;
+	margin-top: 16px;
+}
+.pj-head .tag {
+	gap: 5px;
+	height: 30px;
+	padding: 0 13px 0 10px;
+	border-radius: 15px;
+	font-size: 15px;
+	letter-spacing: -0.01em;
+}
+.pj-head .tag .gold {
+	color: #b25e00;
+}
+html[data-theme='dark'] .pj-head .tag .gold {
+	color: #ff9f0a;
+}
+.tag-visit {
+	position: relative;
+	background: var(--blue);
+	color: #fff;
+	transition: background-color 0.2s;
+}
+/* A área de toque é maior do que a etiqueta. */
+.tag-visit::after {
+	content: '';
+	position: absolute;
+	inset: -7px 0;
+}
+.pj-head .tag-visit .icon {
+	color: inherit;
+}
+.pj-head .tag-visit {
+	padding-right: 10px;
+}
+@media (hover: hover) {
+	.tag-visit:hover {
+		background: var(--blue-hover);
+	}
+}
+
+/* A conversa */
+.pj-talk {
+	width: min(860px, 100% - 48px);
+	margin: 56px auto 0;
+	font-size: var(--bubble-fs);
+}
+.pj-turn + .pj-turn {
+	margin-top: 64px;
+}
+.pj-turn .bubble {
+	width: fit-content;
+	max-width: 83.72%;
+	margin: 0;
+	font-size: inherit;
+	font-weight: 400;
+}
+.pj-turn .bubble.me {
+	margin-left: auto;
+}
+.pj-answer {
+	position: relative;
+	margin-top: 10px;
+}
+.pj-answer > .bubble:not(.tail, .pj-dots) + .bubble {
+	margin-top: 3px;
+}
+.pj-dots {
+	position: absolute;
+	left: 0;
+	top: 0;
+	display: grid;
+	place-items: center;
+	width: 3.28em;
+	height: 2.43em;
+	padding: 0;
+	opacity: 0;
+	transform-origin: 0 100%;
+	scale: 0.5;
+	transition:
+		opacity 0.12s,
+		scale 0.12s;
+}
+.pj-dots.on {
+	opacity: 1;
+	scale: 1;
+	transition:
+		opacity 0.15s,
+		scale 0.42s var(--spring);
+}
+.pj-dots:not(.on) .dots i {
+	animation: none;
+}
+
+/* Imagens da conversa */
+.pj-shots {
+	display: grid;
+	gap: 16px;
+	margin-top: 16px;
+}
+.pj-shots figcaption {
+	padding: 8px 4px 0;
+	color: var(--text-2);
+	font-size: 15px;
+	line-height: 1.35;
+	letter-spacing: -0.01em;
+}
+.pj-row {
+	display: grid;
+	grid-template-columns: repeat(6, 1fr);
+	gap: 16px 12px;
+}
+.pj-row > figure {
+	grid-column: span 3;
+}
+.pj-row.odd > figure:nth-last-child(-n + 3) {
+	grid-column: span 2;
+}
+.pj-row.lone > figure {
+	grid-column: 1 / -1;
+}
+.pj-panel {
+	position: relative;
+	aspect-ratio: 3 / 4;
+	overflow: hidden;
+	overflow: clip;
+	border-radius: 18px;
+	background: linear-gradient(color-mix(in srgb, var(--tint) 14%, #fff), color-mix(in srgb, var(--tint) 34%, #fff));
+}
+.pj-panel::after,
+.browser-win::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+	pointer-events: none;
+}
+html[data-theme='dark'] .pj-panel {
+	background: linear-gradient(color-mix(in srgb, var(--tint) 22%, #17171a), color-mix(in srgb, var(--tint) 44%, #17171a));
+}
+html[data-theme='dark'] :is(.pj-panel, .browser-win)::after {
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+.lone > .shot-phone .pj-panel {
+	aspect-ratio: 860 / 560;
+}
+.shot-art .pj-panel img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.pj-panel.plain {
+	display: grid;
+	place-items: center;
+	background: linear-gradient(#7cc4ff, #d6ecff);
+}
+html[data-theme='dark'] .pj-panel.plain {
+	background: linear-gradient(#123a66, #2f7cc0);
+}
+.pj-panel.plain img {
+	width: 74%;
+	margin: 0 auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+	html:not([data-motion='off']) .pj-panel.plain picture {
+		animation: hover-cloud 5s ease-in-out infinite;
+	}
+}
+@keyframes hover-cloud {
+	50% {
+		translate: 0 -10px;
+	}
+}
+.phone-win {
+	position: absolute;
+	left: 50%;
+	top: 9%;
+	width: min(68%, 300px);
+	aspect-ratio: 572 / 1182;
+	translate: -50% 0;
+	filter: drop-shadow(0 24px 40px rgb(12 16 32 / 0.26));
+}
+.frame-screen {
+	position: absolute;
+	inset: 1.5% 3.5% 1.6%;
+	border-radius: 13.6% / 6.3%;
+	background: var(--top, #000);
+	container-type: inline-size;
+}
+.frame-screen .ph-status {
+	height: 13.4cqi;
+	padding-top: 1cqi;
+	background: var(--top, #000);
+}
+.frame-screen picture {
+	margin-top: 13.4cqi;
+}
+.frame-device {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+.browser-win {
+	position: relative;
+	overflow: hidden;
+	overflow: clip;
+	border-radius: 18px;
+	background: var(--surface);
+}
+.browser-win .bar {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	height: 36px;
+	padding: 0 14px;
+	background: var(--surface-2);
+	border-bottom: 0.5px solid var(--line);
+}
+.browser-win .bar i {
+	width: 11px;
+	height: 11px;
+	border-radius: 50%;
+	background: #ff5f57;
+}
+.browser-win .bar i:nth-child(2) {
+	background: #febc2e;
+}
+.browser-win .bar i:nth-child(3) {
+	background: #28c840;
+}
+.browser-win .bar b {
+	margin: 0 auto;
+	padding: 3px 14px;
+	border-radius: 8px;
+	background: var(--fill);
+	color: color-mix(in srgb, var(--text) 74%, var(--surface-2));
+	font-size: 12px;
+	font-weight: 500;
+	translate: -24px 0;
+}
+/* As capturas passam por dentro das molduras à medida que se lê (scripts/shared/talk.ts). */
+.frame-scroll,
+.frame-screen {
+	overflow: hidden;
+	overflow: clip;
+}
+.frame-scroll {
+	aspect-ratio: 16 / 10;
+}
+.frame-scroll picture,
+.frame-screen picture {
+	display: block;
+}
+.live .frame-scroll picture,
+.live .frame-screen picture {
+	will-change: transform;
+}
+.frame-scroll img,
+.frame-screen picture img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+/* Próximo projeto */
+.pj-next {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	width: min(860px, 100% - 48px);
+	margin: 84px auto 0;
+	padding: 10px 18px 10px 10px;
+	border-radius: 24px;
+	background: var(--surface-2);
+	transition: background-color 0.2s;
+}
+.pj-next:focus-visible {
+	border-radius: 24px;
+}
+@media (hover: hover) {
+	.pj-next:hover {
+		background: var(--fill);
+	}
+	.pj-next:hover > .icon {
+		translate: 4px 0;
+	}
+}
+.pj-next > .icon {
+	flex: none;
+	color: var(--text-2);
+	transition: translate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.pj-next-pic {
+	position: relative;
+	flex: none;
+	width: 132px;
+	aspect-ratio: 15 / 11;
+	overflow: hidden;
+	border-radius: 14px;
+	background: #e9edf3 center / cover;
+}
+.pj-next-pic img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.pj-next-text {
+	display: grid;
+	flex: 1;
+	min-width: 0;
+	gap: 1px;
+}
+.pj-next-text small,
+.pj-next-text span {
+	color: var(--text-2);
+	font-size: 14px;
+	line-height: 1.35;
+}
+html[data-theme='light'] .pj-next-text :is(small, span) {
+	color: #66666b;
+}
+.pj-next-text b {
+	font-size: 20px;
+	font-weight: 600;
+	letter-spacing: -0.024em;
+}
+
+/* As mensagens esperam pela leitura. Se o script não arrancar, aparecem na mesma. */
+@media (prefers-reduced-motion: no-preference) {
+	html.js:not([data-motion='off']) .project:not(.live) [data-pop] {
+		opacity: 0;
+		animation: rescue 0.3s 4.5s forwards;
+	}
+	html:not([data-motion='off']) .project.live [data-pop]:not(.said) {
+		opacity: 0;
+	}
+	html:not([data-motion='off']) .project.live [data-pop].said:not(.past) {
+		animation: pop 0.55s var(--spring) backwards;
+	}
+}
+[data-pop].them {
+	transform-origin: 0 100%;
+}
+[data-pop].me {
+	transform-origin: 100% 100%;
+}
+[data-pop]:is(figure) {
+	--from: 0.92;
+	transform-origin: 0 50%;
+}
+@keyframes rescue {
+	to {
+		opacity: 1;
+	}
+}
+@keyframes pop {
+	from {
+		opacity: 0;
+		scale: var(--from, 0.6);
+	}
+	22% {
+		opacity: 1;
+	}
+}
+
+/* Barra de cima da vista de telemóvel */
+.case-top {
+	display: none;
+}
+.tab-count {
+	display: none;
+	flex: none;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 14px;
+	color: var(--text);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1;
+	letter-spacing: -0.02em;
+}
+.tab-count i {
+	display: grid;
+	place-items: center;
+	width: 25px;
+	height: 25px;
+	border: 2px solid currentColor;
+	border-radius: 8px;
+	font-style: normal;
+	font-variant-numeric: tabular-nums;
+}
+
+.work-win.cased .win-bar .tab-count {
+	visibility: hidden;
+}
+
+/* A folha com a lista só ganha corpo na pilha do telemóvel. */
+.win-leaf {
+	display: contents;
+}
+.leaf-tap {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: none;
+	border-radius: inherit;
+}
+
+@media (max-width: 1099px) {
+	.pj-head :is(h1, h2) {
+		font-size: clamp(36px, 5vw, 52px);
+	}
+}
+@media (max-width: 767px), (max-height: 480px) {
+	.tabs {
+		position: static;
+		flex: 1;
+		height: auto;
+	}
+	.tabs > .tab:not(.tab-work),
+	.tabs .tab-plate,
+	.tabs .tab-glyph,
+	.tabs .tab-hit {
+		display: none;
+	}
+	.tab-work {
+		padding: 0;
+	}
+	.win-case {
+		inset: 0;
+		border-radius: 0;
+	}
+	.case-top {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 2;
+		display: grid;
+		grid-template-columns: 44px 1fr 44px;
+		align-items: center;
+		height: 60px;
+		padding: 0 8px;
+		text-align: center;
+	}
+	.case-x {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+	}
+	.case-x::before {
+		content: '';
+		grid-area: 1 / 1;
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		background: var(--fill);
+	}
+	.case-x .icon {
+		grid-area: 1 / 1;
+	}
+	.case-name {
+		overflow: hidden;
+		font-size: 16px;
+		font-weight: 600;
+		letter-spacing: -0.018em;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.tab-count:not([hidden]) {
+		display: grid;
+	}
+	/* Com projetos abertos, o botão fica no canto, a seguir à pesquisa. */
+	.win-bar .tab-count {
+		order: 1;
+	}
+	.work-win:is(.tabbed, .decked) .win-bar {
+		gap: 8px;
+		padding-right: 8px;
+	}
+	.pj-page > .project {
+		top: 60px;
+	}
+	/* A barra da janela dá lugar à do projeto; o menu sobe. */
+	.work-win .win-bar {
+		transition: opacity 0.2s 0.16s;
+	}
+	.work-win.cased .win-bar {
+		visibility: hidden;
+		opacity: 0 !important;
+		transition:
+			opacity 0.14s,
+			visibility 0s 0.14s;
+	}
+	html.story .menu.tucked {
+		transform: translateY(-110%);
+		visibility: hidden;
+		transition:
+			transform 0.45s cubic-bezier(0.4, 0, 0.6, 1),
+			visibility 0s 0.45s;
+	}
+	html.story .desk.cased .desk-veil,
+	.progress:has(~ .menu.tucked) {
+		opacity: 0;
+	}
+	.progress {
+		transition: opacity 0.2s;
+	}
+	.project:focus-visible {
+		border-radius: 0;
+	}
+	.pj-body {
+		padding-bottom: 40px;
+	}
+	.pj-cover {
+		aspect-ratio: 15 / 11;
+		border-radius: 24px;
+	}
+	.pj-pic {
+		translate: none;
+	}
+	.pj-head {
+		margin-top: 32px;
+	}
+	.pj-head :is(h1, h2) {
+		font-size: 32px;
+	}
+	.pj-sum {
+		margin-top: 12px;
+		font-size: 17px;
+	}
+	.pj-turn + .pj-turn {
+		margin-top: 40px;
+	}
+	.pj-head .tag {
+		font-size: 14.5px;
+	}
+	/* As imagens em par passam para uma fila que desliza para o lado. */
+	.pj-row:not(.lone) {
+		display: flex;
+		gap: 12px;
+		margin: 0 -24px;
+		padding: 0 24px;
+		overflow: auto hidden;
+		scroll-padding: 0 24px;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+	}
+	.pj-row:not(.lone)::-webkit-scrollbar {
+		display: none;
+	}
+	.pj-row:not(.lone) > figure {
+		flex: none;
+		width: min(296px, 76vw);
+		scroll-snap-align: start;
+	}
+	.lone > .shot-phone .pj-panel {
+		aspect-ratio: 1;
+	}
+	.lone .phone-win {
+		width: 56%;
+	}
+	.pj-next {
+		gap: 14px;
+		margin-top: 56px;
+		padding-right: 12px;
+	}
+	.pj-next-pic {
+		width: 96px;
+	}
+	.pj-next-text span {
+		display: -webkit-box;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+	}
+
+	/* ---------- A pilha de separadores: cada cartão recua de cima para baixo (scripts/home/deck.ts) ---------- */
+	.work-win.decked {
+		--back-1: #e9e9ee;
+		--back-2: #dfe0e6;
+		background: linear-gradient(var(--back-1), var(--back-2)) 0 var(--case-y, 0) / 100% var(--case-h) no-repeat var(--back-2);
+	}
+	html[data-theme='dark'] .work-win.decked {
+		--back-1: #121214;
+		--back-2: #0a0a0c;
+	}
+	.work-win.decked :is(.win-leaf, .pj-page) {
+		visibility: visible;
+		overflow: hidden;
+		border-radius: 28px;
+		background: var(--surface);
+		box-shadow: 0 -10px 34px rgb(18 20 30 / 0.14);
+		transform-origin: 50% 0;
+		will-change: transform;
+	}
+	.work-win.decked .win-leaf {
+		position: absolute;
+		left: 0;
+		top: var(--case-y, 0);
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		height: var(--case-h);
+	}
+	.work-win.decked .win-leaf > * {
+		flex: none;
+	}
+	.work-win.decked .leaf-tap {
+		display: block;
+	}
+	/* A folha pode estar rolada: o botão acompanha a parte que se vê. */
+	.work-win.decked .win-leaf > .leaf-tap {
+		inset: var(--case-y, 0) 0 auto;
+		height: var(--case-h);
+		z-index: 2;
+	}
+	.work-win.decked .win-case,
+	.work-win.decked .leaf-tap {
+		touch-action: none;
+	}
+	/* A camada dos projetos cobre a janela toda: só os cartões recebem toques. */
+	.work-win.decked .win-case {
+		pointer-events: none;
+	}
+	.work-win.decked .pj-page {
+		pointer-events: auto;
+	}
+	.work-win.decked :is(.win-side, .win-bar, .win-search, .win-scroll) {
+		visibility: visible;
+		opacity: 1 !important;
+		transition: none;
+	}
+	/* Com a lista já rolada, o título fica à vista no cartão. */
+	.work-win.deep .win-bar {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		background: var(--surface);
+		transition: opacity 0.2s 0.25s;
+	}
+	.work-win.deep:not(.dealt) .win-bar {
+		opacity: 0 !important;
+	}
+	.work-win.decked .case-top {
+		pointer-events: none;
+	}
+	.work-win.decked .case-x {
+		pointer-events: auto;
+	}
+	/* O botão que conta os separadores apaga-se com a pilha à vista. */
+	.tab-count {
+		transition: opacity 0.18s 0.27s;
+	}
+	.work-win.decked .win-bar .tab-count {
+		visibility: visible;
+	}
+	.work-win.dealt .tab-count,
+	.work-win:not(.tabbed) .tab-count {
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.12s;
+	}
+}

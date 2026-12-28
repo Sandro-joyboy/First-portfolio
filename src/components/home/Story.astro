@@ -1,0 +1,176 @@
+---
+// As cenas da conversa: a mensagem, a apresentação, o "sobre" e o pedido para ver o trabalho.
+import { getImage } from 'astro:assets';
+import avatar from '../../assets/fotos/avatar.webp';
+import { profile, type Lang } from '../../data/profile';
+import { t } from '../../i18n/ui';
+import AppIcon from '../AppIcon.astro';
+import Icon from '../Icon.astro';
+import Key from './Key.astro';
+import Stickers from './Stickers.astro';
+import Web from './Web.astro';
+import WxIcon from './WxIcon.astro';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const head = await getImage({ src: avatar, width: 192, format: 'webp', quality: 80 });
+const heroFace = await getImage({ src: avatar, width: 256, format: 'webp', quality: 80 });
+
+type Piece = { word: string; wavy?: boolean } | { widget: 'weather' | 'tools' | 'toggle' };
+const a = s.about;
+const pieces: Piece[] = [
+	...a.before.map((word) => ({ word })),
+	{ widget: 'weather' },
+	{ word: a.city },
+	...a.afterCity.map((word) => ({ word })),
+	{ widget: 'tools' },
+	...a.messyBefore.map((word) => ({ word })),
+	{ word: a.messy, wavy: true },
+	...a.middle.map((word) => ({ word })),
+	{ widget: 'toggle' },
+	...a.end.map((word) => ({ word })),
+];
+const hours = [0, 1, 2, 3, 4];
+---
+
+<section class="scene opening" data-opening aria-hidden="true">
+	<div class="chat-head" data-chat-head>
+		<span class="chat-face avatar" data-chat-face><img src={head.src} width="96" height="96" alt="" /></span>
+		<div class="chat-who">
+			<b>{profile.name}</b>
+			<span><i class="online"></i>{s.chat.online}</span>
+		</div>
+	</div>
+	<div class="thread">
+		<div class="bubble them tail" data-b1>{s.lock.text}</div>
+		<div class="bubble me tail" data-b2>{s.chat.reply}</div>
+		<div class="bubble them typing tail" data-typing><span class="dots"><i></i><i></i><i></i></span></div>
+	</div>
+</section>
+
+<Web lang={lang} />
+<section class="scene hero" id="inicio" data-hero>
+	<h1 class="sr-only">{s.hero.srTitle}</h1>
+	<div class="hero-block" data-hero-block>
+		<div class="hero-text">
+			<span class="line">
+				<span class="w" aria-hidden="true">{s.hero.hi}</span>{' '}
+				<span class="w" aria-hidden="true">{s.hero.im}</span>{' '}
+				<span class="hero-face" data-hero-face aria-hidden="true"><i class="hero-face-tint"></i><img src={heroFace.src} width="128" height="128" alt="" /></span>{' '}<br class="br-m" />
+				<span class="w" aria-hidden="true"><span data-fly="me">{profile.name}</span>.</span>
+			</span>{' '}<br class="br-m" />
+			<span class="line">
+				{s.hero.subject && <Fragment><span class="w gray" aria-hidden="true">{s.hero.subject}</span>{' '}</Fragment>}
+				<span class="w verb" aria-hidden="true" data-verb data-verbs={JSON.stringify(s.hero.verbs)} data-code={s.hero.codeVerb}>
+					<span class="verb-slot" data-verb-slot>{s.hero.verbs[0]}</span>
+				</span>{' '}<br class="br-m" />
+				<Key kind="dark" target="brands" label={s.hero.brandsKey} />{' '}
+				<span class="w" aria-hidden="true"><span data-fly="brands">{s.hero.brands}</span></span>
+			</span>{' '}<br class="br-m" />
+			<span class="line">
+				<span class="w gray" aria-hidden="true">{s.hero.and}</span>{' '}
+				<Key kind="blue" target="apps" label={s.hero.appsKey} />{' '}<br class="br-m" />
+				<span class="w" aria-hidden="true"><span data-fly="apps">{s.hero.apps}</span>.</span>{' '}
+				<a class="status" href="#chat" data-goto="chat"><i></i>{s.hero.status}</a>
+			</span>
+		</div>
+		<div class="hero-foot">
+			<a class="cta" href="#trabalho" data-goto="work">{s.hero.cta}<Icon name="arrow-right" size={19} stroke={2.2} /></a>
+			<p class="hero-sub"><span>{s.hero.sub[0]}</span>{' '}<span>{s.hero.sub[1]}</span></p>
+		</div>
+	</div>
+	<Stickers lang={lang} label={s.hero.stickers} />
+</section>
+
+<section class="scene about" id="sobre" data-about aria-labelledby="titulo-sobre">
+	<h2 class="sr-only" id="titulo-sobre">{a.srTitle}</h2>
+	<p class="about-text" data-about-text aria-hidden="true">
+		{
+			pieces.map((p) =>
+				'word' in p ? (
+					<>
+						<span class:list={['word', { wavy: p.wavy }]}>
+							{[...p.word].map((c, i) => (
+								<span class="ch" style={p.wavy ? `--i:${i}` : undefined}>
+									{c}
+								</span>
+							))}
+						</span>{' '}
+					</>
+				) : p.widget === 'weather' ? (
+					<>
+						<span class="wx" data-wx>
+							<span class="wx-card" data-wx-card>
+								<i class="wx-sky wx-sky-a" data-wx-sky-a data-sky="cloud"></i>
+								<i class="wx-sky" data-wx-sky-b data-sky="sun"></i>
+								<span class="wx-now">
+									<b class="wx-place">
+										{s.weather.place}
+										<Icon name="map-pin" size={9} stroke={2.6} />
+									</b>
+									<span class="wx-temp" data-wx-temp><span class="wx-roll" data-wx-roll><b>29°</b></span></span>
+									<span class="wx-conds">
+										<span class="wx-cond" data-wx-cond-a><WxIcon kind="cloud" /><span>{s.weather.cloudy}</span></span>
+										<span class="wx-cond" data-wx-cond-b data-sun={s.weather.sunny} data-cloud={s.weather.cloudy} data-moon={s.weather.clear}><WxIcon kind="sun" /><span>{s.weather.sunny}</span></span>
+									</span>
+									<span class="wx-hl" data-wx-hl data-hi={s.weather.hi} data-lo={s.weather.lo}>
+										{s.weather.hi}30° {s.weather.lo}24°
+									</span>
+								</span>
+								<span class="wx-hours" data-wx-hours>
+									<i class="wx-pill" data-wx-pill></i>
+									{hours.map((h) => (
+										<span class="wx-hour" data-wx-hour={h}>
+											<small>{10 + h}</small>
+											<WxIcon kind="sun" />
+											<b>29°</b>
+										</span>
+									))}
+								</span>
+								<i class="wx-tint" data-wx-tint></i>
+								<i class="wx-tint wx-tint-end" data-wx-tint-end></i>
+							</span>
+						</span>{' '}
+					</>
+				) : p.widget === 'tools' ? (
+					<>
+						<span class="tools-slot" data-tools-slot>
+							<i class="tools-plate"></i>
+							{profile.tools.map((tool) => (
+								<span class="tools-cell" data-cell={tool.id}>
+									<AppIcon name={tool.id} size={40} />
+								</span>
+							))}
+						</span>{' '}
+					</>
+				) : (
+					<>
+						<span class="toggle" data-toggle>
+							<i class="knob" />
+						</span>{' '}
+					</>
+				)
+			)
+		}
+	</p>
+	<div class="tools-fly" aria-hidden="true">
+		{
+			profile.tools.map((tool, i) => (
+				<span class="tool" data-tool={tool.id} style={`--i:${i}`}>
+					<span class="tool-icon"><AppIcon name={tool.id} size={80} /></span>
+					<small>{tool.name[lang]}</small>
+				</span>
+			))
+		}
+	</div>
+</section>
+
+<section class="scene ask" data-ask aria-hidden="true">
+	<div class="thread">
+		<div class="bubble me tail" data-ask-bubble>{s.ask}</div>
+		<div class="bubble them typing tail" data-ask-typing><span class="dots"><i></i><i></i><i></i></span></div>
+	</div>
+</section>

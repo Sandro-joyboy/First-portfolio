@@ -1,0 +1,47 @@
+---
+// A janela de navegador em que a apresentação se transforma com a tecla "marcas" (scripts/home/turn.ts).
+// O título e o menu são os da própria página, que encolhe para dentro desta janela.
+import { Picture } from 'astro:assets';
+import { profile, type Lang } from '../../data/profile';
+import { projectPath, projects } from '../../data/projects';
+import { t } from '../../i18n/ui';
+import Icon from '../Icon.astro';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+// `at`: a parte da capa que se vê quando ela fica estreita (telemóvel ao alto).
+const covers = [
+	{ slug: 'nillaris', at: '50%' },
+	{ slug: 'lazy', at: '96%' },
+	{ slug: 'mountain', at: '46%' },
+].map(({ slug, at }) => ({ at, project: projects.find((p) => p.slug === slug)! }));
+---
+
+<div class="web" id="navegador" role="group" aria-label={s.web.label} data-web inert>
+	<i class="web-back"></i>
+	<div class="web-win" data-web-win>
+		<div class="web-bar" data-web-bar>
+			<div class="web-lights">
+				<button type="button" class="light red" aria-label={s.web.close} data-web-close></button>
+				<button type="button" class="light yellow" tabindex="-1" aria-hidden="true" data-web-close></button>
+				<button type="button" class="light green" tabindex="-1" aria-hidden="true" data-web-close></button>
+			</div>
+			<span class="web-url"><Icon name="lock" size={11} stroke={2.6} />{new URL(profile.site).host}</span>
+			<i class="web-load" data-web-load></i>
+		</div>
+		<ul class="web-covers" data-web-covers>
+			{
+				covers.map(({ project, at }) => (
+					<li>
+						<a href={projectPath(lang, project.slug)} aria-label={`${s.win.openProject}: ${project.title}`} style={`--at:${at}`}>
+							<Picture src={project.cover.image} formats={['avif']} fallbackFormat="webp" widths={[360, 640, 960]} sizes="(max-width: 767px) 66vw, 24vw" alt="" loading="lazy" decoding="async" />
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</div>

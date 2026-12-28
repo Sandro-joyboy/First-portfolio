@@ -1,0 +1,17 @@
+---
+// Um CD: a capa redonda, o brilho e o furo do meio.
+interface Props {
+	src: string;
+	size?: number;
+	/** Muda com a música que está a tocar. */
+	live?: boolean;
+	class?: string;
+}
+const { src, size = 120, live = false, class: className } = Astro.props;
+---
+
+<span class:list={['disc', className]} aria-hidden="true">
+	<span class="disc-face"><img src={src} width={size} height={size} alt="" loading="lazy" decoding="async" data-music-cover={live ? '' : undefined} /></span>
+	<i class="disc-light"></i>
+	<i class="disc-hub"></i>
+</span>

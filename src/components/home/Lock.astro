@@ -1,0 +1,66 @@
+---
+// Abertura: rostos de criança a hoje e o ecrã de bloqueio com a mensagem do Sandro.
+import { getImage } from 'astro:assets';
+import antes from '../../assets/fotos/antes.webp';
+import agora from '../../assets/fotos/agora.webp';
+import avatar from '../../assets/fotos/avatar.webp';
+import type { Lang } from '../../data/profile';
+import { t } from '../../i18n/ui';
+import AppIcon from '../AppIcon.astro';
+import Wallpaper from '../Wallpaper.astro';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const face = (src: ImageMetadata) => getImage({ src, width: 320, height: 320, fit: 'cover', format: 'webp', quality: 78 });
+const faces = await Promise.all([antes, agora, avatar].map(face));
+const small = await getImage({ src: avatar, width: 112, format: 'webp' });
+const digits = Array.from({ length: 10 }, (_, i) => i);
+---
+
+<div class="loader" data-loader aria-hidden="true">
+	<div class="faces" data-faces>
+		{faces.map((f, i) => <img src={f.src} width="160" height="160" alt="" data-face={i} fetchpriority="high" />)}
+		<span class="faces-badge"><AppIcon name="chat" size={24} /></span>
+	</div>
+</div>
+
+<section class="lock" data-lock aria-label={s.lock.open}>
+	<div class="lock-wall" data-lock-wall>
+		<Wallpaper loading="eager" />
+	</div>
+	<div class="lock-face" data-lock-face aria-hidden="true">
+		<p class="lock-date" data-lock-date></p>
+		<div class="lock-clock" data-lock-clock>
+			{
+				[0, 1, 2, 3].map((n) => (
+					<>
+						{n === 2 && <i class="colon">:</i>}
+						<span class="digit">
+							<span class="strip" data-strip>
+								{[...digits, ...digits].map((d) => (
+									<b>{d}</b>
+								))}
+							</span>
+						</span>
+					</>
+				))
+			}
+		</div>
+	</div>
+	<button class="note" type="button" data-note aria-label={`${s.lock.name}: ${s.lock.text}`}>
+		<span class="note-plate glass"></span>
+		<span class="note-face" data-note-face>
+			<span class="avatar"><img src={small.src} width="56" height="56" alt="" /></span>
+			<span class="note-badge"><AppIcon name="chat" size={18} /></span>
+		</span>
+		<span class="note-text">
+			<b>{s.lock.name}</b>
+			<span>{s.lock.text}</span>
+		</span>
+		<span class="note-time">{s.lock.now}</span>
+	</button>
+	<p class="lock-hint" data-lock-hint><span>{s.lock.hint}</span><i class="home-bar"></i></p>
+</section>

@@ -1,20 +1,67 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/ui.css';
+import Wallpaper from '../components/Wallpaper.astro';
+import Base from '../layouts/Base.astro';
+import { t } from '../i18n/ui';
+
+const s = t('pt');
+const e = t('en');
 ---
 
-<BaseLayout title="Página não encontrada">
-	<main>
-		<h1>Esta página não existe.</h1>
-		<a href="/">Voltar ao portfólio</a>
+<Base lang="pt" title={`${s.notFound.title} · Sandro Fernando`} description={s.notFound.text} path="/404/" altPath="/404/" page="other" noindex>
+	<div class="nf-wall" aria-hidden="true"><Wallpaper /></div>
+	<main class="nf" id="conteudo">
+		<div class="nf-card">
+			<p class="nf-code">404</p>
+			<h1>{s.notFound.title}</h1>
+			<p>{s.notFound.text} <span lang="en">({e.notFound.title.toLowerCase()})</span></p>
+			<a class="cta" href="/">{s.notFound.back}</a>
+		</div>
 	</main>
-</BaseLayout>
+</Base>
+
 <style>
-	main {
-		min-height: 100svh;
+	.nf-wall {
+		position: fixed;
+		inset: 0;
+	}
+	.nf-wall :global(.wallpaper) {
+		position: absolute;
+		inset: 0;
+	}
+	.nf {
+		position: relative;
 		display: grid;
-		place-content: center;
-		gap: 1rem;
-		padding: 1rem;
+		place-items: center;
+		min-height: 100svh;
+		padding: 24px;
+	}
+	.nf-card {
+		display: grid;
+		justify-items: center;
+		gap: 12px;
+		max-width: 440px;
+		padding: 34px 30px;
+		border-radius: 28px;
+		background: var(--surface);
+		box-shadow: 0 30px 80px rgb(12 16 32 / 0.25);
 		text-align: center;
+	}
+	.nf-code {
+		font-size: 64px;
+		font-weight: 700;
+		letter-spacing: -0.05em;
+		line-height: 1;
+		color: var(--blue-text);
+	}
+	h1 {
+		font-size: 26px;
+		letter-spacing: -0.025em;
+	}
+	p {
+		color: var(--text-2);
+	}
+	.cta {
+		margin-top: 8px;
 	}
 </style>

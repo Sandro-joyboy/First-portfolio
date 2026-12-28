@@ -1,0 +1,130 @@
+---
+import '@fontsource-variable/inter';
+import '../styles/base.css';
+import Cursor from '../components/Cursor.astro';
+import Menu from '../components/Menu.astro';
+import { profile, type Lang } from '../data/profile';
+import { t } from '../i18n/ui';
+
+interface Props {
+	lang: Lang;
+	title: string;
+	description: string;
+	/** Caminho desta página, com barra no fim (ex.: /trabalho/moco/). */
+	path: string;
+	/** O mesmo conteúdo na outra língua. */
+	altPath: string;
+	ogImage?: string;
+	ogImageAlt?: string;
+	ogType?: 'website' | 'article';
+	jsonLd?: Record<string, unknown>[];
+	page: 'home' | 'case' | 'other';
+	noindex?: boolean;
+}
+const { lang, title, description, path, altPath, ogImage, ogImageAlt, ogType = 'website', jsonLd = [], page, noindex } = Astro.props;
+const s = t(lang);
+const site = profile.site;
+const ptPath = lang === 'pt' ? path : altPath;
+const enPath = lang === 'en' ? path : altPath;
+const og = new URL(ogImage ?? `/og/${lang}.jpg`, site).href;
+const skipHref = page === 'home' ? '#trabalho' : '#conteudo';
+---
+
+<!doctype html>
+<html lang={s.htmlLang} class={`page-${page}`}>
+	<head>
+		<meta charset="utf-8" />
+		{/* Tem de vir logo no início: numa folha à parte, chega tarde e a passagem entre páginas perde-se. */}
+		<style is:inline>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta name="author" content={profile.fullName} />
+		{noindex ? <meta name="robots" content="noindex" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
+		<link rel="canonical" href={new URL(path, site).href} />
+		{
+			!noindex && (
+				<>
+					<link rel="alternate" hreflang="pt" href={new URL(ptPath, site).href} />
+					<link rel="alternate" hreflang="en" href={new URL(enPath, site).href} />
+					<link rel="alternate" hreflang="x-default" href={new URL(ptPath, site).href} />
+				</>
+			)
+		}
+		<meta property="og:type" content={ogType} />
+		<meta property="og:site_name" content={profile.fullName} />
+		<meta property="og:locale" content={s.locale} />
+		<meta property="og:url" content={new URL(path, site).href} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={og} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={ogImageAlt ?? s.meta.ogAlt} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={og} />
+		<meta name="twitter:image:alt" content={ogImageAlt ?? s.meta.ogAlt} />
+		<meta name="color-scheme" content="light dark" />
+		<meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#131315" media="(prefers-color-scheme: dark)" />
+		<link rel="icon" href="/favicon.png" sizes="96x96" type="image/png" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+		<link rel="manifest" href="/site.webmanifest" />
+		<link rel="license" href="/licencas.txt" />
+		<slot name="head" />
+		<script is:inline>
+			// Antes de pintar: tema, animações e cursor guardados (ou do sistema).
+			(() => {
+				const d = document.documentElement;
+				d.classList.add('js');
+				let theme = null;
+				let motion = null;
+				let cursor = null;
+				try {
+					theme = localStorage.getItem('tema');
+					motion = localStorage.getItem('movimento');
+					cursor = localStorage.getItem('cursor');
+				} catch {}
+				const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+				d.dataset.theme = dark ? 'dark' : 'light';
+				if (motion === 'off') d.dataset.motion = 'off';
+				if (cursor === 'off') d.dataset.cursor = 'off';
+				// Vem de uma troca de idioma: a página antiga fica à frente até esta estar pronta.
+				try {
+					if (sessionStorage.getItem('idioma') !== null) d.classList.add('lang-swap');
+				} catch {}
+				// Na página inicial, a história animada arranca já (com o ecrã de rostos).
+				const calm = motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+				if (d.classList.contains('page-home') && !calm) {
+					d.classList.add('story-boot');
+					try {
+						// Já viu a abertura, ou vem por um link para uma secção: os rostos não chegam a passar.
+						if (location.hash || sessionStorage.getItem('visto')) d.classList.add('quick');
+						// Vem da página de um projeto: começa com a janela em grande, que depois encolhe.
+						if (sessionStorage.getItem('projeto')) d.classList.add('case-boot');
+					} catch {}
+					// Se o script não chegar a tempo, fica a página normal.
+					setTimeout(() => {
+						if (!d.classList.contains('story')) d.classList.remove('story-boot', 'case-boot');
+					}, 10000);
+				}
+			})();
+		</script>
+		{jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
+	</head>
+	<body>
+		<a class="skip" href={skipHref}>{s.skip}</a>
+		<Menu lang={lang} path={path} altPath={altPath} page={page} />
+		{
+			page === 'home' && (
+				<script is:inline>
+					if (document.documentElement.classList.contains('case-boot')) document.querySelector('[data-menu]').classList.add('on-wall');
+				</script>
+			)
+		}
+		<slot />
+		<Cursor lang={lang} />
+	</body>
+</html>

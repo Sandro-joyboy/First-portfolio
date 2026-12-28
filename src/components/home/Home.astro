@@ -1,0 +1,88 @@
+---
+// Página inicial: a história completa, do ecrã de bloqueio à conversa final.
+import '../../styles/ui.css';
+import '../../styles/home.css';
+import '../../styles/hero.css';
+import '../../styles/about.css';
+import '../../styles/desk.css';
+import '../../styles/project.css';
+import '../../styles/apps.css';
+import '../../styles/phone.css';
+import '../../styles/turn.css';
+import desktop from '../../assets/wallpaper/desktop.webp';
+import mobile from '../../assets/wallpaper/mobile.webp';
+import { profile, type Lang } from '../../data/profile';
+import { projectPath, projects } from '../../data/projects';
+import { homePath, otherLang, t } from '../../i18n/ui';
+import { wallpaperSets } from '../../lib/pictures';
+import Base from '../../layouts/Base.astro';
+import Apps from './Apps.astro';
+import Closing from './Closing.astro';
+import Desk from './Desk.astro';
+import Lock from './Lock.astro';
+import Story from './Story.astro';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const path = homePath(lang);
+const sets = await wallpaperSets(desktop, mobile);
+const site = profile.site;
+
+const person = {
+	'@context': 'https://schema.org',
+	'@type': 'Person',
+	'@id': `${site}/#sandro`,
+	name: profile.fullName,
+	givenName: 'Sandro',
+	familyName: 'Fernando',
+	jobTitle: profile.role[lang],
+	description: profile.bio[lang],
+	url: new URL(path, site).href,
+	image: new URL('/og/foto.jpg', site).href,
+	email: `mailto:${profile.email}`,
+	address: { '@type': 'PostalAddress', addressLocality: profile.city, addressCountry: 'AO' },
+	knowsLanguage: ['pt', 'en'],
+	knowsAbout: profile.skills,
+	alumniOf: profile.education.map((e) => ({ '@type': 'EducationalOrganization', name: e.school })),
+	sameAs: [profile.links.linkedin, profile.links.instagram, profile.links.github],
+};
+const website = {
+	'@context': 'https://schema.org',
+	'@type': 'WebSite',
+	'@id': `${site}/#site`,
+	name: profile.fullName,
+	url: `${site}/`,
+	inLanguage: ['pt', 'en'],
+	author: { '@id': `${site}/#sandro` },
+};
+const portfolio = {
+	'@context': 'https://schema.org',
+	'@type': 'ProfilePage',
+	name: s.meta.title,
+	url: new URL(path, site).href,
+	inLanguage: lang,
+	mainEntity: { '@id': `${site}/#sandro` },
+	hasPart: projects.map((p) => ({ '@type': 'CreativeWork', name: p.title, url: new URL(projectPath(lang, p.slug), site).href })),
+};
+---
+
+<Base lang={lang} title={s.meta.title} description={s.meta.description} path={path} altPath={homePath(otherLang(lang))} page="home" jsonLd={[person, website, portfolio]}>
+	<Fragment slot="head">
+		<link rel="preload" as="image" type="image/avif" imagesrcset={sets.mobileAvif} imagesizes="100vw" media="(max-width: 767px) and (orientation: portrait)" fetchpriority="low" />
+		<link rel="preload" as="image" type="image/avif" imagesrcset={sets.desktopAvif} imagesizes="100vw" media="not ((max-width: 767px) and (orientation: portrait))" fetchpriority="low" />
+	</Fragment>
+	<main class="stage" data-stage>
+		<Lock lang={lang} />
+		<Story lang={lang} />
+		<Desk lang={lang} />
+		<Closing lang={lang} />
+	</main>
+	<div class="track" data-track aria-hidden="true"></div>
+	<Apps lang={lang} />
+	<script>
+		import '../../scripts/home/boot';
+	</script>
+</Base>

@@ -1,0 +1,376 @@
+---
+// As apps da secretária (Notas, Música, Terminal e Fotos) e os widgets abertos em grande.
+import { getImage, Picture } from 'astro:assets';
+import mapDay from '../../assets/mapa/luanda-dia.webp';
+import mapNight from '../../assets/mapa/luanda-noite.webp';
+import { arts } from '../../data/arts';
+import { tracks } from '../../data/music';
+import { profile, type Lang } from '../../data/profile';
+import { projectPath, projects } from '../../data/projects';
+import { t } from '../../i18n/ui';
+import Disc from '../Disc.astro';
+import Icon from '../Icon.astro';
+import PlayIcon from '../PlayIcon.astro';
+import SkipIcon from '../SkipIcon.astro';
+import AppX from './AppX.astro';
+import Lights from './Lights.astro';
+import Plaque from './Plaque.astro';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const clock = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+const colors = ['pink', 'blue', 'yellow', 'green'];
+
+// Os discos dão a volta: com poucas músicas, cada uma aparece mais do que uma vez.
+const covers = await Promise.all(tracks.map((track) => getImage({ src: track.cover, width: 600, format: 'webp', quality: 82 })));
+const rounds = Math.ceil(5 / tracks.length);
+const discs = Array.from({ length: tracks.length * rounds }, (_, i) => i % tracks.length);
+
+const full = await Promise.all(
+	arts.map(async (a) => {
+		const sizes = [720, 1080, 1500];
+		const list = await Promise.all(sizes.map((width) => getImage({ src: a.image, width, format: 'webp', quality: 80 })));
+		return { src: list[1].src, srcset: list.map((img, i) => `${img.src} ${sizes[i]}w`).join(', ') };
+	})
+);
+const brandName = (b: string) => projects.find((p) => p.slug === b)?.title ?? b;
+const albums = [...new Set(arts.map((a) => a.brand))].map((brand) => ({ brand, name: brandName(brand), list: arts.filter((a) => a.brand === brand) }));
+const countText = (n: number) => (n === 1 ? s.photos.one : s.photos.many.replace('#', String(n)));
+
+const term = {
+	projects: projects.map((p) => ({ slug: p.slug, title: p.title, summary: p.summary[lang], href: projectPath(lang, p.slug) })),
+	experience: profile.experience.map((e) => ({ company: e.company, role: e.role })),
+	education: profile.education.map((e) => ({ school: e.school, course: e.course[lang], status: e.status[lang] })),
+	tools: profile.tools.map((tl) => tl.name[lang]),
+	about: profile.bio[lang],
+	role: profile.role[lang],
+	email: profile.email,
+	links: profile.links,
+	cv: profile.cv,
+	t: s.terminal,
+};
+
+const mountain = projects.find((p) => p.slug === 'mountain')!;
+const steps = [
+	...profile.experience.map((e, i) => ({
+		mark: e.mark[lang],
+		under: e.under[lang],
+		title: e.role,
+		tag: s.sheets.job,
+		note: e.short,
+		points: e.points[lang],
+		icon: 'briefcase',
+		tone: 'ink',
+		photo: i === 0 ? mountain : null,
+	})),
+	...profile.education.map((e, i) => ({
+		mark: e.mark[lang],
+		under: e.under[lang],
+		title: e.course[lang],
+		tag: s.sheets.study,
+		note: e.status[lang],
+		points: [e.school],
+		icon: 'graduation-cap',
+		tone: i === 0 ? 'blue' : 'indigo',
+		photo: null,
+	})),
+];
+const [awardsTitle, andMore] = s.widgets.awards.split(/(?= [e&] )/);
+const awards = [
+	...profile.awards.map((a, i) => ({
+		name: a.short,
+		line: a.line[lang],
+		title: a.title,
+		icon: i === 0 ? 'trophy' : 'medal',
+		tint: 'gold',
+		tone: i === 0 ? 'gold' : 'green',
+		big: a.result[lang],
+		facts: [
+			[s.sheets.result, a.result[lang]],
+			[s.sheets.role, a.role[lang]],
+			[s.sheets.kind, s.sheets.event],
+		],
+	})),
+	...profile.education.map((e, i) => ({
+		name: e.short,
+		line: e.line[lang],
+		title: e.school.split(' — ')[0],
+		icon: 'graduation-cap',
+		tint: 'blue',
+		tone: i === 0 ? 'blue' : 'indigo',
+		big: e.mark[lang],
+		facts: [
+			[s.sheets.course, e.course[lang]],
+			[s.sheets.status, e.status[lang]],
+			[s.sheets.kind, s.sheets.study],
+		],
+	})),
+];
+---
+
+{/* ---------- Notas ---------- */}
+<dialog class="app app-notes" id="app-notes" aria-labelledby="t-notes" tabindex="-1">
+	<header class="app-bar app-bar-left" data-bar>
+		<Lights lang={lang} />
+		<h2 id="t-notes">{s.notes.title}</h2>
+		<button type="button" class="app-add" data-note-add aria-label={s.notes.add}><Icon name="plus" size={20} stroke={1.7} /></button>
+		<AppX lang={lang} />
+	</header>
+	<div class="app-body notes-body" data-scrolls tabindex="0" role="group" aria-labelledby="t-notes">
+		<p class="notes-date" data-today></p>
+		<ul class="notes-grid" data-notes data-placeholder={s.notes.placeholder}>
+			{
+				s.notes.items.map(([title, text], i) => (
+					<li class={`sticky c-${colors[i % 4]}`} style={`--i:${i}`}>
+						<h3>{title}</h3>
+						<p>{text}</p>
+					</li>
+				))
+			}
+		</ul>
+		<p class="notes-hint">{s.notes.hint}</p>
+	</div>
+	<i class="home-bar" data-home-bar aria-hidden="true"></i>
+</dialog>
+
+{/* ---------- Música ---------- */}
+<dialog class="app app-music" id="app-music" aria-labelledby="t-music" tabindex="-1">
+	<header class="app-bar" data-bar>
+		<Lights lang={lang} />
+		<h2 id="t-music">{s.music.app}</h2>
+		<AppX lang={lang} />
+	</header>
+	<div class="music-body">
+		<div class="cds">
+			{
+				discs.map((track, i) => (
+					<button type="button" class="cd" data-cd={i} data-music-disc={track} aria-label={tracks[track].title}>
+						<Disc src={covers[track].src} size={300} class="disc-spin disc-thick" />
+					</button>
+				))
+			}
+		</div>
+		<div class="music-info">
+			<h3 data-music-title>{tracks[0].title}</h3>
+			<dl>
+				<div><dt>{s.music.artist}</dt><dd data-music-artist>{tracks[0].artist[lang]}</dd></div>
+				<div><dt>{s.music.mood}</dt><dd data-music-mood>{tracks[0].mood[lang]}</dd></div>
+				<div><dt>{s.music.length}</dt><dd data-music-length>{clock(tracks[0].seconds)}</dd></div>
+			</dl>
+			<p>{s.music.note}</p>
+		</div>
+		<div class="player">
+			<button type="button" data-music-prev aria-label={s.music.prev}><SkipIcon back /></button>
+			<button type="button" class="player-play" data-music-toggle data-play={s.music.play} data-pause={s.music.pause} aria-label={s.music.play}><PlayIcon /></button>
+			<button type="button" data-music-next aria-label={s.music.next}><SkipIcon /></button>
+			<span class="player-time" data-music-time>0:00</span>
+			<input class="seek" type="range" min="0" max="1000" value="0" aria-label={s.music.seek} data-music-seek />
+			<span class="player-time" data-music-left>{clock(tracks[0].seconds)}</span>
+		</div>
+	</div>
+	<i class="home-bar" data-home-bar aria-hidden="true"></i>
+</dialog>
+
+{/* ---------- Terminal ---------- */}
+<dialog class="app app-term" id="app-terminal" aria-labelledby="t-term" tabindex="-1">
+	<header class="app-bar" data-bar>
+		<Lights lang={lang} />
+		<h2 id="t-term">{s.terminal.title}</h2>
+		<AppX lang={lang} />
+	</header>
+	<div class="app-body term-body" data-term data-scrolls>
+		<div class="term-out" data-term-out aria-live="polite"></div>
+		<form class="term-line" data-term-form>
+			<label class="term-prompt" for="term-in"><b>{s.terminal.prompt}</b> <i>~</i> %</label>
+			<input id="term-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
+		</form>
+	</div>
+	<div class="term-quick" role="group" aria-label={s.terminal.quickLabel}>
+		{s.terminal.quick.map((c) => <button type="button" data-cmd={c}>{c}</button>)}
+	</div>
+	<i class="home-bar" data-home-bar aria-hidden="true"></i>
+	<script type="application/json" data-term-data set:html={JSON.stringify(term)} />
+</dialog>
+
+{/* ---------- Fotos ---------- */}
+<dialog class="app app-photos" id="app-photos" aria-labelledby="t-photos" tabindex="-1">
+	<header class="app-bar" data-bar>
+		<Lights lang={lang} />
+		<button type="button" class="photos-back" data-photos-back aria-label={s.photos.back}><Icon name="chevron-left" size={22} stroke={2.2} /></button>
+		<h2 id="t-photos">{s.photos.title}</h2>
+		<AppX lang={lang} />
+	</header>
+	<div class="app-body photos-body" data-scrolls>
+		<div class="photos-head" data-one={s.photos.one} data-many={s.photos.many} data-album-count={s.photos.albumCount} data-library={s.photos.library} data-albums-name={s.photos.albums}>
+			<h3 data-photos-title>{s.photos.library}</h3>
+			<small data-photos-count aria-live="polite">{countText(arts.length)}</small>
+		</div>
+		<ul class="photos-grid" data-photos>
+			{
+				arts.map((a, i) => (
+					<li data-brand={a.brand} data-find={`${a.alt[lang]} ${brandName(a.brand)}`.toLowerCase()}>
+						<button
+							type="button"
+							data-photo={i}
+							data-full={full[i].src}
+							data-srcset={full[i].srcset}
+							data-w={a.image.width}
+							data-h={a.image.height}
+							data-name={brandName(a.brand)}
+							data-alt={a.alt[lang]}
+							aria-label={a.alt[lang]}
+						>
+							<Picture src={a.image} formats={['avif']} fallbackFormat="webp" widths={[240, 360, 480]} sizes="(max-width: 767px) 31vw, 150px" alt="" loading="lazy" decoding="async" />
+						</button>
+					</li>
+				))
+			}
+		</ul>
+		<ul class="albums" data-albums hidden>
+			{
+				albums.map((album) => (
+					<li>
+						<button type="button" data-album={album.brand} data-name={album.name}>
+							<span class="album-pic">
+								<Picture src={album.list[0].image} formats={['avif']} fallbackFormat="webp" widths={[320, 480]} sizes="(max-width: 767px) 44vw, 210px" alt="" loading="lazy" decoding="async" />
+							</span>
+							<b>{album.name}</b>
+							<small>{countText(album.list.length)}</small>
+						</button>
+					</li>
+				))
+			}
+		</ul>
+		<p class="photos-none" data-photos-none hidden>{s.photos.none}</p>
+	</div>
+	<div class="photos-bar" role="group" aria-label={s.photos.view}>
+		<button type="button" data-photos-view="library" aria-pressed="true"><Icon name="images" size={19} stroke={1.9} /><span>{s.photos.library}</span></button>
+		<button type="button" data-photos-view="albums" aria-pressed="false"><Icon name="gallery-vertical-end" size={19} stroke={1.9} /><span>{s.photos.albums}</span></button>
+		<label class="photos-search">
+			<Icon name="search" size={16} stroke={2} />
+			<span class="sr-only">{s.photos.search}</span>
+			<input type="search" placeholder={s.photos.search} autocomplete="off" spellcheck="false" data-photos-search />
+		</label>
+	</div>
+	{/* Uma arte em grande, dentro da janela (scripts/home/photos.ts). */}
+	<section class="viewer" data-viewer aria-label={s.photos.viewer} tabindex="-1" hidden>
+		<div class="viewer-track" data-viewer-track></div>
+		<p class="viewer-cap" aria-live="polite"><b data-viewer-name></b><span data-viewer-nth data-of={s.photos.of}></span><span class="sr-only" data-viewer-alt></span></p>
+		<button type="button" class="round viewer-prev" data-viewer-step="-1" aria-label={s.photos.prev}><Icon name="chevron-left" size={20} stroke={2.1} /></button>
+		<button type="button" class="round viewer-next" data-viewer-step="1" aria-label={s.photos.next}><Icon name="chevron-right" size={20} stroke={2.1} /></button>
+	</section>
+	<i class="home-bar" data-home-bar aria-hidden="true"></i>
+</dialog>
+
+{/* ---------- Experiência em grande ---------- */}
+<dialog class="sheet sheet-exp" id="sheet-exp" aria-labelledby="t-exp" tabindex="-1" data-scrolls style="--at:0">
+	<h2 class="sheet-title" id="t-exp" data-late="120">{s.widgets.experience}</h2>
+	<div class="sheet-btns" data-late="430">
+		<button type="button" class="round" data-step="-1" aria-label={s.sheets.prev} disabled><Icon name="chevron-left" size={20} stroke={2.1} /></button>
+		<button type="button" class="round round-blue" data-step="1" aria-label={s.sheets.next}><Icon name="chevron-right" size={20} stroke={2.1} /></button>
+		<button type="button" class="round" data-close aria-label={s.sheets.close}><Icon name="x" size={18} stroke={2.1} /></button>
+	</div>
+	<div class="time">
+		<i class="time-ruler" data-late="360"></i>
+		<ol class="time-track" aria-label={s.sheets.steps} data-late="200">
+			{
+				steps.map((step, i) => (
+					<li class:list={{ on: i === 0 }}>
+						<button type="button" data-go={i} aria-current={i === 0 ? 'step' : undefined}>
+							<b>{step.mark}</b>
+							<span>{step.under}</span>
+						</button>
+					</li>
+				))
+			}
+		</ol>
+		<i class="time-line"></i>
+		<i class="time-dot"></i>
+	</div>
+	<div class="time-details" aria-live="polite" data-late="370">
+		{
+			steps.map((step, i) => (
+				<article class:list={['time-detail', { on: i === 0 }]} data-detail={i}>
+					<div class="time-words">
+						<h3>{step.title}</h3>
+						<p class="time-tags">
+							<span class="time-tag">{step.tag}</span>
+							{step.note}
+						</p>
+						<ul>
+							{step.points.map((point) => (
+								<li>{point}</li>
+							))}
+						</ul>
+					</div>
+					<div class="time-pic">
+						{step.photo ? (
+							<Picture src={step.photo.coverWide.image} formats={['avif']} fallbackFormat="webp" widths={[640, 960, 1280]} sizes="(max-width: 899px) 92vw, 620px" alt={step.photo.summary[lang]} loading="lazy" decoding="async" />
+						) : (
+							<Plaque tone={step.tone} icon={step.icon} big={step.mark} line={step.under} />
+						)}
+					</div>
+				</article>
+			))
+		}
+	</div>
+</dialog>
+
+{/* ---------- Conquistas e formação em grande ---------- */}
+<dialog class="sheet sheet-awards" id="sheet-awards" aria-labelledby="t-awards" tabindex="-1" data-scrolls>
+	<div class="awards-side" data-scrolls>
+		<h2 id="t-awards">{awardsTitle}<span class="wide">{andMore}</span></h2>
+		<ul>
+			{
+				awards.map((a, i) => (
+					<li>
+						<button type="button" class="award-pick" data-award={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+							<span class={`award-tile t-${a.tint}`}><Icon name={a.icon} size={17} stroke={2} /></span>
+							<span class="award-words"><b>{a.name}</b><small>{a.line}</small></span>
+							<Icon name="chevron-right" size={18} stroke={2.2} class="award-more" />
+						</button>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+	<div class="awards-main" aria-live="polite" data-awards-main>
+		<div class="award-nav">
+			<button type="button" class="round" data-award-back aria-label={`${s.sheets.back}: ${s.widgets.awards}`}><Icon name="chevron-left" size={20} stroke={2.1} /></button>
+			<button type="button" class="round" data-close aria-label={s.sheets.close}><Icon name="x" size={18} stroke={2.1} /></button>
+		</div>
+		{
+			awards.map((a, i) => (
+				<article class:list={['award-view', { on: i === 0 }]} data-award-view={i}>
+					<div class="award-frame"><Plaque tone={a.tone} icon={a.icon} big={a.big} line={a.title} /></div>
+					<div class="award-facts">
+						<span class={`award-tile t-${a.tint}`}><Icon name={a.icon} size={26} stroke={1.8} /></span>
+						<h3>{a.title}</h3>
+						<dl>{a.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+					</div>
+				</article>
+			))
+		}
+	</div>
+	<div class="sheet-btns"><button type="button" class="round" data-close aria-label={s.sheets.close}><Icon name="x" size={18} stroke={2.1} /></button></div>
+</dialog>
+
+{/* ---------- Mapa em grande ---------- */}
+<dialog class="sheet sheet-map" id="sheet-map" aria-labelledby="t-map" tabindex="-1">
+	<div class="map-view" data-map tabindex="0" role="group" aria-label={s.sheets.drag}>
+		{/* Só aparece enquanto o mapa 3D não chega, ou se o navegador não tiver WebGL2. */}
+		<img class="map-wait" data-map-wait data-day={mapDay.src} data-night={mapNight.src} width="1200" height="1654" alt={s.widgets.mapAlt} hidden />
+		<canvas aria-hidden="true"></canvas>
+		<i class="map-dot" aria-hidden="true"></i>
+	</div>
+	<h2 id="t-map" class="map-chip">{s.widgets.map}</h2>
+	<div class="sheet-btns"><button type="button" class="round" data-close aria-label={s.sheets.close}><Icon name="x" size={18} stroke={2.1} /></button></div>
+	<div class="map-tools">
+		<button type="button" class="round" data-map-compass aria-label={s.sheets.compass}><svg viewBox="0 0 28 28" width="25" height="25" data-map-needle aria-hidden="true"><path d="M14 3.4 18.2 14H9.8z" fill="#ff453a"></path><path d="M14 24.6 9.8 14h8.4z" fill="#b9bec8"></path><circle cx="14" cy="14" r="1.6" fill="#fff"></circle></svg></button>
+		<button type="button" class="round" data-map-locate aria-label={s.sheets.locate}><Icon name="navigation" size={19} stroke={2} /></button>
+	</div>
+	<small class="map-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">{s.widgets.mapCredit}</a></small>
+</dialog>

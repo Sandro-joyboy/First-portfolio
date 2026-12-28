@@ -1,0 +1,12 @@
+---
+// Dois triângulos: faixa seguinte ou, com `back`, faixa anterior.
+interface Props {
+	back?: boolean;
+}
+const { back = false } = Astro.props;
+---
+
+<svg viewBox="0 0 28 20" width="26" height="19" fill="currentColor" aria-hidden="true" style={back ? 'transform:scaleX(-1)' : undefined}>
+	<path d="M2 4.1v11.8c0 1.2 1.3 1.9 2.3 1.3l9.1-5.9c.9-.6.9-2 0-2.6L4.3 2.8C3.3 2.2 2 2.9 2 4.1Z"></path>
+	<path d="M14.4 4.1v11.8c0 1.2 1.3 1.9 2.3 1.3l9.1-5.9c.9-.6.9-2 0-2.6l-9.1-5.9c-1-.6-2.3.1-2.3 1.3Z"></path>
+</svg>

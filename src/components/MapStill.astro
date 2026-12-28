@@ -1,0 +1,20 @@
+---
+// Luanda vista de cima, de dia e de noite. É o mesmo enquadramento com que o mapa 3D começa
+// (imagens desenhadas pelo próprio mapa, a partir de dados do OpenStreetMap).
+import { Picture } from 'astro:assets';
+import day from '../assets/mapa/luanda-dia.webp';
+import night from '../assets/mapa/luanda-noite.webp';
+
+interface Props {
+	alt: string;
+	widths: number[];
+	sizes: string;
+}
+const { alt, widths, sizes } = Astro.props;
+const shared = { formats: ['avif' as const], fallbackFormat: 'webp' as const, widths, sizes, loading: 'lazy' as const, decoding: 'async' as const };
+---
+
+<span class="map-still">
+	<Picture {...shared} src={day} alt={alt} pictureAttributes={{ class: 'day' }} />
+	<Picture {...shared} src={night} alt={alt} pictureAttributes={{ class: 'night' }} />
+</span>

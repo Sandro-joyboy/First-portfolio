@@ -1,0 +1,267 @@
+---
+// A secretária: a pasta "Trabalho", a janela com os projetos, os widgets e a Dock.
+import { getImage, Picture } from 'astro:assets';
+import MapStill from '../MapStill.astro';
+import { tracks } from '../../data/music';
+import { profile, type Lang } from '../../data/profile';
+import { categories, projectPath, projects } from '../../data/projects';
+import { otherLang, t } from '../../i18n/ui';
+import { lqip } from '../../lib/lqip';
+import AppIcon from '../AppIcon.astro';
+import Disc from '../Disc.astro';
+import Icon from '../Icon.astro';
+import PlayIcon from '../PlayIcon.astro';
+import Wallpaper from '../Wallpaper.astro';
+import DeskApps from './DeskApps.astro';
+import Lights from './Lights.astro';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const blur = Object.fromEntries(await Promise.all(projects.map(async (p) => [p.slug, await lqip(p.cover.file)])));
+const wide = Object.fromEntries(
+	await Promise.all(
+		projects.map(async (p) => {
+			const [a, b] = await Promise.all([900, 1500].map((width) => getImage({ src: p.cover.image, width, format: 'webp', quality: 80 })));
+			return [p.slug, { src: a.src, srcset: `${a.src} 900w, ${b.src} 1500w` }];
+		})
+	)
+);
+const count = (id: string) => (id === 'tudo' ? projects.length : projects.filter((p) => p.category === id).length);
+const catLabel = (id: string) => categories.find((c) => c.id === id)!.label[lang];
+const catIcon = (id: string) => categories.find((c) => c.id === id)!.icon;
+const cardSizes = '(max-width: 767px) 46vw, (max-width: 1199px) 30vw, 285px';
+const exp = profile.experience;
+const past = [...exp.slice(1).map((e) => e.short), ...profile.education.map((e) => e.school.split(' — ')[0])].map((name) => name.split(/(?<=^Universidade )/));
+const rows = [
+	...profile.awards.map((a, i) => ({ title: a.short, line: a.line[lang], icon: i === 0 ? 'trophy' : 'medal', tone: 'gold' })),
+	...profile.education.map((e) => ({ title: e.short, line: e.line[lang], icon: 'graduation-cap', tone: 'blue' })),
+];
+// Nos widgets pequenos ficam só as palavras principais.
+const [awards, andMore] = s.widgets.awards.split(/(?= [e&] )/);
+const [role, otherRole] = exp[0].role.split(/(?= · )/);
+const [before, company] = exp[0].company.split(/(?<= — )/);
+const cd = await getImage({ src: tracks[0].cover, width: 340, format: 'webp', quality: 82 });
+const dock = [
+	{ app: 'work', icon: 'folder', label: s.dock.work },
+	{ app: 'chat', icon: 'chat', label: s.dock.chat },
+	{ app: 'notes', icon: 'notes', label: s.dock.notes },
+	{ app: 'music', icon: 'music', label: s.dock.music },
+	{ app: 'terminal', icon: 'terminal', label: s.dock.terminal },
+	{ app: 'photos', icon: 'photos', label: s.dock.photos },
+];
+---
+
+<section class="desk" id="trabalho" data-desk aria-labelledby="titulo-trabalho">
+	<div class="wall" data-wall aria-hidden="true"><Wallpaper /></div>
+
+	<div class="desk-flow" data-flow>
+		<div class="folder-kit" aria-hidden="true">
+			<span class="folder-slot" data-folder-slot></span>
+			<i class="folder-back" data-folder-back></i>
+			<i class="folder-tab" data-folder-tab></i>
+			<b class="folder-name" data-folder-name>{s.folder}</b>
+			{
+				projects.slice(0, 6).map((p, i) => (
+					<span class="flier" data-flier={i} data-slug={p.slug}>
+						<i class="card-shade" />
+						<span class="card-pic" style={`background-image:url(${blur[p.slug]})`}>
+							<Picture src={p.cover.image} formats={['avif']} fallbackFormat="webp" widths={[320, 480, 640]} sizes={cardSizes} alt="" loading="lazy" decoding="async" />
+						</span>
+						<i class="card-edge" />
+					</span>
+				))
+			}
+			{/* A mesma peça é a frente da pasta, a janela a abrir-se e, no fim, a bolha da conversa. */}
+			<div class="morph" data-morph>
+				<div class="morph-skin" data-morph-skin><i class="morph-white"></i><i class="morph-blue"></i><i class="morph-gray"></i></div>
+				<span class="morph-text" data-morph-text>{s.closing.second}</span>
+			</div>
+		</div>
+
+		<div class="win work-win" data-win>
+			{/* No telemóvel, esta folha é o primeiro cartão da pilha de separadores (scripts/home/deck.ts). */}
+			<div class="win-leaf" data-leaf>
+				<button class="leaf-tap" type="button" aria-label={s.win.title} data-leaf-tap></button>
+				<div class="win-side" data-win-side>
+					<div class="win-filters" role="group" aria-label={s.win.filters} data-filters>
+						{
+							categories.map((c, i) => (
+								<button type="button" class="filter" data-filter={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+									<Icon name={c.icon} size={17} stroke={1.9} />
+									<span>{c.label[lang]}</span>
+									<i>{count(c.id)}</i>
+								</button>
+							))
+						}
+					</div>
+				</div>
+				<div class="win-bar" data-win-bar>
+					<Lights lang={lang} />
+					<div class="tabs" data-tabs data-label={s.case.tabs}>
+						<div class="tab tab-work on" data-tab-work>
+							<span class="tab-plate"></span>
+							<span class="tab-glyph" aria-hidden="true"><AppIcon name="folder" size={17} /></span>
+							<h2 class="win-title" id="titulo-trabalho">{s.win.title}</h2>
+							<button class="tab-hit" type="button" aria-label={s.win.all} data-tab-all hidden></button>
+						</div>
+					</div>
+					<button class="tab-count" type="button" data-tab-count data-label={s.win.openTabs} hidden><i></i></button>
+					<label class="win-search">
+						<Icon name="search" size={16} stroke={2.1} />
+						<span class="sr-only">{s.win.search}</span>
+						<input type="search" placeholder={s.win.search} autocomplete="off" spellcheck="false" data-search />
+					</label>
+				</div>
+				<div class="win-scroll" data-grid-viewport>
+					<ul class="win-grid" data-grid style={`--peek:"${s.win.peek}"`}>
+						{
+							projects.map((p) => (
+								<li
+									class="card-item"
+									data-cat={p.category}
+									data-slug={p.slug}
+									data-alt={projectPath(otherLang(lang), p.slug)}
+									data-focus={p.focus}
+									data-src={wide[p.slug].src}
+									data-srcset={wide[p.slug].srcset}
+									data-find={`${p.title} ${p.summary[lang]} ${p.role[lang]} ${catLabel(p.category)}`.toLowerCase()}
+								>
+									<a class="card" href={projectPath(lang, p.slug)}>
+										<span class="card-cover">
+											<i class="card-shade" />
+											<span class="card-pic" style={`background-image:url(${blur[p.slug]})`}>
+												<Picture src={p.cover.image} formats={['avif']} fallbackFormat="webp" widths={[320, 480, 640]} sizes={cardSizes} alt="" loading="lazy" decoding="async" />
+											</span>
+											<i class="card-edge" />
+										</span>
+										<span class="card-text">
+											<b>{p.title}</b>
+											<span class="card-sum">{p.summary[lang]}</span>
+											<span class="tags">
+												<span class="tag">
+													<Icon name={catIcon(p.category)} size={13} stroke={2} />
+													{catLabel(p.category)}
+												</span>
+												{p.url && (
+													<span class="tag tag-live">
+														<Icon name="globe" size={13} stroke={2} />
+														{s.win.online}
+													</span>
+												)}
+											</span>
+										</span>
+									</a>
+								</li>
+							))
+						}
+					</ul>
+					<p class="win-empty" data-empty hidden>{s.win.empty} “<span data-empty-q></span>”</p>
+				</div>
+			</div>
+			{/* Os projetos abrem aqui, em separadores (scripts/home/project.ts). */}
+			<div class="win-case" data-case hidden></div>
+		</div>
+
+		<div class="widgets" data-widgets>
+			<section class="widget w-exp" data-side="left" aria-labelledby="w-exp">
+				<h3 class="widget-title" id="w-exp">{s.widgets.experience}</h3>
+				<i class="history-line"></i>
+				<i class="history-dot"></i>
+				<div class="history-now">
+					<b><span class="wide">{before}</span>{company}</b>
+					<span>{role}<span class="wide">{otherRole}</span></span>
+				</div>
+				<ul class="history-past">{past.map((name, i) => <li style={`--o:${[0.78, 0.7, 0.64][i] ?? 0.62}`}>{name.length > 1 && <span class="wide">{name[0]}</span>}{name.at(-1)}</li>)}</ul>
+				<button class="widget-tap" type="button" data-sheet="exp" aria-label={`${s.widgets.open}: ${s.widgets.experience}`}></button>
+			</section>
+			<section class="widget w-awards" data-side="left" aria-labelledby="w-awards">
+				<h3 class="widget-title" id="w-awards"><span>{awards}<span class="wide">{andMore}</span></span><span class="widget-count">{rows.length}</span></h3>
+				<ul class="award-list">
+					{
+						rows.map((row, i) => (
+							<li class="award-row">
+								<button type="button" class="award-open" data-sheet="awards" data-pick={i}>
+									<span class={`award-tile t-${row.tone}`}>
+										<Icon name={row.icon} size={15} stroke={2} />
+									</span>
+									<span class="award-words">
+										<b>{row.title}</b>
+										<small>{row.line}</small>
+									</span>
+								</button>
+							</li>
+						))
+					}
+				</ul>
+				<button class="widget-tap" type="button" data-sheet="awards" aria-label={`${s.widgets.open}: ${s.widgets.awards}`}></button>
+			</section>
+			<section class="widget w-music" data-side="right" aria-labelledby="w-music">
+				<h3 class="widget-title" id="w-music">{s.music.now}</h3>
+				<p class="music-text">
+					<b data-music-title>{tracks[0].title}</b>
+					<span data-music-artist>{tracks[0].artist[lang]}</span>
+				</p>
+				<Disc src={cd.src} size={170} live class="disc-spin disc-thick" />
+				<button class="widget-tap" type="button" data-app="music" aria-label={`${s.widgets.open}: ${s.music.app}`}></button>
+				<button class="music-mini glass" type="button" data-music-toggle data-play={s.music.play} data-pause={s.music.pause} aria-label={s.music.play}><PlayIcon /></button>
+			</section>
+			<section class="widget w-map" data-side="right" aria-labelledby="w-map">
+				<MapStill widths={[320, 480, 720]} sizes="(max-width: 767px) 50vw, 240px" alt={s.widgets.mapAlt} />
+				<i class="map-dot" aria-hidden="true"></i>
+				<h3 class="widget-title map-name glass" id="w-map">{s.widgets.map}</h3>
+				<small class="map-credit">{s.widgets.mapCredit}</small>
+				<button class="widget-tap" type="button" data-sheet="map" aria-label={`${s.widgets.open}: ${s.widgets.map}`}></button>
+			</section>
+		</div>
+	</div>
+
+	<i class="desk-veil" aria-hidden="true"></i>
+	<i class="app-dim" data-dim aria-hidden="true"></i>
+	<DeskApps lang={lang} />
+
+	<nav class="dock" aria-label="Dock" data-dock>
+		<span class="dock-plate" aria-hidden="true"></span>
+		{
+			dock.map((d) => (
+				<button class="dock-item" type="button" data-app={d.app} aria-label={d.label}>
+					<span class="dock-name" aria-hidden="true">{d.label}</span>
+					<span class="dock-icon"><AppIcon name={d.icon} size={56} /></span>
+					<i class="dock-dot"></i>
+				</button>
+			))
+		}
+		<span class="dock-sep" aria-hidden="true"></span>
+		<a class="dock-item" href={profile.cv} download aria-label={s.dock.cv}><span class="dock-name" aria-hidden="true">{s.dock.cv}</span><span class="dock-icon"><AppIcon name="cv" size={56} /></span></a>
+	</nav>
+
+	<template data-tab-tpl>
+		<div class="tab">
+			<span class="tab-plate"></span>
+			<button class="tab-name" type="button"></button>
+			<button class="tab-x" type="button" aria-label={s.win.closeTab}><Icon name="x" size={13} stroke={2.4} /></button>
+		</div>
+	</template>
+	<template data-page-tpl>
+		<div class="pj-page">
+			<button class="leaf-tap" type="button" data-leaf-tap></button>
+			<div class="case-top">
+				<button class="case-x" type="button" aria-label={s.case.close}><Icon name="x" size={17} stroke={2.3} /></button>
+				<span class="case-name" aria-hidden="true"></span>
+				<button class="tab-count" type="button" data-tab-count data-label={s.win.openTabs}><i></i></button>
+			</div>
+			<article class="project" data-scrolls tabindex="0">
+				<div class="pj-body">
+					<div class="pj-cover"><div class="pj-pic"></div></div>
+					<header class="pj-head">
+						<h2></h2>
+						<p class="pj-sum"></p>
+						<div class="tags"></div>
+					</header>
+				</div>
+			</article>
+		</div>
+	</template>
+</section>

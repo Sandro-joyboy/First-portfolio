@@ -1,0 +1,16 @@
+---
+// Os três botões das janelas: fechar, minimizar e ecrã inteiro.
+import type { Lang } from '../../data/profile';
+import { t } from '../../i18n/ui';
+
+interface Props {
+	lang: Lang;
+}
+const s = t(Astro.props.lang).win;
+---
+
+<div class="lights">
+	<button type="button" class="light red" aria-label={s.close} data-light="close"></button>
+	<button type="button" class="light yellow" aria-label={s.min} data-light="min"></button>
+	<button type="button" class="light green" aria-label={s.full} aria-pressed="false" data-light="full"></button>
+</div>
