@@ -67,8 +67,8 @@
 	width: 1.04em;
 	height: 0.96em;
 	background: inherit;
-	-webkit-mask: var(--shape) 0 0 / 100% 100%;
-	mask: var(--shape) 0 0 / 100% 100%;
+	-webkit-mask: var(--shape) 0 0 / 100% 100% no-repeat;
+	mask: var(--shape) 0 0 / 100% 100% no-repeat;
 	opacity: var(--tail, 1);
 }
 .bubble.me.tail::after {

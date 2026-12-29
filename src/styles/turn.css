@@ -480,7 +480,7 @@ html[data-theme='dark'] .device-close {
 	position: absolute;
 	inset: 0;
 	z-index: 9;
-	transform-origin: 50% 0;
+	transform-origin: 0 0;
 	background: var(--art, #fff);
 	pointer-events: none;
 }
@@ -493,8 +493,11 @@ html[data-theme='dark'] .device-close {
 [data-ph-view='nuvi'] {
 	--art: linear-gradient(#6ab9ff, #bfe2ff);
 }
+[data-ph-view='cinice'] {
+	--art: #0c0c0c;
+}
 [data-ph-view='maps'] {
-	--art: linear-gradient(#f1ede4 50%, #a6d8fb);
+	--art: transparent;
 }
 [data-ph-view='notes'] {
 	--art: linear-gradient(#ffd64a 28%, #fbfaf6 0);
@@ -508,6 +511,17 @@ html[data-theme='dark'] .device-close {
 .ph-view .app-art svg {
 	width: 100%;
 	height: 100%;
+}
+/* O mapa do widget e o da app são o mesmo (scripts/home/zoom.ts): do widget, só o nome fica por cima e desvanece. */
+.ph-view .app-art > .widget-ghost {
+	position: absolute;
+	inset: 0 auto auto 0;
+	box-shadow: none;
+	font-style: normal;
+	transform-origin: 0 0;
+}
+.widget-ghost.ph-map > :not(b) {
+	display: none;
 }
 .ph-site {
 	background: var(--top, #fff);
@@ -544,6 +558,11 @@ html[data-theme='dark'] .device-close {
 	font-weight: 600;
 	-webkit-backdrop-filter: blur(14px);
 	backdrop-filter: blur(14px);
+}
+/* Nos sites escuros o botão é claro: o escuro perdia-se no fundo. */
+:is([data-ph-view='lazy'], [data-ph-view='cinice']) .ph-link {
+	background: rgb(255 255 255 / 0.92);
+	color: #1d1d1f;
 }
 .ph-photos,
 .ph-notes {
@@ -590,6 +609,17 @@ html[data-theme='dark'] .device-close {
 .ph-notes .sticky h4 {
 	margin-bottom: calc(5 * var(--u));
 	font-size: calc(16 * var(--u));
+}
+.ph-maps {
+	overflow: hidden;
+}
+/* A imagem inteira, mesmo a parte que sai do ecrã: aparece enquanto o mapa cresce. */
+.ph-maps .map-still {
+	inset: 50% auto auto 50%;
+	width: max(100cqw, 100cqh * 1200 / 1654);
+	height: auto;
+	aspect-ratio: 1200 / 1654;
+	translate: -50% -50%;
 }
 .ph-maps .map-dot {
 	width: calc(22 * var(--u));
@@ -1020,6 +1050,5 @@ html[data-theme='dark'] .web-win {
 	.web-covers img {
 		height: var(--seen);
 		aspect-ratio: auto;
-		object-position: var(--at) 50%;
 	}
 }

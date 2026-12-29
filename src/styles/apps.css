@@ -1612,10 +1612,17 @@ html[data-theme='dark'] .sheet-map .round {
 	color: var(--text-2);
 	font-size: 14px;
 }
+/* Três em cima e duas em baixo, com a mesma altura. */
 .brand-grid {
 	display: grid;
-	grid-template-columns: repeat(2, 1fr);
+	grid-template-columns: repeat(6, 1fr);
 	gap: 16px;
+}
+.brand-grid li {
+	grid-column: span 2;
+}
+.brand-grid li:nth-child(n + 4) {
+	grid-column: span 3;
 }
 .brand-tile {
 	display: block;
@@ -1623,15 +1630,18 @@ html[data-theme='dark'] .sheet-map .round {
 .brand-logo {
 	display: grid;
 	place-items: center;
-	aspect-ratio: 2.2;
+	aspect-ratio: 1.5;
 	border-radius: 20px;
 	box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.08);
 	transition:
 		transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1),
 		box-shadow 0.3s;
 }
+.brand-grid li:nth-child(n + 4) .brand-logo {
+	aspect-ratio: 2.3;
+}
 .brand-logo svg {
-	width: 44%;
+	width: 56%;
 	height: auto;
 }
 .brand-logo {
@@ -1642,7 +1652,7 @@ html[data-theme='dark'] .sheet-map .round {
 	position: absolute;
 	inset: 0;
 	width: auto;
-	height: 74%;
+	height: 58%;
 	margin: auto;
 }
 .b-moco .brand-logo {
@@ -1651,14 +1661,23 @@ html[data-theme='dark'] .sheet-map .round {
 .b-nuvi .brand-logo {
 	background: linear-gradient(#7cc4ff, #d6ecff);
 }
+.b-cinice .brand-logo {
+	background: linear-gradient(95deg, #2563eb, #38bdf8 62%, #67e8f9);
+}
+.b-cinice .brand-logo rect {
+	fill: #fff;
+}
 .b-nillaris .brand-logo {
 	background: #efedff;
 }
 .b-lazy .brand-logo {
 	background: #0e0f0f;
 }
+.b-nillaris .brand-logo svg {
+	width: 40%;
+}
 .b-lazy .brand-logo svg {
-	width: 48%;
+	width: 38%;
 }
 @media (hover: hover) {
 	.brand-tile:hover .brand-logo {

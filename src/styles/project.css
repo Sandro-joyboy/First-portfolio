@@ -544,6 +544,7 @@ html[data-theme='dark'] .pj-panel.plain {
 	overflow: clip;
 }
 .frame-scroll {
+	position: relative;
 	aspect-ratio: 16 / 10;
 }
 .frame-scroll picture,

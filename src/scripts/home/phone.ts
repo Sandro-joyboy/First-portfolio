@@ -43,13 +43,11 @@ export function initPhone(jump: (place: Place) => void) {
 		if (!view || current) return;
 		view.hidden = false;
 		view.scrollTop = 0;
-		// O mapa abre-se a partir do seu ícone, mesmo quando se carrega no widget.
-		const icon = $(`.ph-apps [data-ph-open="${button.dataset.phOpen}"]`, front);
-		current = { view, icon, move: null };
+		current = { view, icon: button, move: null };
 		step.wait();
 		tone(view);
 		if (!calm()) {
-			const move = grow(view, icon, 'open', undefined, screen);
+			const move = grow(view, button, 'open', undefined, screen);
 			current.move = move;
 			move.finished.then(() => move.cancel(), () => {});
 		}
@@ -71,6 +69,9 @@ export function initPhone(jump: (place: Place) => void) {
 				() => {
 					view.hidden = true;
 					out.cancel();
+					// O widget do mapa esteve escondido durante o movimento: só agora pode receber o foco. No Safari, um clique
+					// não dá o foco à barra, dá-o ao que está à volta dela.
+					if (document.activeElement?.contains(bar)) icon.focus({ preventScroll: true });
 				},
 				() => {}
 			);

@@ -603,11 +603,27 @@ html[data-theme='dark'] .viewer > .round {
 	.brands-body {
 		padding: 6px 20px 26px;
 	}
-	.brand-logo {
+	/* Duas a duas, com a do meio a ocupar a linha toda. */
+	.brand-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+	.brand-grid li:nth-child(n) {
+		grid-column: auto;
+	}
+	.brand-grid li:nth-child(3) {
+		grid-column: 1 / -1;
+	}
+	.brand-grid li:nth-child(n) .brand-logo {
 		aspect-ratio: 4 / 3;
 	}
-	.brand-logo svg {
+	.brand-grid li:nth-child(3) .brand-logo {
+		aspect-ratio: 2.8;
+	}
+	.brand-tile .brand-logo svg {
 		width: 62%;
+	}
+	.b-cinice .brand-logo svg {
+		width: 30%;
 	}
 	.brand-logo img {
 		height: 56%;
@@ -1183,8 +1199,17 @@ html[data-theme='dark'] .viewer > .round {
 	.map-chip {
 		top: calc(var(--head) - 6px);
 	}
-	/* As quatro marcas cabem numa linha. */
+	/* As cinco marcas cabem numa linha. */
 	.brand-grid {
-		grid-template-columns: repeat(4, 1fr);
+		grid-template-columns: repeat(5, 1fr);
+	}
+	.brand-grid li:nth-child(3) {
+		grid-column: auto;
+	}
+	.brand-grid li:nth-child(3) .brand-logo {
+		aspect-ratio: 4 / 3;
+	}
+	.b-cinice .brand-logo svg {
+		width: 62%;
 	}
 }

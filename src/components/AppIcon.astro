@@ -156,27 +156,6 @@ const cloud = name === 'nuvi' ? await getImage({ src: nuviCloud, width: 160, for
 		)
 	}
 	{
-		name === 'maps' && (
-			<>
-				<defs>
-					<clipPath id={`${id}c`}>
-						<path d={tile} />
-					</clipPath>
-				</defs>
-				<g clip-path={`url(#${id}c)`}>
-					<rect width="120" height="120" fill="#f1ede4" />
-					<path d="M0 80c22-6 34-26 52-30s38 10 68 2v68H0z" fill="#a6d8fb" />
-					<path d="M70 0l-8 120" stroke="#fff" stroke-width="9" />
-					<path d="M0 34l120 22" stroke="#fde49a" stroke-width="9" />
-					<path d="M8 0l26 120" stroke="#fff" stroke-width="5" />
-					<rect x="78" y="14" width="30" height="22" rx="6" fill="#cfe8b4" />
-				</g>
-				<path d="M60 30c-10.5 0-19 8.3-19 18.6C41 62.5 60 82 60 82s19-19.5 19-33.4C79 38.3 70.5 30 60 30z" fill="#ff3b30" stroke="#fff" stroke-width="4" />
-				<circle cx="60" cy="48.5" r="6.5" fill="#fff" />
-			</>
-		)
-	}
-	{
 		name === 'mail' && (
 			<>
 				<defs>
@@ -294,6 +273,17 @@ const cloud = name === 'nuvi' ? await getImage({ src: nuviCloud, width: 160, for
 				<path d={tile} fill="#fff" />
 				<path d={tile} fill="none" stroke="#e5e7ee" />
 				<g transform="translate(29.6 38.4) scale(1.75)" set:html={mocoMark} />
+			</>
+		)
+	}
+	{
+		name === 'cinice' && (
+			<>
+				<path d={tile} fill="#0c0c0c" />
+				<g transform="translate(20 20.7) scale(2.5)" fill="#3b82f6">
+					<rect x="4" y="1" width="24" height="24" rx="7.2" />
+					<rect x="8.4" y="27.4" width="15.2" height="3" rx="1.5" fill-opacity=".75" />
+				</g>
 			</>
 		)
 	}

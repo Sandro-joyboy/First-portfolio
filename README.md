@@ -43,6 +43,8 @@ npm run preview   # mostra o que ficou em dist/
 
 O cartão, a janela, as páginas nas duas línguas e o mapa do site (`sitemap.xml`) aparecem sozinhos.
 
+Os projetos da categoria `produto` são os que aparecem no navegador da apresentação (os três primeiros). Para uma marca aparecer também no telemóvel e em Marcas, junta o `slug` à lista `brands` de `src/components/home/Apps.astro`, o logótipo em `src/assets/marcas/` e o ícone em `src/components/AppIcon.astro`.
+
 ### Juntar uma fotografia
 
 1. Põe a imagem em `src/assets/galeria/`, com 1600 px de altura no máximo.

@@ -8,6 +8,8 @@ const TIME = 620;
 const FRAMES = 38;
 /** Cantos da app enquanto não enche o ecrã. */
 const ROUND = 44;
+/** Largura da imagem do mapa em relação à altura (ver components/MapStill). */
+const STILL = 1200 / 1654;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 /** Mola sem ressalto, como a da janela dos projetos. */
@@ -17,7 +19,7 @@ const desk = $('[data-desk]');
 /** A página escurece por trás da app. */
 const dim = $('[data-dim]', desk);
 /** O que se vê no sítio de onde a app sai: o desenho do ícone ou o widget inteiro. */
-const isTile = (el: Element) => el.matches('.widget');
+const isTile = (el: Element) => el.matches('.widget, .ph-widget');
 const drawing = (icon: Element) => (isTile(icon) ? (icon as HTMLElement) : $<SVGElement>('svg', icon));
 /** O retângulo de um elemento visto de dentro de `frame` (o ecrã do telemóvel); sem ele, visto da janela. */
 const seenFrom = (el: Element, frame?: Element): Rect => {
@@ -26,11 +28,14 @@ const seenFrom = (el: Element, frame?: Element): Rect => {
 	return { left: r.left - o.left, top: r.top - o.top, width: r.width, height: r.height };
 };
 
-/** A app dentro de um retângulo do ecrã: encolhe até à largura dele e o que sobra em baixo é cortado. */
+/** Quanto a app encolhe para encher um retângulo: ao alto manda a largura dele; com o telemóvel deitado, a altura. */
+const fit = (r: { width: number; height: number }, W: number, H: number) => Math.max(r.width / W, r.height / H);
+/** A app dentro de um retângulo do ecrã; o que sobra, em baixo ou à direita, é cortado. `w` e `h` são a parte à vista. */
 const inside = (r: Rect, W: number, H: number, round: number) => {
-	const k = r.width / W;
-	const seen = Math.min(H, r.height / k);
-	return { seen, transform: `translate(${r.left.toFixed(2)}px, ${r.top.toFixed(2)}px) scale(${k.toFixed(5)})`, clipPath: `inset(0px 0px ${(H - seen).toFixed(1)}px 0px round ${round.toFixed(1)}px)` };
+	const k = fit(r, W, H);
+	const w = Math.min(W, r.width / k);
+	const h = Math.min(H, r.height / k);
+	return { w, h, transform: `translate(${r.left.toFixed(2)}px, ${r.top.toFixed(2)}px) scale(${k.toFixed(5)})`, clipPath: `inset(0px ${(W - w).toFixed(1)}px ${(H - h).toFixed(1)}px 0px round ${round.toFixed(1)}px)` };
 };
 const rest = (app: HTMLElement) => {
 	app.style.transform = '';
@@ -41,8 +46,11 @@ const rest = (app: HTMLElement) => {
 export const midway = (app: HTMLElement, icon: Element, frame?: Element): Rect => {
 	const now = seenFrom(app, frame);
 	const spot = seenFrom(drawing(icon), frame);
-	const p = clamp((now.width - spot.width) / (app.offsetWidth - spot.width));
-	return { left: now.left, top: now.top, width: now.width, height: mix(spot.height, app.offsetHeight, p) };
+	const W = app.offsetWidth;
+	const H = app.offsetHeight;
+	const from = fit(spot, W, H);
+	const p = clamp((now.width / W - from) / (1 - from));
+	return { left: now.left, top: now.top, width: mix(spot.width, W, p), height: mix(spot.height, H, p) };
 };
 
 /** `from`: o retângulo de onde parte, quando não está nem no ícone nem no ecrã inteiro. */
@@ -58,6 +66,8 @@ export function grow(app: HTMLElement, icon: Element, way: 'open' | 'close', fro
 	const face = drawing(icon);
 	const whole = { left: 0, top: 0, width: W, height: H };
 	const spot = seenFrom(face, frame);
+	/** Escala da app quando está no sítio de onde sai. */
+	const least = fit(spot, W, H);
 	const a = from ?? (way === 'open' ? spot : whole);
 	const b = way === 'open' ? whole : spot;
 
@@ -70,15 +80,23 @@ export function grow(app: HTMLElement, icon: Element, way: 'open' | 'close', fro
 		copy.classList.add('widget-ghost');
 		copy.removeAttribute('aria-labelledby');
 		$$('[id]', copy).forEach((n) => n.removeAttribute('id'));
-		copy.style.cssText = `width:${spot.width}px;height:${spot.height}px;scale:${W / spot.width}`;
+		copy.style.cssText = `width:${spot.width}px;height:${spot.height}px;scale:${1 / least}`;
 	} else copy.setAttribute('preserveAspectRatio', 'none');
 	art.append(copy);
 	app.append(art);
 	face.style.visibility = 'hidden';
 	rest(app);
 
+	// O mapa do widget e o da app são o mesmo: enche sempre a parte à vista, por isso um cresce até ser o outro.
+	const map = tile ? app.querySelector<HTMLElement>('.map-still') : null;
+	const dot = map ? $('.map-dot', app) : null;
+	const dotFrom = dot ? $('.map-dot', face).offsetWidth / least / dot.offsetWidth : 1;
+	const across = (w: number, h: number) => Math.max(w, h * STILL);
+	const maps: Keyframe[] = [];
+	const dots: Keyframe[] = [];
+
 	/** Cantos no ponto de partida, à escala da app. */
-	const corner = tile ? (28 * W) / spot.width : W * 0.225;
+	const corner = (tile ? 28 : spot.width * 0.225) / least;
 	const moves: Keyframe[] = [];
 	const skins: Keyframe[] = [];
 	for (let i = 0; i <= FRAMES; i++) {
@@ -88,16 +106,23 @@ export function grow(app: HTMLElement, icon: Element, way: 'open' | 'close', fro
 		const r = { left: mix(a.left, b.left, p), top: mix(a.top, b.top, p), width: mix(a.width, b.width, p), height: mix(a.height, b.height, p) };
 		// Ao encostar às margens do ecrã, os cantos ficam direitos (o do telemóvel desenhado já os corta).
 		const flat = (way === 'open' || !from) && !frame ? clamp((q - 0.96) / 0.04) : 0;
-		const { seen, ...shape } = inside(r, W, H, mix(mix(corner, ROUND, clamp(q / 0.3)), 0, flat));
+		const { w, h, ...shape } = inside(r, W, H, mix(mix(corner, ROUND, clamp(q / 0.3)), 0, flat));
 		moves.push(shape);
-		skins.push({ transform: tile ? 'none' : `scaleY(${(seen / H).toFixed(4)})`, opacity: way === 'open' ? 1 - clamp((q - 0.2) / 0.4) : 1 - clamp((q - 0.37) / 0.5) });
+		if (map) {
+			const middle = `translate(${((w - W) / 2).toFixed(2)}px, ${((h - H) / 2).toFixed(2)}px)`;
+			maps.push({ transform: `${middle} scale(${(across(w, h) / across(W, H)).toFixed(4)})` });
+			dots.push({ transform: `${middle} scale(${mix(dotFrom, 1, clamp((r.width - spot.width) / (W - spot.width))).toFixed(4)})` });
+		}
+		skins.push({ transform: tile ? 'none' : `scale(${(w / W).toFixed(4)}, ${(h / H).toFixed(4)})`, opacity: way === 'open' ? 1 - clamp((q - 0.2) / 0.4) : 1 - clamp((q - 0.37) / 0.5) });
 	}
 	const timing = { duration: TIME, easing: 'linear', fill: 'both' } as const;
 	art.animate(skins, timing);
+	const inner = map && dot ? [map.animate(maps, timing), dot.animate(dots, timing)] : [];
 	const move = app.animate(moves, timing);
 	app.classList.add('moving');
 	const done = () => {
 		app.classList.remove('moving');
+		inner.forEach((a) => a.cancel());
 		art.remove();
 		face.style.visibility = '';
 	};
