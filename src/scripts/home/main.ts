@@ -169,22 +169,19 @@ addEventListener('motionchange', () => {
 
 async function startStory() {
 	ScrollTrigger.config({ ignoreMobileResize: true });
-	// Ao recarregar ou voltar atrás, o navegador já repôs a posição (ver .quick .track em home.css).
-	const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
-	const kept = visit && visit.type !== 'navigate' ? scrollY : 0;
 	// O script no início da página já decidiu se a abertura começa do zero (ver Base.astro).
 	const quick = root.classList.contains('quick');
+	// Ao recarregar ou voltar atrás, o navegador já repôs a posição (ver .quick .track em home.css).
+	const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+	const kept = quick && visit && visit.type !== 'navigate' ? scrollY : 0;
 	root.classList.add('story');
 	root.classList.remove('story-boot', 'quick');
 	lenis.stop();
 	scrollTo(0, 0);
-	const mark = quick ? markFromHash(location.hash) : null;
-	if (quick) skipIntro();
-	else {
-		// Um # antigo no endereço já não diz onde se está.
-		if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
-		await runIntro();
-	}
+	// Um link seguido antes de este script chegar (numa rede lenta) também dispensa a abertura.
+	const mark = markFromHash(location.hash);
+	if (quick || mark) skipIntro();
+	else await runIntro();
 	try {
 		sessionStorage.setItem('visto', '1');
 	} catch {}

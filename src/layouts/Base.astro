@@ -115,7 +115,11 @@ const skipHref = page === 'home' ? '#trabalho' : '#conteudo';
 						});
 					}
 					// Do princípio, o site está sempre em branco. O escuro é uma escolha que dura enquanto se anda por ele.
-					if (zero) sessionStorage.removeItem('tema');
+					if (zero) {
+						sessionStorage.removeItem('tema');
+						// Um # antigo no endereço já não diz onde se está. Se aparecer outro, é de um link seguido entretanto (ver main.ts).
+						if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+					}
 					theme = note('tema');
 				} catch {}
 				d.dataset.theme = theme === 'dark' ? 'dark' : 'light';
