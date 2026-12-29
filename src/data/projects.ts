@@ -55,7 +55,7 @@ export const allProjects: Project[] = [
 		slug: 'moco',
 		title: 'Moco',
 		category: 'web',
-		role: { pt: 'Branding, UI e código', en: 'Branding, UI and code' },
+		role: { pt: 'Branding e UI/UX', en: 'Branding and UI/UX' },
 		summary: {
 			pt: 'Loja online, pagamentos e faturação AGT para negócios em Angola',
 			en: 'Online store, payments and AGT invoicing for businesses in Angola',
@@ -68,12 +68,12 @@ export const allProjects: Project[] = [
 		story: {
 			pt: [
 				{ q: 'o que é a Moco?', a: 'uma plataforma para criar e gerir um negócio em Angola: loja online, pagamentos por Multicaixa Express, faturação AGT e stock, tudo num só lugar.' },
-				{ q: 'o que fizeste?', a: 'a identidade visual, a interface do site e da app, o código do site e as artes para o Instagram.' },
+				{ q: 'o que fizeste?', a: 'o branding, com a identidade visual da marca, e o UI/UX do site e da app.' },
 				{ q: 'e agora?', a: 'o site está no ar. Podes visitá-lo aqui.' },
 			],
 			en: [
 				{ q: 'what is Moco?', a: 'a platform to start and run a business in Angola: an online store, Multicaixa Express payments, AGT invoicing and stock, all in one place.' },
-				{ q: 'what did you do?', a: 'the visual identity, the interface of the site and the app, the code of the site and the artwork for Instagram.' },
+				{ q: 'what did you do?', a: 'the branding, with the visual identity of the brand, and the UI/UX of the site and the app.' },
 				{ q: 'and now?', a: 'the site is live. You can visit it here.' },
 			],
 		},
