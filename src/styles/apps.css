@@ -1018,11 +1018,6 @@ html[data-theme='dark'] .time-tag {
 	border-radius: 20px;
 	background: var(--fill);
 }
-.time-pic img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-}
 @media (prefers-reduced-motion: no-preference) {
 	html:not([data-motion='off']) .time-detail.on :is(h3, .time-tags, li) {
 		animation: rise 0.45s 0.12s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;

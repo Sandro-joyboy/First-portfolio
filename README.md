@@ -24,7 +24,7 @@ npm run preview   # mostra o que ficou em dist/
 | Nome, função, ferramentas, contactos, percurso, formação e prémios | `src/data/profile.ts` |
 | Projetos e categorias | `src/data/projects.ts` |
 | Fotografias da galeria | `src/data/galeria.ts` e `src/assets/galeria/` |
-| Artes dos projetos | `src/data/arts.ts` e `src/assets/artes/` |
+| Artes dos projetos (as da Moco são posts do Instagram dela) | `src/data/arts.ts` e `src/assets/artes/` |
 | Apps da Dock | `dock`, em `src/components/home/Desk.astro` |
 | Textos do site, nas duas línguas | `src/i18n/ui.ts` |
 | As quatro palavras que mudam na apresentação | `verbs`, em `src/i18n/ui.ts`. A terceira precisa de um "i" (é onde a bola pousa) e a quarta é cortada de `clip` |
@@ -43,15 +43,15 @@ npm run preview   # mostra o que ficou em dist/
 
 O cartão, a janela, as páginas nas duas línguas e o mapa do site (`sitemap.xml`) aparecem sozinhos.
 
-Os projetos da categoria `produto` são os que aparecem no navegador da apresentação (os três primeiros). Para uma marca aparecer também no telemóvel e em Marcas, junta o `slug` à lista `brands` de `src/components/home/Apps.astro`, o logótipo em `src/assets/marcas/` e o ícone em `src/components/AppIcon.astro`.
+Os três primeiros projetos da lista são os que aparecem no navegador da apresentação. Para uma marca aparecer também no telemóvel e em Marcas, junta o `slug` à lista `brands` de `src/components/home/Apps.astro`, o logótipo em `src/assets/marcas/` e o ícone em `src/components/AppIcon.astro`.
 
-As capas dos produtos são simples: fundo cinzento-claro (`#e9e9ec`), o nome grande a branco e os ecrãs verdadeiros de frente. O `focus` de cada projeto escolhe a parte da capa que aparece no topo da página (0 é em cima, 1 é em baixo).
+As capas dos produtos são todas iguais: fundo cinzento-claro (`#e9e9ec`) e a página de entrada do site numa janela de navegador, sem letras atrás. O `focus` de cada projeto escolhe a parte da capa que aparece no topo da página (0 é em cima, 1 é em baixo).
 
-### Categorias em atualização
+### Categorias e projetos guardados
 
-Branding e Outros aparecem na janela "Trabalho" como "Em atualização". É o que faz o `updating` de cada uma na lista `categories`, em `src/data/projects.ts`. Enquanto ele lá estiver, os projetos dessa categoria não aparecem em lado nenhum e os endereços antigos levam à janela "Trabalho".
+A janela "Trabalho" tem as categorias Mobile, Web, Dev, Gráfico e Vídeo (`categories`, em `src/data/projects.ts`). Uma categoria sem projetos aparece sozinha como "Em atualização"; quando lá entrar um projeto, o aviso sai.
 
-Para mostrar uma categoria, apaga o `updating` dela. A Nillaris e a Lazy já estão prontas em Branding; em Outros é preciso juntar primeiro um projeto com `category: 'outros'`.
+Um projeto com `hidden: true` fica guardado: não aparece em lado nenhum, as imagens dele não vão para o site publicado (`src/lib/sobras.mjs`) e o endereço leva à janela "Trabalho". Para o mostrar, apaga essa linha. Estão guardados a Nillaris, a Lazy, a Phloexa e a Mountain.
 
 ### Juntar uma fotografia
 

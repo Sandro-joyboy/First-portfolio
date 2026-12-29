@@ -12,7 +12,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 const s = t(lang);
-const covers = projects.filter((p) => p.category === 'produto').slice(0, 3);
+const covers = projects.slice(0, 3);
 ---
 
 <div class="web" id="navegador" role="group" aria-label={s.web.label} data-web inert>

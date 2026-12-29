@@ -12,13 +12,15 @@ const img = (path: string): Pic => {
 	return { image: found.default, file: `${path}.webp` };
 };
 
-export type Category = 'produto' | 'social' | 'branding' | 'outros';
+export type Category = 'mobile' | 'web' | 'dev' | 'grafico' | 'video';
 /** No telemóvel, `top` é a cor do topo do site (por trás das horas) e `tone` diz se é escura. */
 export type Shot = { pic: Pic; frame: 'browser' | 'phone' | 'art' | 'plain'; caption: Text; top?: string; tone?: 'light' | 'dark' };
 export type Project = {
 	slug: string;
 	title: string;
 	category: Category;
+	/** Guardado: não aparece em lado nenhum, e o endereço dele leva à janela "Trabalho". */
+	hidden?: true;
 	role: Text;
 	summary: Text;
 	color: string;
@@ -35,26 +37,24 @@ export type Project = {
 	shots: Shot[];
 };
 
-/**
- * `updating`: a categoria aparece na barra como "Em atualização", com este aviso no lugar dos cartões, e os
- * projetos dela ficam guardados, sem aparecer no site. Para os mostrar, basta apagar o `updating` da categoria.
- */
-export const categories: { id: Category | 'tudo'; label: Text; icon: string; updating?: Text }[] = [
+/** As categorias da janela "Trabalho". As que não têm projetos aparecem como "Em atualização". */
+export const categories: { id: Category | 'tudo'; label: Text; icon: string }[] = [
 	{ id: 'tudo', label: { pt: 'Tudo', en: 'All' }, icon: 'layout-grid' },
-	{ id: 'produto', label: { pt: 'Produto', en: 'Product' }, icon: 'smartphone' },
-	{ id: 'social', label: { pt: 'Social media', en: 'Social media' }, icon: 'megaphone' },
-	{ id: 'branding', label: { pt: 'Branding', en: 'Branding' }, icon: 'pen-tool', updating: { pt: 'Branding em atualização', en: 'Branding is being updated' } },
-	{ id: 'outros', label: { pt: 'Outros', en: 'Other' }, icon: 'shapes', updating: { pt: 'Outros projetos em atualização', en: 'Other projects are being updated' } },
+	{ id: 'mobile', label: { pt: 'Mobile', en: 'Mobile' }, icon: 'smartphone' },
+	{ id: 'web', label: { pt: 'Web', en: 'Web' }, icon: 'app-window' },
+	{ id: 'dev', label: { pt: 'Dev', en: 'Dev' }, icon: 'code-xml' },
+	{ id: 'grafico', label: { pt: 'Gráfico', en: 'Graphic' }, icon: 'paintbrush' },
+	{ id: 'video', label: { pt: 'Vídeo', en: 'Video' }, icon: 'video' },
 ];
 
 const artShots = (list: Art[]): Shot[] => list.map((a) => ({ pic: { image: a.image, file: a.file }, frame: 'art', caption: a.alt }));
 
-/** Todos os projetos, incluindo os das categorias em atualização. */
+/** Todos os projetos, incluindo os guardados. */
 export const allProjects: Project[] = [
 	{
 		slug: 'moco',
 		title: 'Moco',
-		category: 'produto',
+		category: 'web',
 		role: { pt: 'Branding, UI e código', en: 'Branding, UI and code' },
 		summary: {
 			pt: 'Loja online, pagamentos e faturação AGT para negócios em Angola',
@@ -68,12 +68,12 @@ export const allProjects: Project[] = [
 		story: {
 			pt: [
 				{ q: 'o que é a Moco?', a: 'uma plataforma para criar e gerir um negócio em Angola: loja online, pagamentos por Multicaixa Express, faturação AGT e stock, tudo num só lugar.' },
-				{ q: 'o que fizeste?', a: 'a identidade visual, a interface do site e da app, e o código do site.' },
+				{ q: 'o que fizeste?', a: 'a identidade visual, a interface do site e da app, o código do site e as artes para o Instagram.' },
 				{ q: 'e agora?', a: 'o site está no ar. Podes visitá-lo aqui.' },
 			],
 			en: [
 				{ q: 'what is Moco?', a: 'a platform to start and run a business in Angola: an online store, Multicaixa Express payments, AGT invoicing and stock, all in one place.' },
-				{ q: 'what did you do?', a: 'the visual identity, the interface of the site and the app, and the code of the site.' },
+				{ q: 'what did you do?', a: 'the visual identity, the interface of the site and the app, the code of the site and the artwork for Instagram.' },
 				{ q: 'and now?', a: 'the site is live. You can visit it here.' },
 			],
 		},
@@ -87,7 +87,7 @@ export const allProjects: Project[] = [
 	{
 		slug: 'nuvi',
 		title: 'Nuvi',
-		category: 'produto',
+		category: 'web',
 		role: { pt: 'Branding, UI e código', en: 'Branding, UI and code' },
 		summary: { pt: 'Campanhas entre marcas e criadores, do briefing ao pagamento', en: 'Campaigns between brands and creators, from brief to payment' },
 		color: '#4da3ea',
@@ -118,13 +118,13 @@ export const allProjects: Project[] = [
 	{
 		slug: 'cinice',
 		title: 'Cinice',
-		category: 'produto',
+		category: 'dev',
 		role: { pt: 'Branding, UI e código', en: 'Branding, UI and code' },
 		summary: { pt: 'Reserva de lugares no cinema, com a vista de cada lugar em 3D', en: 'Cinema seat booking, with a 3D view from every seat' },
 		color: '#3b82f6',
 		url: 'https://cinice.vercel.app/',
 		cover: img('capas/cinice'),
-		focus: 0.6,
+		focus: 0.34,
 		coverWide: img('capas/cinice-wide'),
 		story: {
 			pt: [
@@ -149,7 +149,8 @@ export const allProjects: Project[] = [
 	{
 		slug: 'nillaris',
 		title: 'Nillaris',
-		category: 'branding',
+		category: 'grafico',
+		hidden: true,
 		role: { pt: 'Branding', en: 'Branding' },
 		summary: { pt: 'Facturação, ponto de venda e stock para negócios em Angola', en: 'Invoicing, point of sale and stock for businesses in Angola' },
 		color: '#4a3aff',
@@ -178,7 +179,8 @@ export const allProjects: Project[] = [
 	{
 		slug: 'lazy',
 		title: 'Lazy',
-		category: 'branding',
+		category: 'grafico',
+		hidden: true,
 		role: { pt: 'Branding', en: 'Branding' },
 		summary: { pt: 'Estúdio de sites, apps, identidade visual e motion', en: 'A studio for websites, apps, visual identity and motion' },
 		color: '#22c172',
@@ -207,7 +209,7 @@ export const allProjects: Project[] = [
 	{
 		slug: 'legacy',
 		title: 'Legacy',
-		category: 'social',
+		category: 'grafico',
 		role: { pt: 'Social media', en: 'Social media' },
 		summary: { pt: 'Artes para as redes de uma plataforma de emprego', en: 'Social media for a jobs platform' },
 		color: '#7ccf3a',
@@ -232,7 +234,8 @@ export const allProjects: Project[] = [
 	{
 		slug: 'phloexa',
 		title: 'Phloexa',
-		category: 'social',
+		category: 'grafico',
+		hidden: true,
 		role: { pt: 'Campanhas', en: 'Campaigns' },
 		summary: { pt: 'Campanhas para uma empresa de consultoria e formação', en: 'Campaigns for a consulting and training company' },
 		color: '#e01e1e',
@@ -257,7 +260,8 @@ export const allProjects: Project[] = [
 	{
 		slug: 'mountain',
 		title: 'Mountain',
-		category: 'social',
+		category: 'grafico',
+		hidden: true,
 		role: { pt: 'Social media', en: 'Social media' },
 		summary: { pt: 'Campanhas e datas comemorativas para a Mountainlight Business', en: 'Campaigns and holidays for Mountainlight Business' },
 		color: '#1c6fe0',
@@ -282,6 +286,6 @@ export const allProjects: Project[] = [
 ];
 
 /** Os que o site mostra. */
-export const projects = allProjects.filter((p) => !categories.find((c) => c.id === p.category)!.updating);
+export const projects = allProjects.filter((p) => !p.hidden);
 
 export const projectPath = (lang: Lang, slug: string) => (lang === 'pt' ? `/trabalho/${slug}/` : `/en/work/${slug}/`);

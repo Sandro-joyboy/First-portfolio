@@ -323,23 +323,14 @@ html:not(.story) .win {
 	font-variant-numeric: tabular-nums;
 	transition: color 0.2s;
 }
-.filter-head {
-	padding: 18px 10px 4px;
-	color: var(--text-2);
-	font-size: 11.5px;
-	font-weight: 600;
-	line-height: 16px;
-}
 .filter.soon .icon {
 	color: var(--text-2);
 }
-/* Na barra ao alto, o título da secção já o diz; na fila do telemóvel, vai dentro do botão. */
+/* Sem projetos, o aviso fica no lugar do número. */
 .filter.soon i {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	clip-path: inset(50%);
+	margin-left: -3px;
+	font-size: 11px;
+	letter-spacing: -0.01em;
 	white-space: nowrap;
 }
 .filter[aria-pressed='true'],
@@ -1442,15 +1433,17 @@ html.story .dock {
 		border-radius: 18px;
 		font-size: 15px;
 	}
-	.filter-head {
-		display: none;
-	}
+	/* Na fila, um anel como o do aviso: assim cabem mais categorias no ecrã, e o texto continua para os leitores de ecrã. */
 	.filter.soon i {
-		position: static;
-		width: auto;
-		height: auto;
-		overflow: visible;
-		clip-path: none;
+		width: 12px;
+		height: 12px;
+		margin-left: 0;
+		overflow: hidden;
+		border-radius: 50%;
+		background: conic-gradient(currentColor 66%, color-mix(in srgb, currentColor 32%, transparent) 0);
+		-webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+		mask: radial-gradient(circle closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+		text-indent: 20px;
 	}
 	.win-scroll {
 		order: 2;

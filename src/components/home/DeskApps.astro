@@ -59,9 +59,8 @@ const term = {
 	t: s.terminal,
 };
 
-const mountain = projects.find((p) => p.slug === 'mountain')!;
 const steps = [
-	...profile.experience.map((e, i) => ({
+	...profile.experience.map((e) => ({
 		mark: e.mark[lang],
 		under: e.under[lang],
 		title: e.role,
@@ -70,7 +69,6 @@ const steps = [
 		points: e.points[lang],
 		icon: 'briefcase',
 		tone: 'ink',
-		photo: i === 0 ? mountain : null,
 	})),
 	...profile.education.map((e, i) => ({
 		mark: e.mark[lang],
@@ -81,7 +79,6 @@ const steps = [
 		points: [e.school],
 		icon: 'graduation-cap',
 		tone: i === 0 ? 'blue' : 'indigo',
-		photo: null,
 	})),
 ];
 const [awardsTitle, andMore] = s.widgets.awards.split(/(?= [e&] )/);
@@ -313,11 +310,7 @@ const awards = [
 						</ul>
 					</div>
 					<div class="time-pic">
-						{step.photo ? (
-							<Picture src={step.photo.coverWide.image} formats={['avif']} fallbackFormat="webp" widths={[640, 960, 1280]} sizes="(max-width: 899px) 92vw, 620px" alt={step.photo.summary[lang]} loading="lazy" decoding="async" />
-						) : (
-							<Plaque tone={step.tone} icon={step.icon} big={step.mark} line={step.under} />
-						)}
+						<Plaque tone={step.tone} icon={step.icon} big={step.mark} line={step.under} />
 					</div>
 				</article>
 			))

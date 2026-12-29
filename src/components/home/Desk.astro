@@ -89,14 +89,11 @@ const dock = [
 					<div class="win-filters" role="group" aria-label={s.win.filters} data-filters>
 						{
 							categories.map((c, i) => (
-								<>
-									{c.updating && !categories[i - 1].updating && <b class="filter-head" aria-hidden="true">{s.win.updating}</b>}
-									<button type="button" class:list={['filter', c.updating && 'soon']} data-filter={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-										<Icon name={c.icon} size={17} stroke={1.9} />
-										<span>{c.label[lang]}</span>
-										<i>{c.updating ? s.win.updating : count(c.id)}</i>
-									</button>
-								</>
+								<button type="button" class:list={['filter', !count(c.id) && 'soon']} data-filter={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+									<Icon name={c.icon} size={17} stroke={1.9} />
+									<span>{c.label[lang]}</span>
+									<i>{count(c.id) || s.win.updating}</i>
+								</button>
 							))
 						}
 					</div>
@@ -164,13 +161,13 @@ const dock = [
 					<div role="status">
 						<p class="win-empty" data-empty hidden>{s.win.empty} “<span data-empty-q></span>”</p>
 						{
-							categories.map((c) => c.updating && (
+							categories.map((c) => !count(c.id) && (
 								<div class="win-soon" data-soon={c.id} hidden>
 									<span class="soon-tile">
 										<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="32" /><circle cx="48" cy="48" r="32" pathLength="100" /></svg>
 										<Icon name={c.icon} size={32} stroke={1.8} />
 									</span>
-									<b>{c.updating[lang]}</b>
+									<b>{s.win.updatingTitle(c.label[lang])}</b>
 									<span>{s.win.updatingText}</span>
 								</div>
 							))

@@ -1,5 +1,5 @@
-// Artes para redes sociais (pasta do Google Drive do Sandro).
-// Aparecem nas páginas dos projetos. Os ficheiros ficam em src/assets/artes.
+// Artes para redes sociais: da pasta do Google Drive do Sandro e, as da Moco, do Instagram dela (@moco_lab).
+// Aparecem nas páginas dos projetos, por esta ordem. Os ficheiros ficam em src/assets/artes.
 import type { ImageMetadata } from 'astro';
 import type { Text } from './profile';
 
@@ -9,11 +9,15 @@ const file = (name: string) => files[`../assets/artes/${name}.webp`].default;
 export type Art = { id: string; brand: 'nuvi' | 'phloexa' | 'legacy' | 'mountain' | 'moco'; image: ImageMetadata; file: string; alt: Text };
 
 const list: Omit<Art, 'image' | 'file'>[] = [
+	{ id: 'moco-mover', brand: 'moco', alt: { pt: 'Moco: o teu negócio deve mover-se tão rápido quanto os teus clientes', en: 'Moco: your business should move as fast as your customers' } },
+	{ id: 'moco-ideia', brand: 'moco', alt: { pt: 'Moco: a tua ideia de negócio está prestes a ganhar vida', en: 'Moco: your business idea is about to come to life' } },
+	{ id: 'moco-afiliados', brand: 'moco', alt: { pt: 'Moco: ganhe 20% por cada cliente', en: 'Moco: earn 20% for every customer' } },
+	{ id: 'moco-electronica', brand: 'moco', alt: { pt: 'Moco: prepare a sua empresa para a Facturação Electrónica', en: 'Moco: get your business ready for electronic invoicing' } },
+	{ id: 'moco-contagem', brand: 'moco', alt: { pt: 'Moco: faltam 4 dias para a fatura eletrónica obrigatória', en: 'Moco: 4 days until electronic invoicing becomes mandatory' } },
 	{ id: 'mountain-independencia', brand: 'mountain', alt: { pt: 'Mountain: 11 de Novembro, Dia da Independência de Angola', en: 'Mountain: November 11, Angola’s Independence Day' } },
 	{ id: 'legacy-percurso', brand: 'legacy', alt: { pt: 'Legacy: leve o seu percurso consigo', en: 'Legacy: take your career path with you' } },
 	{ id: 'phloexa-outubro-rosa', brand: 'phloexa', alt: { pt: 'Phloexa: campanha Outubro Rosa', en: 'Phloexa: Pink October campaign' } },
 	{ id: 'nuvi-portatil', brand: 'nuvi', alt: { pt: 'Nuvi: o lugar onde marcas encontram creators, num portátil', en: 'Nuvi: where brands meet creators, on a laptop' } },
-	{ id: 'moco-faturacao', brand: 'moco', alt: { pt: 'Moco: fature mais rápido, sem complicações', en: 'Moco: invoice faster, without the hassle' } },
 	{ id: 'mountain-novembro-azul', brand: 'mountain', alt: { pt: 'Mountain: campanha Novembro Azul', en: 'Mountain: Blue November campaign' } },
 	{ id: 'phloexa-heroi-nacional', brand: 'phloexa', alt: { pt: 'Phloexa: 17 de Setembro, Dia do Herói Nacional', en: 'Phloexa: September 17, National Hero Day' } },
 	{ id: 'legacy-emprego', brand: 'legacy', alt: { pt: 'Legacy: o teu próximo emprego está mais perto', en: 'Legacy: your next job is closer' } },

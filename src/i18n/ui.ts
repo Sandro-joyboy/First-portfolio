@@ -101,8 +101,9 @@ export const ui = {
 			min: 'Minimizar',
 			full: 'Ecrã inteiro',
 			empty: 'Nada encontrado para',
-			// Categorias que ainda não mostram projetos.
+			// Categorias que ainda não têm projetos.
 			updating: 'Em atualização',
+			updatingTitle: (name: string) => `${name} em atualização`,
 			updatingText: 'Estou a preparar estes projetos. Volta em breve.',
 			count: (n: number) => (n === 1 ? '1 projeto' : `${n} projetos`),
 			filters: 'Categorias',
@@ -148,7 +149,7 @@ export const ui = {
 			placeholder: 'Escreve aqui…',
 			items: [
 				['Perfil', 'Product Designer: do design de produto e das marcas ao código'],
-				['Experiência', 'Mountainlight Business e OHRUS, como Graphic e Creative Designer'],
+				['Experiência', 'Mountainlight Business e Moco, em design gráfico, branding e UI/UX'],
 				['Formação', 'Engenharia Informática e Telecomunicações, 1.º ano concluído'],
 				['Idiomas', 'Português nativo, inglês intermédio/\u200bavançado'],
 				['Competências', 'UI/UX, Brand Identity, Creative Direction, Social Media e código'],
@@ -351,6 +352,7 @@ export const ui = {
 			full: 'Fill the screen',
 			empty: 'Nothing found for',
 			updating: 'Being updated',
+			updatingTitle: (name: string) => `${name} is being updated`,
 			updatingText: 'I’m getting these projects ready. Check back soon.',
 			count: (n: number) => (n === 1 ? '1 project' : `${n} projects`),
 			filters: 'Categories',
@@ -394,7 +396,7 @@ export const ui = {
 			placeholder: 'Type here…',
 			items: [
 				['Profile', 'Product Designer: from product design and brands to code'],
-				['Experience', 'Mountainlight Business and OHRUS, as a Graphic and Creative Designer'],
+				['Experience', 'Mountainlight Business and Moco, in graphic design, branding and UI/UX'],
 				['Education', 'Computer Engineering and Telecommunications, first year completed'],
 				['Languages', 'Native Portuguese, intermediate/\u200badvanced English'],
 				['Skills', 'UI/UX, Brand Identity, Creative Direction, Social Media and code'],
