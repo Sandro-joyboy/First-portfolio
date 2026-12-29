@@ -41,7 +41,7 @@ const person = {
 	jobTitle: profile.role[lang],
 	description: profile.bio[lang],
 	url: new URL(path, site).href,
-	image: new URL('/og/foto.jpg', site).href,
+	image: new URL('/og/memoji.jpg', site).href,
 	email: `mailto:${profile.email}`,
 	address: { '@type': 'PostalAddress', addressLocality: profile.city, addressCountry: 'AO' },
 	knowsLanguage: ['pt', 'en'],

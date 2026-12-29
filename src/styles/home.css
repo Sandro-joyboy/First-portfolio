@@ -128,7 +128,51 @@ html.case-boot .lock::after {
 	}
 }
 
-/* ---------- Abertura: rostos ---------- */
+/* ---------- Os olhos do Memoji ---------- */
+/* As pálpebras são uma imagem por cima da cara, cortada ao meio: cada olho mexe-se sozinho. */
+.lid {
+	position: absolute !important;
+	inset: 0;
+	opacity: 0;
+	pointer-events: none;
+}
+.lid-l {
+	clip-path: inset(0 51.2% 0 0);
+	transform-origin: 34.7% 51.6%;
+}
+.lid-r {
+	clip-path: inset(0 0 0 48.8%);
+	transform-origin: 62.9% 49%;
+}
+@media (prefers-reduced-motion: no-preference) {
+	html:not([data-motion='off']) :is(.hero-face, .chat-face, .ft-bust) .lid {
+		animation: blink 6.8s 1.6s linear infinite;
+	}
+}
+@keyframes blink {
+	0%,
+	38%,
+	41%,
+	84%,
+	86.6%,
+	88%,
+	90.6%,
+	100% {
+		opacity: 0;
+		transform: scaleY(0.12);
+	}
+	39%,
+	39.9%,
+	85%,
+	85.6%,
+	89%,
+	89.6% {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* ---------- Abertura: o rosto ---------- */
 .loader {
 	position: absolute;
 	inset: 0;
@@ -144,20 +188,20 @@ html.case-boot .lock::after {
 	height: var(--fs);
 	margin: calc(var(--fs) / -2) 0 0 calc(var(--fs) / -2);
 	border-radius: 41.8%;
-	background: linear-gradient(#a7b0c2, #7f899d);
+	background: var(--sky);
 	box-shadow:
 		0 0 0 1px rgb(0 0 0 / 0.04),
 		0 12px 40px rgb(12 16 32 / 0.18);
 }
-/* De criança a hoje. É só CSS, para começar logo na primeira imagem, sem esperar pelo script. */
+/* O Memoji cresce e acorda, um olho de cada vez. É só CSS, para começar logo, sem esperar pelo script. */
 html:is(.story-boot, .story) .faces {
 	animation: faces-grow 1.75s 0.1s cubic-bezier(0.215, 0.61, 0.355, 1) both;
 }
-html:is(.story-boot, .story) .faces img:not([data-face='0']) {
-	animation: face-show 0.22s 0.65s linear both;
+html:is(.story-boot, .story) .faces .lid {
+	animation: wake 0.17s 0.66s cubic-bezier(0.4, 0, 0.3, 1) both;
 }
-html:is(.story-boot, .story) .faces img[data-face='2'] {
-	animation-delay: 1.3s;
+html:is(.story-boot, .story) .faces .lid-l {
+	animation-delay: 1.22s;
 }
 @keyframes faces-grow {
 	0% {
@@ -176,9 +220,18 @@ html:is(.story-boot, .story) .faces img[data-face='2'] {
 		transform: scale(1);
 	}
 }
-@keyframes face-show {
+/* A pálpebra sobe até à pestana de cima. */
+@keyframes wake {
 	from {
+		opacity: 1;
+		transform: none;
+	}
+	75% {
+		opacity: 1;
+	}
+	to {
 		opacity: 0;
+		transform: scaleY(0.12);
 	}
 }
 /* Quem já viu a abertura (ou vem por um link para uma secção) só vê um rosto, se a página demorar. */
@@ -198,7 +251,7 @@ html.quick .faces.faces img {
 		transform: scale(0.55);
 	}
 }
-/* O script pega nos rostos no fim da passagem e leva-os para a notificação. */
+/* O script pega no rosto no fim e leva-o para a notificação. */
 .faces.grown,
 .faces.grown img {
 	animation: none !important;

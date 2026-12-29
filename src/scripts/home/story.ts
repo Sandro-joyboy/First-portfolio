@@ -233,7 +233,7 @@ function aboutScene(t: gsap.core.Timeline, g: Geometry) {
 	gsap.set(el.chars, { opacity: 0.2 });
 	gsap.set(el.cells, { opacity: 0 });
 
-	// O rosto, já sem fotografia, passa a quadrado do tempo.
+	// O rosto, já sem o Memoji, passa a quadrado do tempo.
 	const face = center(g.face);
 	t.set(el.about, { autoAlpha: 1 }, 0.3)
 		.set(el.wx, { autoAlpha: 1 }, 0.3)
@@ -285,7 +285,7 @@ function aboutScene(t: gsap.core.Timeline, g: Geometry) {
 		.to(el.wxCondB, { opacity: 1, duration: 0.05 }, tCity + 0.24);
 
 	// As ferramentas: primeiro os nomes, depois os ícones viram-se para a frente.
-	const rank = ['figma', 'ia', 'ps', 'ai'];
+	const rank = ['figma', 'claude', 'vscode', 'github'];
 	const tWavy = lit(iWavy);
 	el.tools.forEach((tool, i) => {
 		const k = rank.indexOf(tool.dataset.tool!);

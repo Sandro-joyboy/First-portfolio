@@ -2,13 +2,13 @@
 // A conversa final: respostas rápidas, reações e uma caixa para escrever ao Sandro.
 // Sem JavaScript, as respostas rápidas são ligações normais.
 import { getImage } from 'astro:assets';
-import avatar from '../../assets/fotos/avatar.webp';
 import wall from '../../assets/wallpaper/desktop.webp';
 import { profile, type Lang } from '../../data/profile';
 import { t } from '../../i18n/ui';
 import { iconBody } from '../../lib/icons';
 import BrandBadge from '../BrandBadge.astro';
 import Icon from '../Icon.astro';
+import Memoji from '../Memoji.astro';
 
 interface Props {
 	lang: Lang;
@@ -16,7 +16,6 @@ interface Props {
 const { lang } = Astro.props;
 const s = t(lang);
 const c = s.closing;
-const head = await getImage({ src: avatar, width: 192, format: 'webp', quality: 80 });
 const banner = await getImage({ src: wall, width: 860, format: 'webp', quality: 60 });
 const cvName = profile.cv.split('/').pop();
 const bare = (url: string) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
@@ -40,7 +39,7 @@ const reactions = [
 	<h2 class="sr-only" id="titulo-chat">{s.menu.chat}</h2>
 	<div class="talk" data-talk data-scrolls="chain">
 		<div class="chat-head" data-closing-head>
-			<span class="chat-face avatar"><img src={head.src} width="96" height="96" alt="" loading="lazy" /></span>
+			<span class="chat-face avatar"><Memoji size={104} lids lazy /></span>
 			<div class="chat-who">
 				<b>{profile.name}</b>
 				<span><i class="online"></i>{s.chat.online}</span>
@@ -90,7 +89,7 @@ const reactions = [
 					<a href={card.href} target="_blank" rel="noopener me">
 						<span class="lc-pic" aria-hidden="true">
 							<img class="lc-wall" src={banner.src} width="860" height="538" alt="" />
-							<span class="lc-face"><img src={head.src} width="84" height="84" alt="" /><BrandBadge name={card.id} size={34} /></span>
+							<span class="lc-face"><Memoji size={104} /><BrandBadge name={card.id} size={34} /></span>
 							<span class="lc-who"><b>{profile.name}</b>{c.lines.map((line) => <span>{line}</span>)}</span>
 						</span>
 						<b class="lc-title">{profile.name} {c.on} {card.name}</b>

@@ -23,6 +23,8 @@
 	position: absolute;
 	inset: -14px;
 	width: calc(100% + 28px);
+	/* O vídeo das nuvens tem de cobrir as mesmas margens que a imagem por baixo. */
+	max-width: none;
 	height: calc(100% + 28px);
 }
 .desk-flow {
@@ -1064,10 +1066,11 @@ html[data-theme='dark'] .map-credit {
 }
 
 /* ---------- Dock ---------- */
+/* As proporções são as da Dock do Mac: tudo se mede pelo lado do ícone (--s). */
 .dock {
 	--s: 56px;
-	--gap: 14px;
-	--pad: 12px;
+	--gap: calc(var(--s) * 0.335);
+	--pad: calc(var(--s) * 0.285);
 	position: relative;
 	z-index: 8;
 	display: flex;
@@ -1082,26 +1085,21 @@ html.story .dock {
 	position: absolute;
 	left: 0;
 	right: 0;
-	bottom: 16px;
+	bottom: 8px;
 	margin: 0 auto;
 }
+/* Vidro escuro nos dois temas, com um fio de luz à volta. */
 .dock-plate {
 	position: absolute;
 	inset: 0;
-	border-radius: 28px;
-	background: rgb(255 255 255 / 0.36);
+	border-radius: calc(var(--s) * 0.4);
+	background: rgb(46 31 45 / 0.72);
 	box-shadow:
-		inset 0 0 0 1px rgb(255 255 255 / 0.55),
-		0 0 0 0.5px rgb(0 0 0 / 0.12),
-		0 10px 30px rgb(12 16 32 / 0.16);
-	-webkit-backdrop-filter: blur(26px) saturate(1.7);
-	backdrop-filter: blur(26px) saturate(1.7);
-}
-html[data-theme='dark'] .dock-plate {
-	background: rgb(30 30 34 / 0.42);
-	box-shadow:
-		inset 0 0 0 1px rgb(255 255 255 / 0.14),
-		0 10px 30px rgb(0 0 0 / 0.35);
+		inset 0 0 0 1px rgb(255 255 255 / 0.2),
+		0 0 0 0.5px rgb(0 0 0 / 0.45),
+		0 12px 34px rgb(8 10 20 / 0.28);
+	-webkit-backdrop-filter: blur(28px) saturate(1.4);
+	backdrop-filter: blur(28px) saturate(1.4);
 }
 /* Os ícones crescem quando o rato se aproxima (--m vai de 0 a 1). */
 .dock-item {
@@ -1112,6 +1110,10 @@ html[data-theme='dark'] .dock-plate {
 	height: calc(var(--s) * (1 + var(--m, 0) * 0.5));
 	border-radius: 24%;
 }
+.dock-item:focus-visible {
+	outline-offset: 2px;
+	border-radius: 26%;
+}
 .dock-icon {
 	display: block;
 	width: 100%;
@@ -1121,7 +1123,7 @@ html[data-theme='dark'] .dock-plate {
 .dock-icon svg {
 	width: 100%;
 	height: 100%;
-	filter: drop-shadow(0 3px 6px rgb(12 16 32 / 0.18));
+	filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.26));
 	transition: scale 0.2s;
 }
 .dock-item:active .dock-icon svg {
@@ -1131,15 +1133,16 @@ html[data-theme='dark'] .dock-plate {
 .dock-name {
 	position: absolute;
 	left: 50%;
-	bottom: calc(100% + 11px);
+	bottom: calc(100% + 24px);
 	height: 30px;
 	padding: 0 12px;
-	border-radius: 15px;
-	background: rgb(255 255 255 / 0.94);
+	border-radius: 9px;
+	background: rgb(44 40 48 / 0.94);
 	box-shadow:
-		0 0 0 0.5px rgb(0 0 0 / 0.1),
-		0 6px 18px rgb(12 16 32 / 0.2);
-	color: #1d1d1f;
+		inset 0 0 0 0.5px rgb(255 255 255 / 0.22),
+		0 0 0 0.5px rgb(0 0 0 / 0.4),
+		0 6px 18px rgb(12 16 32 / 0.24);
+	color: #fff;
 	font-size: 13px;
 	font-weight: 500;
 	line-height: 30px;
@@ -1166,21 +1169,18 @@ html[data-theme='dark'] .dock-plate {
 }
 .dock-dot {
 	position: absolute;
-	bottom: -8px;
+	bottom: calc(var(--s) * -0.225 - 2.5px);
 	left: 50%;
-	width: 4px;
-	height: 4px;
-	margin-left: -2px;
+	width: 5px;
+	height: 5px;
+	margin-left: -2.5px;
 	border-radius: 50%;
-	background: #1d1d1f;
+	background: #e9e0ea;
 	opacity: 0;
 	transition: opacity 0.3s;
 }
-html[data-theme='dark'] .dock-dot {
-	background: #fff;
-}
 .dock-item.open .dock-dot {
-	opacity: 0.85;
+	opacity: 0.9;
 }
 .dock-item.bounce .dock-icon svg {
 	animation: bounce 0.8s cubic-bezier(0.3, 0.6, 0.4, 1);
@@ -1205,11 +1205,8 @@ html[data-theme='dark'] .dock-dot {
 	align-self: center;
 	flex: none;
 	width: 1px;
-	height: 44px;
-	background: rgb(0 0 0 / 0.14);
-}
-html[data-theme='dark'] .dock-sep {
-	background: rgb(255 255 255 / 0.16);
+	height: calc(var(--s) * 1.16);
+	background: rgb(255 255 255 / 0.28);
 }
 
 /* ---------- Ecrãs médios: widgets numa fila por cima da janela ---------- */
@@ -1259,11 +1256,9 @@ html[data-theme='dark'] .dock-sep {
 	}
 	.dock {
 		--s: 48px;
-		--gap: 12px;
-		--pad: 10px;
 	}
 	html.story .dock {
-		bottom: 10px;
+		bottom: 6px;
 	}
 }
 
@@ -1407,20 +1402,12 @@ html[data-theme='dark'] .dock-sep {
 	html.story .desk.under .desk-veil {
 		opacity: 1;
 	}
+	/* Ícones do tamanho do dedo: os cinco cabem na largura do ecrã. */
 	.dock {
-		--s: min(45px, (100vw - 75px) / 7);
-		--gap: 5px;
-		--pad: 12px;
+		--s: min(50px, (100vw - 28px) / 7.3);
 	}
 	html:not(.story) .dock {
 		margin: 0 auto;
-	}
-	.dock {
-		padding-inline: 10px;
-	}
-	.dock-sep {
-		height: 36px;
-		margin: 0 1.5px;
 	}
 	html.story .dock {
 		bottom: 10px;
@@ -1443,13 +1430,5 @@ html[data-theme='dark'] .dock-sep {
 	}
 	.win-grid {
 		grid-template-columns: repeat(3, 1fr);
-	}
-	.dock {
-		--s: min(56px, (100vw - 200px) / 7);
-		--gap: 11px;
-		--pad: 12px;
-	}
-	.dock-sep {
-		height: 48px;
 	}
 }

@@ -9,6 +9,10 @@ const root = document.documentElement;
 const menu = document.querySelector<HTMLElement>('[data-menu]')!;
 setTimeout(() => root.classList.remove('lang-swap'), 1400);
 
+// O contorno do foco é para quem anda com o teclado: um clique ou um toque esconde-o e a primeira tecla trá-lo de volta.
+addEventListener('pointerdown', () => root.classList.add('by-hand'), { capture: true, passive: true });
+addEventListener('keydown', (e) => e.metaKey || e.ctrlKey || e.altKey || e.key === 'Shift' || root.classList.remove('by-hand'), true);
+
 // Linha fina no topo com o progresso da página.
 const bar = document.querySelector<HTMLElement>('[data-progress]')!;
 let frame = 0;
@@ -47,7 +51,8 @@ const paint = () => {
 	const cur = cc.querySelector<HTMLButtonElement>('[data-toggle-cursor]')!;
 	cur.setAttribute('aria-pressed', String(cursorOn()));
 	cur.querySelector('[data-state]')!.textContent = cursorOn() ? cur.dataset.on! : cur.dataset.off!;
-	document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#131315' : '#fbfbfd'));
+	document.querySelector('meta[name="theme-color"]')!.setAttribute('content', dark ? '#131315' : '#fbfbfd');
+	document.querySelector('meta[name="color-scheme"]')!.setAttribute('content', dark ? 'dark' : 'light');
 };
 [sky, cc.querySelector<HTMLButtonElement>('[data-theme-flip]')!].forEach((b) => b.addEventListener('click', () => switchTheme(isDark() ? 'light' : 'dark', b.querySelector('.sky-face'))));
 cc.querySelectorAll<HTMLButtonElement>('[data-set-theme]').forEach((b) => b.addEventListener('click', () => switchTheme(b.dataset.setTheme as 'light' | 'dark', b.querySelector('svg'))));

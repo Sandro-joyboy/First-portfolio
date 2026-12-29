@@ -177,11 +177,10 @@ html[data-theme='dark'] .viewer > .round {
 	.app-notes .app-art {
 		background: linear-gradient(#ffd64a 28%, #fbfaf6 0);
 	}
+	/* A Música sai do widget: o que ele tinha dentro cresce com ela e desvanece. */
 	.app-music .app-art {
-		background: linear-gradient(#ff6a86, #f8234b);
-	}
-	.app-term .app-art {
-		background: #1d1d1f;
+		background: var(--surface);
+		font-style: normal;
 	}
 	.app-dim {
 		position: absolute;
@@ -283,8 +282,7 @@ html[data-theme='dark'] .viewer > .round {
 		opacity: 0.86;
 		translate: -50% 0;
 	}
-	html[data-theme='dark'] .home-bar::before,
-	.app-term .home-bar::before {
+	html[data-theme='dark'] .home-bar::before {
 		background: #fff;
 	}
 
@@ -337,7 +335,7 @@ html[data-theme='dark'] .viewer > .round {
 	}
 
 	/* ---------- Música ---------- */
-	/* O leitor já enche o ecrã: o disco do menu esconde-se. */
+	/* O leitor já enche o ecrã: o disco do menu esconde-se, a não ser que se abra (com o leitor do Spotify). */
 	.menu .island {
 		transition:
 			width 0.92s var(--spring-card),
@@ -348,7 +346,7 @@ html[data-theme='dark'] .viewer > .round {
 			opacity 0.25s,
 			visibility 0.25s;
 	}
-	html.in-app:has(.app-music[open]:not(.closing)) .menu .island {
+	html.in-app:has(.app-music[open]:not(.closing)) .menu .island:not(.open) {
 		opacity: 0;
 		visibility: hidden;
 	}
@@ -376,6 +374,12 @@ html[data-theme='dark'] .viewer > .round {
 	.music-info p {
 		margin-top: 14px;
 		font-size: 11px;
+	}
+	/* Ao alto e com pouca altura, o disco chega até aqui: a nota fica só na ilha. */
+	@media (min-height: 481px) and (max-height: 720px) {
+		.music-info p {
+			display: none;
+		}
 	}
 	.cds {
 		--u: 100px;
@@ -454,40 +458,6 @@ html[data-theme='dark'] .viewer > .round {
 	.player-play svg {
 		width: 32px;
 		height: 32px;
-	}
-
-	/* ---------- Terminal ---------- */
-	.app-term .app-bar {
-		background: none;
-	}
-	.app-term .app-bar h2 {
-		color: #fff;
-	}
-	.app-term .app-x {
-		background: rgb(255 255 255 / 0.16);
-		color: #fff;
-	}
-	.term-body {
-		padding: 12px 20px;
-		font-size: 13px;
-		line-height: 21px;
-	}
-	.term-out .tk {
-		min-width: 104px;
-	}
-	/* Com menos de 16 px, o iPhone aproximava o ecrã ao escrever. */
-	.term-line input {
-		font-size: 16px;
-	}
-	.term-quick {
-		padding: 8px 20px 38px;
-	}
-	.term-quick button {
-		height: 44px;
-		padding: 0 16px;
-		border-radius: 22px;
-		background: rgb(255 255 255 / 0.11);
-		font-weight: 500;
 	}
 
 	/* ---------- Fotos ---------- */
@@ -621,12 +591,13 @@ html[data-theme='dark'] .viewer > .round {
 		inset: 0;
 	}
 	/* O que o widget tinha dentro, enquanto se transforma no painel (ou volta). */
-	html.story .desk > .sheet > .widget-ghost {
+	html.story .desk :is(.sheet, .app-art) > .widget-ghost {
 		position: absolute !important;
 		inset: 0 auto auto 0 !important;
 		z-index: 9;
 		margin: 0;
 		box-shadow: none;
+		transform-origin: 0 0;
 		pointer-events: none;
 	}
 	.sheet-title {
@@ -1067,10 +1038,6 @@ html[data-theme='dark'] .viewer > .round {
 		max-width: 22vw;
 		text-align: left;
 	}
-	.term-quick {
-		padding-bottom: 30px;
-	}
-
 	.sheet-title,
 	.awards-side h2 {
 		font-size: 26px;

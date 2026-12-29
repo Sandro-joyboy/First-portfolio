@@ -1,12 +1,9 @@
 ---
-// Abertura: rostos de criança a hoje e o ecrã de bloqueio com a mensagem do Sandro.
-import { getImage } from 'astro:assets';
-import antes from '../../assets/fotos/antes.webp';
-import agora from '../../assets/fotos/agora.webp';
-import avatar from '../../assets/fotos/avatar.webp';
+// Abertura: o Memoji acorda e vai para o ecrã de bloqueio, com a mensagem do Sandro.
 import type { Lang } from '../../data/profile';
 import { t } from '../../i18n/ui';
 import AppIcon from '../AppIcon.astro';
+import Memoji from '../Memoji.astro';
 import Wallpaper from '../Wallpaper.astro';
 
 interface Props {
@@ -14,15 +11,12 @@ interface Props {
 }
 const { lang } = Astro.props;
 const s = t(lang);
-const face = (src: ImageMetadata) => getImage({ src, width: 320, height: 320, fit: 'cover', format: 'webp', quality: 78 });
-const faces = await Promise.all([antes, agora, avatar].map(face));
-const small = await getImage({ src: avatar, width: 112, format: 'webp' });
 const digits = Array.from({ length: 10 }, (_, i) => i);
 ---
 
 <div class="loader" data-loader aria-hidden="true">
 	<div class="faces" data-faces>
-		{faces.map((f, i) => <img src={f.src} width="160" height="160" alt="" data-face={i} fetchpriority="high" />)}
+		<Memoji size={180} lids priority />
 		<span class="faces-badge"><AppIcon name="chat" size={24} /></span>
 	</div>
 </div>
@@ -53,7 +47,7 @@ const digits = Array.from({ length: 10 }, (_, i) => i);
 	<button class="note" type="button" data-note aria-label={`${s.lock.name}: ${s.lock.text}`}>
 		<span class="note-plate glass"></span>
 		<span class="note-face" data-note-face>
-			<span class="avatar"><img src={small.src} width="56" height="56" alt="" /></span>
+			<span class="avatar"><Memoji size={56} /></span>
 			<span class="note-badge"><AppIcon name="chat" size={18} /></span>
 		</span>
 		<span class="note-text">

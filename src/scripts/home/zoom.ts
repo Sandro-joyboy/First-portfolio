@@ -1,5 +1,5 @@
-// No telemóvel, uma app cresce a partir do seu ícone na Dock até encher o ecrã. Volta para ele com o
-// botão de fechar ou ao puxar para cima a barra que está em baixo.
+// No telemóvel, uma app cresce a partir do seu ícone na Dock (a Música, do seu widget) até encher o ecrã.
+// Volta para lá com o botão de fechar ou ao puxar para cima a barra que está em baixo.
 import { $, $$, box } from '../shared/dom';
 
 export type Rect = { left: number; top: number; width: number; height: number };
@@ -16,7 +16,9 @@ const spring = (t: number) => (1 - (1 + 7.4 * t) * Math.exp(-7.4 * t)) / (1 - 8.
 const desk = $('[data-desk]');
 /** A página escurece por trás da app. */
 const dim = $('[data-dim]', desk);
-const drawing = (icon: Element) => $<SVGElement>('svg', icon);
+/** O que se vê no sítio de onde a app sai: o desenho do ícone ou o widget inteiro. */
+const isTile = (el: Element) => el.matches('.widget');
+const drawing = (icon: Element) => (isTile(icon) ? (icon as HTMLElement) : $<SVGElement>('svg', icon));
 /** O retângulo de um elemento visto de dentro de `frame` (o ecrã do telemóvel); sem ele, visto da janela. */
 const seenFrom = (el: Element, frame?: Element): Rect => {
 	const r = box(el);
@@ -52,23 +54,31 @@ export function zoom(app: HTMLElement, icon: Element, way: 'open' | 'close', fro
 export function grow(app: HTMLElement, icon: Element, way: 'open' | 'close', from?: Rect, frame?: Element) {
 	const W = app.offsetWidth;
 	const H = app.offsetHeight;
-	const svg = drawing(icon);
+	const tile = isTile(icon);
+	const face = drawing(icon);
 	const whole = { left: 0, top: 0, width: W, height: H };
-	const spot = seenFrom(svg, frame);
+	const spot = seenFrom(face, frame);
 	const a = from ?? (way === 'open' ? spot : whole);
 	const b = way === 'open' ? whole : spot;
 
-	// O desenho do ícone estica-se por cima da app e desvanece.
+	// O desenho do ícone estica-se por cima da app e desvanece; o widget cresce com ela, sem se deformar.
 	$$('.app-art', app).forEach((old) => old.remove());
 	const art = document.createElement('i');
 	art.className = 'app-art';
-	const copy = svg.cloneNode(true) as SVGElement;
-	copy.setAttribute('preserveAspectRatio', 'none');
+	const copy = face.cloneNode(true) as HTMLElement | SVGElement;
+	if (tile) {
+		copy.classList.add('widget-ghost');
+		copy.removeAttribute('aria-labelledby');
+		$$('[id]', copy).forEach((n) => n.removeAttribute('id'));
+		copy.style.cssText = `width:${spot.width}px;height:${spot.height}px;scale:${W / spot.width}`;
+	} else copy.setAttribute('preserveAspectRatio', 'none');
 	art.append(copy);
 	app.append(art);
-	svg.style.visibility = 'hidden';
+	face.style.visibility = 'hidden';
 	rest(app);
 
+	/** Cantos no ponto de partida, à escala da app. */
+	const corner = tile ? (28 * W) / spot.width : W * 0.225;
 	const moves: Keyframe[] = [];
 	const skins: Keyframe[] = [];
 	for (let i = 0; i <= FRAMES; i++) {
@@ -78,9 +88,9 @@ export function grow(app: HTMLElement, icon: Element, way: 'open' | 'close', fro
 		const r = { left: mix(a.left, b.left, p), top: mix(a.top, b.top, p), width: mix(a.width, b.width, p), height: mix(a.height, b.height, p) };
 		// Ao encostar às margens do ecrã, os cantos ficam direitos (o do telemóvel desenhado já os corta).
 		const flat = (way === 'open' || !from) && !frame ? clamp((q - 0.96) / 0.04) : 0;
-		const { seen, ...shape } = inside(r, W, H, mix(mix(W * 0.225, ROUND, clamp(q / 0.3)), 0, flat));
+		const { seen, ...shape } = inside(r, W, H, mix(mix(corner, ROUND, clamp(q / 0.3)), 0, flat));
 		moves.push(shape);
-		skins.push({ transform: `scaleY(${(seen / H).toFixed(4)})`, opacity: way === 'open' ? 1 - clamp((q - 0.2) / 0.4) : 1 - clamp((q - 0.37) / 0.5) });
+		skins.push({ transform: tile ? 'none' : `scaleY(${(seen / H).toFixed(4)})`, opacity: way === 'open' ? 1 - clamp((q - 0.2) / 0.4) : 1 - clamp((q - 0.37) / 0.5) });
 	}
 	const timing = { duration: TIME, easing: 'linear', fill: 'both' } as const;
 	art.animate(skins, timing);
@@ -89,12 +99,12 @@ export function grow(app: HTMLElement, icon: Element, way: 'open' | 'close', fro
 	const done = () => {
 		app.classList.remove('moving');
 		art.remove();
-		svg.style.visibility = '';
+		face.style.visibility = '';
 	};
 	move.finished.then(() => {
 		done();
 		// O ícone pousa na Dock com um pequeno salto.
-		if (way === 'close') svg.animate([{ scale: '1.1 1.02', translate: '0 -5px' }, { scale: '1.02 0.94', translate: '0 2px', offset: 0.45 }, { scale: '1', translate: '0 0' }], { duration: 300, easing: 'ease-out' });
+		if (way === 'close' && !tile) face.animate([{ scale: '1.1 1.02', translate: '0 -5px' }, { scale: '1.02 0.94', translate: '0 2px', offset: 0.45 }, { scale: '1', translate: '0 0' }], { duration: 300, easing: 'ease-out' });
 	}, done);
 	return move;
 }

@@ -1,4 +1,4 @@
-// Dados pessoais do portfólio. Os textos vêm do CV do Sandro.
+// Dados pessoais do portfólio. A experiência, a formação e os prémios vêm do CV do Sandro.
 // Para mudar um link ou uma frase, muda aqui: o site todo acompanha.
 
 export type Lang = 'pt' | 'en';
@@ -20,18 +20,18 @@ export const profile = {
 	},
 	instagramHandle: '@sandro_joyboy',
 	role: {
-		pt: 'Graphic Designer, Brand Designer e UI/UX Designer',
-		en: 'Graphic Designer, Brand Designer and UI/UX Designer',
+		pt: 'Product Designer',
+		en: 'Product Designer',
 	} satisfies Text,
 	bio: {
-		pt: 'Designer criativo com experiência em design gráfico, identidade visual, branding, comunicação visual e criação de conteúdos para redes sociais. Combino criatividade, pensamento visual e tecnologia para desenvolver soluções gráficas modernas, estratégicas e consistentes com a identidade de cada marca, integrando Inteligência Artificial na exploração criativa, no desenvolvimento de conceitos e na produção visual.',
-		en: 'Creative designer with experience in graphic design, visual identity, branding, visual communication and social media content. I combine creativity, visual thinking and technology to build modern, strategic graphic work that stays true to each brand, using AI to explore ideas, develop concepts and produce visuals.',
+		pt: 'Product Designer com experiência em UI/UX, identidade visual, branding e código. Combino criatividade, pensamento visual e tecnologia para criar interfaces, sites e identidades modernas e consistentes com cada marca, integrando Inteligência Artificial na exploração criativa, no desenvolvimento de conceitos e na produção visual.',
+		en: 'Product Designer with experience in UI/UX, visual identity, branding and code. I combine creativity, visual thinking and technology to build modern interfaces, websites and identities that stay true to each brand, using AI to explore ideas, develop concepts and produce visuals.',
 	} satisfies Text,
 	tools: [
-		{ id: 'ps', name: { pt: 'Photoshop', en: 'Photoshop' } },
-		{ id: 'ai', name: { pt: 'Illustrator', en: 'Illustrator' } },
 		{ id: 'figma', name: { pt: 'Figma', en: 'Figma' } },
-		{ id: 'ia', name: { pt: 'IA criativa', en: 'AI tools' } },
+		{ id: 'vscode', name: { pt: 'VS Code', en: 'VS Code' } },
+		{ id: 'claude', name: { pt: 'Claude', en: 'Claude' } },
+		{ id: 'github', name: { pt: 'GitHub', en: 'GitHub' } },
 	] satisfies { id: string; name: Text }[],
 	experience: [
 		{
@@ -131,6 +131,9 @@ export const profile = {
 		{ name: { pt: 'Inglês', en: 'English' }, level: { pt: 'Intermédio/Avançado', en: 'Intermediate/Advanced' } },
 	],
 	skills: [
+		'Product Design',
+		'UI/UX Design',
+		'Front-end Development',
 		'Brand Identity',
 		'Corporate Identity',
 		'Branding',
@@ -140,6 +143,5 @@ export const profile = {
 		'Advertising Design',
 		'Typography & Layout',
 		'Image Editing',
-		'UI/UX Design',
 	],
 };

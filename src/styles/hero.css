@@ -45,7 +45,7 @@ html.story .hero {
 	overflow: hidden;
 	border: 0.037em solid #fff;
 	border-radius: 24%;
-	background: linear-gradient(#a7b0c2, #7f899d) padding-box;
+	background: var(--sky) padding-box;
 	box-shadow:
 		0 0.11em 0.28em rgb(18 20 30 / 0.2),
 		0 0 0 0.5px rgb(0 0 0 / 0.05);

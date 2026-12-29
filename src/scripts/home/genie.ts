@@ -89,6 +89,30 @@ export function genie(el: HTMLElement, icon: Element | DOMRect, way: 'in' | 'out
 	return move;
 }
 
+/** A janela da Música nasce com a forma do seu widget e estica-se até ao lugar dela, ou volta para dentro dele. */
+export function lift(el: HTMLElement, tile: HTMLElement, way: 'open' | 'close') {
+	const r = box(el);
+	const t = box(tile);
+	// Nos ecrãs muito baixos os widgets não aparecem: a janela só cresce no sítio.
+	const k = t.width ? Math.max(t.width / r.width, t.height / r.height) : 0.92;
+	const x = t.width ? (r.width - t.width / k) / 2 : 0;
+	const y = t.width ? (r.height - t.height / k) / 2 : 0;
+	const to = t.width ? { x: t.left - r.left - x * k, y: t.top - r.top - y * k } : { x: (r.width * (1 - k)) / 2, y: (r.height * (1 - k)) / 2 };
+	const small = { transform: `translate(${to.x}px, ${to.y}px) scale(${k})`, clipPath: `inset(${y}px ${x}px round ${28 / k}px)` };
+	const whole = { transform: 'translate(0px, 0px) scale(1)', clipPath: 'inset(0px 0px round 28px)' };
+	const opening = way === 'open';
+	el.classList.add('moving');
+	const move = el.animate(
+		opening
+			? [{ ...small, opacity: 0 }, { opacity: 1, offset: 0.5 }, { ...whole, opacity: 1 }]
+			: [{ ...whole, opacity: 1 }, { opacity: 1, offset: 0.7 }, { ...small, opacity: 0 }],
+		{ duration: opening ? 560 : 420, easing: opening ? 'cubic-bezier(.22,1,.3,1)' : 'cubic-bezier(.5,0,.2,1)', fill: 'both' }
+	);
+	const done = () => el.classList.remove('moving');
+	move.finished.then(done, done);
+	return move;
+}
+
 /** Um widget cresce até ocupar o ecrã, e volta ao seu tamanho. */
 export function unfold(el: HTMLElement, from: DOMRect | null, way: 'open' | 'close') {
 	const r = box(el);

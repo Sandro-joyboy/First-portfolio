@@ -1,6 +1,6 @@
 # Portfólio do Sandro Fernando
 
-Portfólio de design gráfico, branding e interfaces: https://sandro-joyboy.vercel.app
+Portfólio de Product Designer, com design e código: https://sandro-joyboy.vercel.app
 
 O site conta uma história que avança com a rolagem: a apresentação, uma conversa, uma secretária com janelas e apps que funcionam, e um chat no fim. Existe em português (`/`) e em inglês (`/en/`), e cada projeto tem a sua própria página.
 
@@ -21,13 +21,16 @@ npm run preview   # mostra o que ficou em dist/
 
 | Para mudar | Ficheiro |
 | --- | --- |
-| Nome, contactos, percurso, formação e prémios | `src/data/profile.ts` |
+| Nome, função, ferramentas, contactos, percurso, formação e prémios | `src/data/profile.ts` |
 | Projetos | `src/data/projects.ts` |
-| Artes da app Fotos | `src/data/arts.ts` e `src/assets/artes/` |
+| Fotografias da galeria | `src/data/galeria.ts` e `src/assets/galeria/` |
+| Artes da galeria | `src/data/arts.ts` e `src/assets/artes/` |
+| Apps da Dock | `dock`, em `src/components/home/Desk.astro` |
 | Textos do site, nas duas línguas | `src/i18n/ui.ts` |
 | Autocolantes da apresentação | `src/data/stickers.ts` |
 | Músicas e capas | `src/data/music.ts`, `public/som/` e `src/assets/discos/` |
-| Fotografias | `src/assets/fotos/` |
+| Memoji | `src/assets/memoji/`: `rosto.webp` e `palpebras.webp`, as pálpebras fechadas com que pestaneja |
+| Ícones do separador e imagens de partilha | `public/favicon.png`, `public/apple-touch-icon.png`, `public/icon-*.png` e `public/og/` |
 | CV | `public/Sandro_Fernando_CV.pdf` (outro PDF com o mesmo nome) |
 | Cores, letra e movimento de base | `src/styles/base.css` |
 
@@ -38,15 +41,25 @@ npm run preview   # mostra o que ficou em dist/
 
 O cartão, a janela, as páginas nas duas línguas e o mapa do site (`sitemap.xml`) aparecem sozinhos.
 
+### Juntar uma fotografia
+
+1. Põe a imagem em `src/assets/galeria/`, com 1600 px de altura no máximo.
+2. Junta uma linha em `src/data/galeria.ts`, com o álbum e a legenda nas duas línguas.
+
 ### Trocar a música
 
-Os três temas foram feitos para este site. Usa só músicas que tenhas autorização para publicar.
+A "Coal", de Dylan Gossett, tem direitos de autor: toca no leitor oficial do Spotify e o site não guarda o ficheiro. Quem tem sessão iniciada no Spotify pode ouvi-la inteira; os outros visitantes ouvem 30 segundos. O leitor usa cookies e, por isso, só é pedido ao Spotify quando alguém carrega em tocar.
+
+Tudo se muda em `src/data/music.ts`; a primeira música da lista é a que aparece no menu e na secretária.
+
+- **Outra música do Spotify:** muda o título, o artista, a duração em segundos e o código em `spotify` (o fim do endereço `open.spotify.com/track/…`). Para a capa, usa um desenho teu e não a do disco.
+- **Um som do próprio site:** põe o ficheiro em `public/som/` e o endereço dele em `src`. Usa só sons que tenhas autorização para publicar. Os outros três temas foram feitos para este site.
 
 ## Como está organizado
 
 - `src/components/home/`: a página inicial, por cenas (apresentação, conversa, secretária, chat final).
 - `src/scripts/home/`: o movimento de cada cena. `story.ts` liga a rolagem à animação e `apps.ts` abre e fecha as janelas.
-- `src/scripts/shared/`: menu, tema, idioma, música e cursor, iguais em todas as páginas.
+- `src/scripts/shared/`: menu, tema, idioma, música e cursor, iguais em todas as páginas. `spotify.ts` abre o leitor do Spotify.
 - `src/scripts/city/`: o mapa 3D de Luanda, em WebGL.
 - `src/styles/`: um ficheiro por zona. `phone.css` trata do telemóvel e `turn.css` da passagem entre a página, o telemóvel e o navegador.
 

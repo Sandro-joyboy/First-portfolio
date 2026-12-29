@@ -1,4 +1,4 @@
-// O telemóvel da tecla "apps": o ecrã principal, com as apps do Sandro, e o que cada uma mostra.
+// O telemóvel da tecla "código": o ecrã principal, com as apps do Sandro, e o que cada uma mostra.
 // A forma como ele aparece e desaparece está em turn.ts.
 import { $, $$, backStep, phone } from '../shared/dom';
 import { calm, lang } from '../shared/prefs';
@@ -85,7 +85,7 @@ export function initPhone(jump: (place: Place) => void) {
 		b.addEventListener('click', () => {
 			const to = b.dataset.phGo!;
 			if (to === 'home') void closeApp(dialog);
-			else if (to === 'brands') void phoneToWeb();
+			else if (to === 'web') void phoneToWeb();
 			else phoneTo(to as Place, jump);
 		})
 	);

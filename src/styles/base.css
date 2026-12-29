@@ -29,6 +29,8 @@
 	/* Molas medidas: a ilha de música (0,92 s) e o painel que salta do ícone (0,5 s). */
 	--spring-card: linear(0, 0.1335, 0.2617, 0.3982, 0.529, 0.6459, 0.7451, 0.8257, 0.8885, 0.9356, 0.9693, 0.9923, 1.0069, 1.0152, 1.0191, 1.0199, 1.0188, 1.0167, 1.0141, 1.0114, 1.0088, 1.0066, 1.0047, 1.0031, 1.002, 1.0011, 1);
 	--spring-pop: linear(0, 0.055, 0.1821, 0.3382, 0.4954, 0.6374, 0.7563, 0.8497, 0.919, 0.9673, 0.9987, 1.0169, 1.0258, 1.0284, 1.027, 1.0235, 1.0191, 1.0146, 1.0105, 1.0071, 1.0044, 1.0024, 1);
+	/* O céu por trás do Memoji. */
+	--sky: linear-gradient(#a9d0ff, #4f96ff);
 	--menu-h: 72px;
 	--pad-x: clamp(12px, 2.35vw, 34px);
 	color-scheme: light;
@@ -168,6 +170,10 @@ a {
 	outline-offset: 3px;
 	border-radius: 10px;
 }
+/* O Safari contorna tudo o que recebe o foco por código. Com o rato ou o dedo, isso não interessa (shared/menu.ts). */
+html.by-hand :focus-visible:not(input, textarea, [contenteditable]) {
+	outline: none;
+}
 ::selection {
 	background: rgb(10 132 255 / 0.28);
 }
@@ -205,10 +211,11 @@ a {
 	backdrop-filter: blur(26px) saturate(1.8);
 }
 .avatar {
+	position: relative;
 	display: block;
 	overflow: hidden;
 	border-radius: 50%;
-	background: linear-gradient(#a7b0c2, #7f899d);
+	background: var(--sky);
 }
 .avatar img {
 	width: 100%;
@@ -404,6 +411,9 @@ html[data-music='on'] .disc-spin .disc-face {
 /* Pílula de música: um CD e as barras; ao tocar, abre-se num leitor. Tudo cresce com a mesma mola. */
 .island {
 	--w: 372px;
+	--h: 186px;
+	--keys: 124px;
+	--note: 30px;
 	--d: 0s;
 	position: absolute;
 	left: calc(100% + 8px);
@@ -502,7 +512,7 @@ html[data-music='on'] .island-bars i {
 	left: 0;
 	top: 0;
 	width: var(--w);
-	height: 186px;
+	height: var(--h);
 	transform: translateX(var(--open-x, 0px));
 	pointer-events: none;
 	transition: transform 0.92s var(--spring-card);
@@ -553,7 +563,7 @@ html[data-music='on'] .island-bars i {
 	--d: 0.17s;
 }
 .island-keys {
-	inset: 124px 0 auto;
+	inset: var(--keys) 0 auto;
 	display: flex;
 	justify-content: center;
 	gap: clamp(8px, var(--w) * 0.4 - 120px, 24px);
@@ -591,7 +601,7 @@ html[data-music='on'] .i-pause {
 }
 .island.open {
 	width: var(--w);
-	height: 186px;
+	height: var(--h);
 	border-radius: 42px;
 	box-shadow:
 		0 0 0 0.5px var(--line),
@@ -625,7 +635,70 @@ html[data-music='on'] .i-pause {
 	transform: none;
 	transition:
 		opacity 0.12s var(--d),
-		transform 0.26s cubic-bezier(0.3, 0.5, 0.4, 1) var(--d);
+		transform 0.26s cubic-bezier(0.3, 0.5, 0.4, 1) var(--d),
+		top 0.92s var(--spring-card);
+}
+/* Música do Spotify: o leitor oficial abre-se dentro da ilha, inteiro e sem nada por cima. */
+.island:not([data-source='none']) {
+	--h: calc(198px + var(--note));
+}
+.island:is([data-source='loading'], [data-source='ready'], [data-source='tap']) {
+	--h: calc(316px + var(--note));
+	--keys: 244px;
+}
+.island-spot {
+	inset: 88px clamp(8px, (var(--w) - 280px) / 2, 14px) auto;
+	height: 152px;
+	border-radius: 12px;
+	--d: 0.17s;
+}
+.island-spot iframe {
+	display: block;
+	border-radius: 12px;
+	/* O leitor não acompanha o tema escuro: sem isto, os cantos ficavam brancos. */
+	color-scheme: light;
+}
+.island[data-source='loading'] .island-spot {
+	background: var(--fill);
+	animation: wait 0.9s ease-in-out infinite alternate;
+}
+@keyframes wait {
+	to {
+		background-color: var(--fill-2);
+	}
+}
+.island:not([data-source='loading'], [data-source='ready'], [data-source='tap']) .island-spot,
+.island:is([data-source='loading'], [data-source='ready'], [data-source='tap']) .island-line,
+.island[data-source='none'] .island-note {
+	visibility: hidden;
+}
+.island-note {
+	inset: calc(var(--keys) + 55px) 26px auto;
+	color: var(--text-2);
+	font-size: 11.5px;
+	line-height: 15px;
+	text-align: center;
+	text-wrap: balance;
+	--d: 0.23s;
+}
+:is(.island-note, .music-info p) a {
+	color: var(--blue-text);
+	font-weight: 500;
+	white-space: nowrap;
+}
+@media (hover: hover) {
+	:is(.island-note, .music-info p) a:hover {
+		text-decoration: underline;
+	}
+}
+/* Telemóveis muito baixos, deitados: só cabem o leitor e os botões. */
+@media (max-height: 360px) {
+	.island:is([data-source='loading'], [data-source='ready'], [data-source='tap']) {
+		--h: 302px;
+	}
+	.island:is([data-source='loading'], [data-source='ready'], [data-source='tap']) .island-note {
+		display: none;
+	}
 }
 
 /* Barra de posição de uma música */
@@ -663,10 +736,14 @@ html[data-music='on'] .i-pause {
 	opacity: 0;
 	transition: opacity 0.2s;
 }
-.seek:is(:hover, :focus-visible, :active)::-webkit-slider-thumb {
+.seek:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+.seek:is(:hover, :focus-visible, :active):not(:disabled)::-webkit-slider-thumb {
 	opacity: 1;
 }
-.seek:is(:hover, :focus-visible, :active)::-moz-range-thumb {
+.seek:is(:hover, :focus-visible, :active):not(:disabled)::-moz-range-thumb {
 	opacity: 1;
 }
 

@@ -1,4 +1,4 @@
-// Abertura: rostos (criança → hoje), ecrã de bloqueio, desbloqueio e a conversa até à apresentação.
+// Abertura: o Memoji que acorda, ecrã de bloqueio, desbloqueio e a conversa até à apresentação.
 import { $, $$, box } from '../shared/dom';
 import { lang } from '../shared/prefs';
 import { gsap } from '../shared/smooth';
@@ -95,7 +95,7 @@ export async function runIntro() {
 
 	paintDate();
 
-	// 1. Rostos: de criança a hoje. A passagem é só CSS e já vai a meio; aqui espera-se que acabe.
+	// 1. O Memoji cresce e abre os olhos. É só CSS e já vai a meio; aqui espera-se que acabe.
 	document.documentElement.classList.remove('quick');
 	const growing = [faces, ...faceImgs].flatMap((el) => el.getAnimations());
 	await Promise.all(growing.map((a) => a.finished.catch(() => {})));

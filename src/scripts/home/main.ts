@@ -17,7 +17,6 @@ import { initMap } from './map';
 import * as project from './project';
 import { initAwards, initTimeline } from './sheets';
 import { buildStory, freeze, goTo, jump, markFromHash, moment, revealCard, thaw, type Mark } from './story';
-import { initTerminal } from './terminal';
 import { initTurns } from './turn';
 import { paintWeather } from './weather';
 
@@ -46,15 +45,6 @@ paintWeather();
 initDialogs();
 initNotes();
 initPhotos();
-initTerminal(
-	() => go('chat'),
-	(slug, href) => {
-		const li = project.cardOf(slug);
-		if (!li || !project.canOpen()) return void (location.href = href);
-		desk.show(false);
-		project.open(li);
-	}
-);
 initPhone((place) => (built ? goTo(place, true) : go(place)));
 initTurns();
 initStickers();

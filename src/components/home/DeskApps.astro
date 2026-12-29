@@ -1,12 +1,12 @@
 ---
-// As apps da secretária (Notas, Música, Terminal e Fotos) e os widgets abertos em grande.
+// As apps da secretária (Notas, Música e Fotos) e os widgets abertos em grande.
 import { getImage, Picture } from 'astro:assets';
 import mapDay from '../../assets/mapa/luanda-dia.webp';
 import mapNight from '../../assets/mapa/luanda-noite.webp';
-import { arts } from '../../data/arts';
+import { gallery } from '../../data/galeria';
 import { tracks } from '../../data/music';
 import { profile, type Lang } from '../../data/profile';
-import { projectPath, projects } from '../../data/projects';
+import { projects } from '../../data/projects';
 import { t } from '../../i18n/ui';
 import Disc from '../Disc.astro';
 import Icon from '../Icon.astro';
@@ -29,29 +29,22 @@ const covers = await Promise.all(tracks.map((track) => getImage({ src: track.cov
 const rounds = Math.ceil(5 / tracks.length);
 const discs = Array.from({ length: tracks.length * rounds }, (_, i) => i % tracks.length);
 
+const shots = gallery(lang);
 const full = await Promise.all(
-	arts.map(async (a) => {
-		const sizes = [720, 1080, 1500];
-		const list = await Promise.all(sizes.map((width) => getImage({ src: a.image, width, format: 'webp', quality: 80 })));
-		return { src: list[1].src, srcset: list.map((img, i) => `${img.src} ${sizes[i]}w`).join(', ') };
+	shots.map(async ({ image }) => {
+		// Nenhuma foto cresce para lá do tamanho em que veio.
+		const sizes = [...new Set([720, 1080, 1500].map((w) => Math.min(w, image.width)))];
+		const list = await Promise.all(sizes.map((width) => getImage({ src: image, width, format: 'webp', quality: 80 })));
+		return { src: (list[1] ?? list[0]).src, srcset: list.map((img, i) => `${img.src} ${sizes[i]}w`).join(', ') };
 	})
 );
-const brandName = (b: string) => projects.find((p) => p.slug === b)?.title ?? b;
-const albums = [...new Set(arts.map((a) => a.brand))].map((brand) => ({ brand, name: brandName(brand), list: arts.filter((a) => a.brand === brand) }));
+const albums = [...new Set(shots.map((x) => x.album))].map((id) => {
+	const list = shots.filter((x) => x.album === id);
+	return { id, name: list[0].albumName, list };
+});
+/** As versões pequenas de uma foto, sem passar do tamanho dela. */
+const upTo = (image: ImageMetadata, widths: number[]) => [...new Set(widths.map((w) => Math.min(w, image.width)))];
 const countText = (n: number) => (n === 1 ? s.photos.one : s.photos.many.replace('#', String(n)));
-
-const term = {
-	projects: projects.map((p) => ({ slug: p.slug, title: p.title, summary: p.summary[lang], href: projectPath(lang, p.slug) })),
-	experience: profile.experience.map((e) => ({ company: e.company, role: e.role })),
-	education: profile.education.map((e) => ({ school: e.school, course: e.course[lang], status: e.status[lang] })),
-	tools: profile.tools.map((tl) => tl.name[lang]),
-	about: profile.bio[lang],
-	role: profile.role[lang],
-	email: profile.email,
-	links: profile.links,
-	cv: profile.cv,
-	t: s.terminal,
-};
 
 const mountain = projects.find((p) => p.slug === 'mountain')!;
 const steps = [
@@ -160,7 +153,7 @@ const awards = [
 				<div><dt>{s.music.mood}</dt><dd data-music-mood>{tracks[0].mood[lang]}</dd></div>
 				<div><dt>{s.music.length}</dt><dd data-music-length>{clock(tracks[0].seconds)}</dd></div>
 			</dl>
-			<p>{s.music.note}</p>
+			<p><span data-music-note>{tracks[0].spotify ? s.music.spotify : s.music.note}</span> <a href={tracks[0].spotify && `https://open.spotify.com/track/${tracks[0].spotify}`} target="_blank" rel="noopener" data-music-link hidden={!tracks[0].spotify}>{s.music.spotifyOpen}</a></p>
 		</div>
 		<div class="player">
 			<button type="button" data-music-prev aria-label={s.music.prev}><SkipIcon back /></button>
@@ -174,27 +167,6 @@ const awards = [
 	<i class="home-bar" data-home-bar aria-hidden="true"></i>
 </dialog>
 
-{/* ---------- Terminal ---------- */}
-<dialog class="app app-term" id="app-terminal" aria-labelledby="t-term" tabindex="-1">
-	<header class="app-bar" data-bar>
-		<Lights lang={lang} />
-		<h2 id="t-term">{s.terminal.title}</h2>
-		<AppX lang={lang} />
-	</header>
-	<div class="app-body term-body" data-term data-scrolls>
-		<div class="term-out" data-term-out aria-live="polite"></div>
-		<form class="term-line" data-term-form>
-			<label class="term-prompt" for="term-in"><b>{s.terminal.prompt}</b> <i>~</i> %</label>
-			<input id="term-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
-		</form>
-	</div>
-	<div class="term-quick" role="group" aria-label={s.terminal.quickLabel}>
-		{s.terminal.quick.map((c) => <button type="button" data-cmd={c}>{c}</button>)}
-	</div>
-	<i class="home-bar" data-home-bar aria-hidden="true"></i>
-	<script type="application/json" data-term-data set:html={JSON.stringify(term)} />
-</dialog>
-
 {/* ---------- Fotos ---------- */}
 <dialog class="app app-photos" id="app-photos" aria-labelledby="t-photos" tabindex="-1">
 	<header class="app-bar" data-bar>
@@ -206,12 +178,12 @@ const awards = [
 	<div class="app-body photos-body" data-scrolls>
 		<div class="photos-head" data-one={s.photos.one} data-many={s.photos.many} data-album-count={s.photos.albumCount} data-library={s.photos.library} data-albums-name={s.photos.albums}>
 			<h3 data-photos-title>{s.photos.library}</h3>
-			<small data-photos-count aria-live="polite">{countText(arts.length)}</small>
+			<small data-photos-count aria-live="polite">{countText(shots.length)}</small>
 		</div>
 		<ul class="photos-grid" data-photos>
 			{
-				arts.map((a, i) => (
-					<li data-brand={a.brand} data-find={`${a.alt[lang]} ${brandName(a.brand)}`.toLowerCase()}>
+				shots.map((a, i) => (
+					<li data-of={a.album} data-find={`${a.alt} ${a.albumName}`.toLowerCase()}>
 						<button
 							type="button"
 							data-photo={i}
@@ -219,11 +191,11 @@ const awards = [
 							data-srcset={full[i].srcset}
 							data-w={a.image.width}
 							data-h={a.image.height}
-							data-name={brandName(a.brand)}
-							data-alt={a.alt[lang]}
-							aria-label={a.alt[lang]}
+							data-name={a.caption}
+							data-alt={a.alt}
+							aria-label={a.alt}
 						>
-							<Picture src={a.image} formats={['avif']} fallbackFormat="webp" widths={[240, 360, 480]} sizes="(max-width: 767px) 31vw, 150px" alt="" loading="lazy" decoding="async" />
+							<Picture src={a.image} formats={['avif']} fallbackFormat="webp" widths={upTo(a.image, [240, 360, 480])} sizes="(max-width: 767px) 31vw, 150px" alt="" loading="lazy" decoding="async" />
 						</button>
 					</li>
 				))
@@ -233,9 +205,9 @@ const awards = [
 			{
 				albums.map((album) => (
 					<li>
-						<button type="button" data-album={album.brand} data-name={album.name}>
+						<button type="button" data-album={album.id} data-name={album.name}>
 							<span class="album-pic">
-								<Picture src={album.list[0].image} formats={['avif']} fallbackFormat="webp" widths={[320, 480]} sizes="(max-width: 767px) 44vw, 210px" alt="" loading="lazy" decoding="async" />
+								<Picture src={album.list[0].image} formats={['avif']} fallbackFormat="webp" widths={upTo(album.list[0].image, [320, 480])} sizes="(max-width: 767px) 44vw, 210px" alt="" loading="lazy" decoding="async" />
 							</span>
 							<b>{album.name}</b>
 							<small>{countText(album.list.length)}</small>
@@ -255,7 +227,7 @@ const awards = [
 			<input type="search" placeholder={s.photos.search} autocomplete="off" spellcheck="false" data-photos-search />
 		</label>
 	</div>
-	{/* Uma arte em grande, dentro da janela (scripts/home/photos.ts). */}
+	{/* Uma foto em grande, dentro da janela (scripts/home/photos.ts). */}
 	<section class="viewer" data-viewer aria-label={s.photos.viewer} tabindex="-1" hidden>
 		<div class="viewer-track" data-viewer-track></div>
 		<p class="viewer-cap" aria-live="polite"><b data-viewer-name></b><span data-viewer-nth data-of={s.photos.of}></span><span class="sr-only" data-viewer-alt></span></p>

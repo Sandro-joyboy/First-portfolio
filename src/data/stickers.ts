@@ -49,7 +49,7 @@ export const stickers: Sticker[] = [
 		r: -11,
 		fold: 128,
 		mobile: { x: 81, y: '4.5em', w: 17 },
-		low: { pt: { x: 4.55, y: -1.5 }, en: { x: 4.3, y: -1.5 } },
+		low: { pt: { x: 5, y: -1.5 }, en: { x: 4.3, y: -1.5 } },
 		sil: '<path d="M59 6 94 30 86 43C87 57 82 70 71 77 57 85 42 86 30 95 32 80 27 64 33 50 38 38 46 29 57 24Z"/><path d="M30 95C20 84 12 85 7 74M7 74l0 0M30 95C42 98 52 92 63 96"/><circle cx="7" cy="73" r="4"/><circle cx="64" cy="96" r="4"/>',
 		ink: `<path d="M59 6 94 30 85 44 50 20Z" fill="#161617" ${pen()}/><path d="M56 24 84 43C86 57 81 69 70 76 56 84 42 85 30 95 32 80 27 64 33 51 38 39 46 29 56 24Z" fill="#fff" ${pen()}/><path d="M84 43C86 57 81 69 70 76 56 84 42 85 30 95 44 78 62 74 68 60 71 53 71 43 68 32Z" fill="#161617"/><path d="M31 94 52 63" fill="none" ${pen()}/><circle cx="55" cy="58" r="6" fill="#fff" ${pen()}/><path d="M30 95C20 90 13 84 8 75M30 95C41 99 51 94 62 96" fill="none" stroke="#161617" stroke-width="4" stroke-linecap="round"/><rect x="2" y="68" width="10" height="10" rx="1.5" transform="rotate(-18 7 73)" fill="#fff" stroke="#161617" stroke-width="4"/><rect x="59" y="91" width="10" height="10" rx="1.5" transform="rotate(8 64 96)" fill="#fff" stroke="#161617" stroke-width="4"/>`,
 	},
@@ -94,7 +94,7 @@ export const stickers: Sticker[] = [
 		// Seta com raios de clique.
 		id: 'click',
 		box: [-10, -10, 120, 120],
-		at: { pt: { x: 3.78, y: 1.02 }, en: { x: 5.02, y: 0.3 } },
+		at: { pt: { x: 4.7, y: 0.3 }, en: { x: 5.02, y: 0.3 } },
 		w: 0.8,
 		r: -4,
 		fold: 65,

@@ -122,7 +122,7 @@ function lift(landed: boolean) {
 	layer.className = 'fliers';
 	layer.inert = true;
 	sim.after(layer);
-	const list = ['me', 'brands', 'apps'].map((id) => ({ id, art: id === 'me' ? $('[data-hero-face]', hero) : keys.find((k) => k.dataset.key === id)!, word: $(`[data-fly="${id}"]`, hero), slot: $(`[data-ph-slot="${id}"]`, device) }));
+	const list = ['me', 'design', 'code'].map((id) => ({ id, art: id === 'me' ? $('[data-hero-face]', hero) : keys.find((k) => k.dataset.key === id)!, word: $(`[data-fly="${id}"]`, hero), slot: $(`[data-ph-slot="${id}"]`, device) }));
 	const make = (source: HTMLElement, el: HTMLElement, target: Element, word: boolean, order: number): Piece => {
 		el.removeAttribute('style');
 		['data-key', 'data-hero-face', 'data-fly', 'aria-label'].forEach((name) => el.removeAttribute(name));
@@ -407,7 +407,7 @@ function reset() {
 	});
 	web.inert = true;
 	root.classList.remove('web-on');
-	keys.forEach((k) => k.dataset.key === 'brands' && k.setAttribute('aria-expanded', 'false'));
+	keys.forEach((k) => k.dataset.key === 'design' && k.setAttribute('aria-expanded', 'false'));
 	dispatchEvent(new Event('hero:change'));
 }
 function openWeb() {
@@ -426,7 +426,7 @@ function openWeb() {
 	scrolled = scrollY;
 	web.inert = false;
 	root.classList.add('web-on');
-	keys.forEach((k) => k.dataset.key === 'brands' && k.setAttribute('aria-expanded', 'true'));
+	keys.forEach((k) => k.dataset.key === 'design' && k.setAttribute('aria-expanded', 'true'));
 	const from = amount;
 	late(phone.matches ? 90 : 42);
 	rises.push(
@@ -450,7 +450,7 @@ async function closeWeb(focus = false) {
 	step.rest();
 	turning?.stop();
 	const from = amount;
-	if (focus || web.contains(document.activeElement)) keys.find((k) => k.dataset.key === 'brands')!.focus({ preventScroll: true });
+	if (focus || web.contains(document.activeElement)) keys.find((k) => k.dataset.key === 'design')!.focus({ preventScroll: true });
 	web.inert = true;
 	late(phone.matches ? 70 : 42);
 	rises.push(...[bar, covers].map((el) => el.animate({ opacity: [getComputedStyle(el).opacity, 0] }, { duration: 110, fill: 'forwards' })));
@@ -486,7 +486,7 @@ export const phoneTo = (place: Place, jump: (p: Place) => void) => {
 export async function phoneToWeb() {
 	await closeApp(device);
 	if (inStory()) openWeb();
-	else openApp('app-brands', keys.find((k) => k.dataset.key === 'brands'));
+	else openApp('app-brands', keys.find((k) => k.dataset.key === 'design'));
 }
 
 export function initTurns() {
@@ -503,17 +503,17 @@ export function initTurns() {
 		root.classList.remove('on-phone');
 	});
 	keys.forEach((key) => {
-		const apps = key.dataset.key === 'apps';
+		const code = key.dataset.key === 'code';
 		['pointerenter', 'touchstart', 'focus'].forEach((type) => key.addEventListener(type, warm, { once: true, passive: true }));
 		key.setAttribute('aria-haspopup', 'dialog');
-		if (!apps && inStoryLater()) {
+		if (!code && inStoryLater()) {
 			key.removeAttribute('aria-haspopup');
 			key.setAttribute('aria-controls', web.id);
 			key.setAttribute('aria-expanded', 'false');
 		}
 		key.addEventListener('click', async () => {
-			if (!inStory()) return openApp(apps ? 'app-phone' : 'app-brands', key);
-			if (!apps) return turned ? closeWeb(true) : openWeb();
+			if (!inStory()) return openApp(code ? 'app-phone' : 'app-brands', key);
+			if (!code) return turned ? closeWeb(true) : openWeb();
 			if (flight || device.open) return;
 			await closeWeb();
 			rewind();

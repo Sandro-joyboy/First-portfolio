@@ -44,14 +44,13 @@ const [awards, andMore] = s.widgets.awards.split(/(?= [e&] )/);
 const [role, otherRole] = exp[0].role.split(/(?= · )/);
 const [before, company] = exp[0].company.split(/(?<= — )/);
 const cd = await getImage({ src: tracks[0].cover, width: 340, format: 'webp', quality: 82 });
+// Só o essencial, pela ordem da Dock do Mac: o trabalho (no Safari), a conversa, quem sou e as fotos. O CV fica depois do traço.
 const dock = [
-	{ app: 'work', icon: 'folder', label: s.dock.work },
-	{ app: 'chat', icon: 'chat', label: s.dock.chat },
-	{ app: 'notes', icon: 'notes', label: s.dock.notes },
-	{ app: 'music', icon: 'music', label: s.dock.music },
-	{ app: 'terminal', icon: 'terminal', label: s.dock.terminal },
-	{ app: 'photos', icon: 'photos', label: s.dock.photos },
-];
+	{ app: 'work', icon: 'safari' },
+	{ app: 'chat', icon: 'chat' },
+	{ app: 'notes', icon: 'notes' },
+	{ app: 'photos', icon: 'photos' },
+] as const;
 ---
 
 <section class="desk" id="trabalho" data-desk aria-labelledby="titulo-trabalho">
@@ -225,16 +224,19 @@ const dock = [
 	<nav class="dock" aria-label="Dock" data-dock>
 		<span class="dock-plate" aria-hidden="true"></span>
 		{
-			dock.map((d) => (
-				<button class="dock-item" type="button" data-app={d.app} aria-label={d.label}>
-					<span class="dock-name" aria-hidden="true">{d.label}</span>
-					<span class="dock-icon"><AppIcon name={d.icon} size={56} /></span>
+			dock.map(({ app, icon }) => (
+				<button class="dock-item" type="button" data-app={app} aria-label={s.dock[app]}>
+					<span class="dock-name" aria-hidden="true">{s.dock[app]}</span>
+					<span class="dock-icon"><AppIcon name={icon} size={56} /></span>
 					<i class="dock-dot"></i>
 				</button>
 			))
 		}
 		<span class="dock-sep" aria-hidden="true"></span>
-		<a class="dock-item" href={profile.cv} download aria-label={s.dock.cv}><span class="dock-name" aria-hidden="true">{s.dock.cv}</span><span class="dock-icon"><AppIcon name="cv" size={56} /></span></a>
+		<a class="dock-item" href={profile.cv} download aria-label={s.dock.cv}>
+			<span class="dock-name" aria-hidden="true">{s.dock.cv}</span>
+			<span class="dock-icon"><AppIcon name="cv" size={56} /></span>
+		</a>
 	</nav>
 
 	<template data-tab-tpl>

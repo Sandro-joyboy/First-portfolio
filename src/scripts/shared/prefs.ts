@@ -7,13 +7,6 @@ const save = (key: string, value: string) => {
 		localStorage.setItem(key, value);
 	} catch {}
 };
-const read = (key: string) => {
-	try {
-		return localStorage.getItem(key);
-	} catch {
-		return null;
-	}
-};
 
 export const lang = (root.lang.startsWith('en') ? 'en' : 'pt') as 'pt' | 'en';
 
@@ -42,10 +35,4 @@ export const setCursor = (on: boolean) => {
 	dispatchEvent(new CustomEvent('prefs'));
 };
 
-// Sem escolha guardada, o tema acompanha o sistema.
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-	if (read('tema')) return;
-	root.dataset.theme = e.matches ? 'dark' : 'light';
-	dispatchEvent(new CustomEvent('prefs'));
-});
 reduced.addEventListener('change', () => dispatchEvent(new CustomEvent('motionchange')));

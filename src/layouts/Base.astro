@@ -66,16 +66,15 @@ const skipHref = page === 'home' ? '#trabalho' : '#conteudo';
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={og} />
 		<meta name="twitter:image:alt" content={ogImageAlt ?? s.meta.ogAlt} />
-		<meta name="color-scheme" content="light dark" />
-		<meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#131315" media="(prefers-color-scheme: dark)" />
+		<meta name="color-scheme" content="light" />
+		<meta name="theme-color" content="#fbfbfd" />
 		<link rel="icon" href="/favicon.png" sizes="96x96" type="image/png" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 		<link rel="manifest" href="/site.webmanifest" />
 		<link rel="license" href="/licencas.txt" />
 		<slot name="head" />
 		<script is:inline>
-			// Antes de pintar: tema, animações e cursor guardados (ou do sistema).
+			// Antes de pintar: tema, animações e cursor guardados.
 			(() => {
 				const d = document.documentElement;
 				d.classList.add('js');
@@ -87,8 +86,12 @@ const skipHref = page === 'home' ? '#trabalho' : '#conteudo';
 					motion = localStorage.getItem('movimento');
 					cursor = localStorage.getItem('cursor');
 				} catch {}
-				const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-				d.dataset.theme = dark ? 'dark' : 'light';
+				// O site abre sempre em branco; o escuro é uma escolha de quem visita.
+				d.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+				if (theme === 'dark') {
+					document.querySelector('meta[name="color-scheme"]').content = 'dark';
+					document.querySelector('meta[name="theme-color"]').content = '#131315';
+				}
 				if (motion === 'off') d.dataset.motion = 'off';
 				if (cursor === 'off') d.dataset.cursor = 'off';
 				// Vem de uma troca de idioma: a página antiga fica à frente até esta estar pronta.

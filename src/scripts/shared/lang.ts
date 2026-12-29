@@ -31,7 +31,7 @@ export const clockText = (lang: 'pt' | 'en', now = new Date()) => {
 	return `${day} ${lang === 'pt' ? `${now.getDate()} ${month}` : `${month} ${now.getDate()}`}  ${time}`;
 };
 
-const skip = 'script, style, svg, .about-text, .verb, .menu-clock, [data-music-title], .strip, .term-out, .extra';
+const skip = 'script, style, svg, .about-text, .verb, .menu-clock, [data-music-title], [data-music-artist], [data-music-mood], [data-music-note], .strip, .extra';
 
 /** O projeto que está a ser lido, na página própria ou dentro da janela da secretária. */
 const reading = () => document.querySelector<HTMLElement>('.pj-page.on .project');

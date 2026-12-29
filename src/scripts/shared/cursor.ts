@@ -37,8 +37,11 @@ const raise = () => {
 	if (el.matches(':popover-open')) el.hidePopover();
 	el.showPopover();
 };
-const over = (target: EventTarget | null) =>
+const over = (target: EventTarget | null) => {
+	// Dentro do leitor do Spotify a página não vê o rato: fica o cursor normal.
+	if (target instanceof HTMLIFrameElement) return hide();
 	el.classList.toggle('over', target instanceof Element && !!target.closest('a, button, [role="button"], [data-drag], input, label'));
+};
 
 addEventListener(
 	'pointermove',
@@ -58,6 +61,8 @@ addEventListener(
 	},
 	{ passive: true }
 );
+addEventListener('pointerover', (e) => root.classList.contains('has-you') && over(e.target), { passive: true });
+addEventListener('music:player', () => root.classList.contains('has-you') && over(document.elementFromPoint(x, y)));
 addEventListener('pointerdown', (e) => {
 	if (e.pointerType !== 'mouse') return hide();
 	el.classList.add('down');

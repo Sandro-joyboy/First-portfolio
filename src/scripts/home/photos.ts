@@ -1,10 +1,10 @@
-// App Fotos: biblioteca, álbuns, pesquisa e cada arte em grande dentro da própria janela.
-// A arte voa da grelha para o meio; desliza-se para os lados para ver as outras e para baixo para voltar.
+// App Fotos: biblioteca, álbuns, pesquisa e cada foto em grande dentro da própria janela.
+// A foto voa da grelha para o meio; desliza-se para os lados para ver as outras e para baixo para voltar.
 import { $, $$, backStep, box, center, focusSoon, phone } from '../shared/dom';
 import { calm } from '../shared/prefs';
 import { onAppChange } from './apps';
 
-/** Espaço entre duas artes quando se desliza de uma para a outra. */
+/** Espaço entre duas fotos quando se desliza de uma para a outra. */
 const GAP = 45;
 const glide = 'cubic-bezier(.22,.9,.28,1)';
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -28,7 +28,7 @@ export function initPhotos() {
 	let album: HTMLElement | null = null;
 
 	const retreat = backStep(() => up());
-	/** Há para onde voltar: de uma arte para a grelha, ou de um álbum para os álbuns. */
+	/** Há para onde voltar: de uma foto para a grelha, ou de um álbum para os álbuns. */
 	const deeper = () => {
 		const deep = at >= 0 || !!album;
 		app.classList.toggle('deep', deep);
@@ -41,7 +41,7 @@ export function initPhotos() {
 		const list = view === 'library' || !!album || !!q;
 		let found = 0;
 		items.forEach((li) => {
-			const ok = (!album || li.dataset.brand === album.dataset.album) && (!q || li.dataset.find!.includes(q));
+			const ok = (!album || li.dataset.of === album.dataset.album) && (!q || li.dataset.find!.includes(q));
 			li.hidden = !ok;
 			if (ok) found++;
 		});
@@ -84,14 +84,14 @@ export function initPhotos() {
 		paint();
 	});
 
-	/* ---------- Uma arte em grande ---------- */
+	/* ---------- Uma foto em grande ---------- */
 	const viewer = $('[data-viewer]', app);
 	const track = $('[data-viewer-track]', viewer);
 	const name = $('[data-viewer-name]', viewer);
 	const nth = $('[data-viewer-nth]', viewer);
 	const words = $('[data-viewer-alt]', viewer);
 	const [prev, next] = $$<HTMLButtonElement>('[data-viewer-step]', viewer);
-	/** As artes da vista em que se está, e o lugar da que está em grande (−1: nenhuma). */
+	/** As fotos da vista em que se está, e o lugar da que está em grande (−1: nenhuma). */
 	let list: HTMLButtonElement[] = [];
 	let at = -1;
 	const slides = new Map<number, HTMLElement>();
@@ -113,7 +113,7 @@ export function initPhotos() {
 		slide.className = 'viewer-slide';
 		const pic = document.createElement('span');
 		pic.className = 'viewer-pic';
-		// Enquanto a arte grande não chega, vê-se a da grelha.
+		// Enquanto a foto grande não chega, vê-se a da grelha.
 		pic.style.backgroundImage = `url("${thumb.currentSrc || thumb.src}")`;
 		slide.append(pic);
 		size(slide, i);
@@ -129,7 +129,7 @@ export function initPhotos() {
 		track.append(slide);
 		slides.set(i, slide);
 	};
-	/** Deixa prontas a arte atual e as duas do lado. */
+	/** Deixa prontas a foto atual e as duas do lado. */
 	const lay = (keep = -1) => {
 		for (const [i, slide] of slides)
 			if (Math.abs(i - at) > 1 && i !== keep) {
@@ -151,7 +151,7 @@ export function initPhotos() {
 	};
 	const pic = () => $('.viewer-pic', slides.get(at)!);
 
-	/** A arte, encolhida e cortada, exatamente por cima da sua quadrícula. */
+	/** A foto, encolhida e cortada, exatamente por cima da sua quadrícula. */
 	const onCell = (cell: HTMLElement) => {
 		const c = box(cell);
 		const el = pic();
@@ -201,7 +201,7 @@ export function initPhotos() {
 			() => (cell.style.visibility = '')
 		);
 	};
-	/** Volta à grelha, a partir de onde a arte estiver. */
+	/** Volta à grelha, a partir de onde a foto estiver. */
 	const shut = () => {
 		if (at < 0) return;
 		const button = list[at];
@@ -212,7 +212,7 @@ export function initPhotos() {
 		flight?.cancel();
 		app.classList.remove('viewing');
 		body.inert = bar.inert = false;
-		// A quadrícula tem de estar à vista para receber a arte.
+		// A quadrícula tem de estar à vista para receber a foto.
 		const r = box(cell);
 		const view = box(body);
 		const top = phone.matches ? view.top + head.offsetHeight : view.top;

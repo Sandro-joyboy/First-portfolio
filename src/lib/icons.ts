@@ -1,6 +1,6 @@
 // Ícones Lucide (licença ISC) usados no site. Só entram os que estão na lista.
 const raw = import.meta.glob<string>(
-	'/node_modules/lucide-static/icons/{pen-tool,coffee,palette,camera,mouse-pointer-2,layout-grid,smartphone,megaphone,search,user-round,folder,message-circle,sliders-horizontal,sun,moon,arrow-right,x,chevron-left,chevron-right,plus,send,download,trophy,medal,map-pin,briefcase,graduation-cap,languages,sparkles,external-link,file-text,image,terminal,sticky-note,mail,calendar,globe,layers,award,app-window,circle-user-round,arrow-up,cloud,cloud-sun,images,gallery-vertical-end,arrow-up-right,navigation,heart,thumbs-up,lock}.svg',
+	'/node_modules/lucide-static/icons/{pen-tool,mouse-pointer-2,layout-grid,smartphone,megaphone,search,user-round,folder,message-circle,sun,moon,arrow-right,x,chevron-left,chevron-right,plus,send,download,trophy,medal,map-pin,briefcase,graduation-cap,sparkles,file-text,image,mail,globe,arrow-up,cloud,images,gallery-vertical-end,arrow-up-right,navigation,heart,thumbs-up,lock}.svg',
 	{ query: '?raw', import: 'default', eager: true }
 );
 

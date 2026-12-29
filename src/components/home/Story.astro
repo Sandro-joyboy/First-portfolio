@@ -1,11 +1,10 @@
 ---
 // As cenas da conversa: a mensagem, a apresentação, o "sobre" e o pedido para ver o trabalho.
-import { getImage } from 'astro:assets';
-import avatar from '../../assets/fotos/avatar.webp';
 import { profile, type Lang } from '../../data/profile';
 import { t } from '../../i18n/ui';
 import AppIcon from '../AppIcon.astro';
 import Icon from '../Icon.astro';
+import Memoji from '../Memoji.astro';
 import Key from './Key.astro';
 import Stickers from './Stickers.astro';
 import Web from './Web.astro';
@@ -16,8 +15,6 @@ interface Props {
 }
 const { lang } = Astro.props;
 const s = t(lang);
-const head = await getImage({ src: avatar, width: 192, format: 'webp', quality: 80 });
-const heroFace = await getImage({ src: avatar, width: 256, format: 'webp', quality: 80 });
 
 type Piece = { word: string; wavy?: boolean } | { widget: 'weather' | 'tools' | 'toggle' };
 const a = s.about;
@@ -38,7 +35,7 @@ const hours = [0, 1, 2, 3, 4];
 
 <section class="scene opening" data-opening aria-hidden="true">
 	<div class="chat-head" data-chat-head>
-		<span class="chat-face avatar" data-chat-face><img src={head.src} width="96" height="96" alt="" /></span>
+		<span class="chat-face avatar" data-chat-face><Memoji size={104} lids /></span>
 		<div class="chat-who">
 			<b>{profile.name}</b>
 			<span><i class="online"></i>{s.chat.online}</span>
@@ -59,7 +56,7 @@ const hours = [0, 1, 2, 3, 4];
 			<span class="line">
 				<span class="w" aria-hidden="true">{s.hero.hi}</span>{' '}
 				<span class="w" aria-hidden="true">{s.hero.im}</span>{' '}
-				<span class="hero-face" data-hero-face aria-hidden="true"><i class="hero-face-tint"></i><img src={heroFace.src} width="128" height="128" alt="" /></span>{' '}<br class="br-m" />
+				<span class="hero-face" data-hero-face aria-hidden="true"><i class="hero-face-tint"></i><Memoji size={140} lids /></span>{' '}<br class="br-m" />
 				<span class="w" aria-hidden="true"><span data-fly="me">{profile.name}</span>.</span>
 			</span>{' '}<br class="br-m" />
 			<span class="line">
@@ -67,13 +64,13 @@ const hours = [0, 1, 2, 3, 4];
 				<span class="w verb" aria-hidden="true" data-verb data-verbs={JSON.stringify(s.hero.verbs)} data-code={s.hero.codeVerb}>
 					<span class="verb-slot" data-verb-slot>{s.hero.verbs[0]}</span>
 				</span>{' '}<br class="br-m" />
-				<Key kind="dark" target="brands" label={s.hero.brandsKey} />{' '}
-				<span class="w" aria-hidden="true"><span data-fly="brands">{s.hero.brands}</span></span>
+				<Key kind="dark" target="design" label={s.hero.designKey} />{' '}
+				<span class="w" aria-hidden="true"><span data-fly="design">{s.hero.design}</span></span>
 			</span>{' '}<br class="br-m" />
 			<span class="line">
 				<span class="w gray" aria-hidden="true">{s.hero.and}</span>{' '}
-				<Key kind="blue" target="apps" label={s.hero.appsKey} />{' '}<br class="br-m" />
-				<span class="w" aria-hidden="true"><span data-fly="apps">{s.hero.apps}</span>.</span>{' '}
+				<Key kind="blue" target="code" label={s.hero.codeKey} />{' '}<br class="br-m" />
+				<span class="w" aria-hidden="true"><span data-fly="code">{s.hero.code}</span>.</span>{' '}
 				<a class="status" href="#chat" data-goto="chat"><i></i>{s.hero.status}</a>
 			</span>
 		</div>

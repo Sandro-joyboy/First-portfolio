@@ -369,7 +369,7 @@ html[data-theme='dark'] .device-close {
 }
 .ph-me {
 	overflow: hidden;
-	background: linear-gradient(#a7b0c2, #7f899d);
+	background: var(--sky);
 }
 .ph-me img {
 	width: 100%;

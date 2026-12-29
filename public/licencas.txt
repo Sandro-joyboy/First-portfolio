@@ -2,17 +2,47 @@ CRÉDITOS E LICENÇAS / CREDITS AND LICENCES
 https://sandro-joyboy.vercel.app
 
 As artes, as marcas, as fotografias e os textos deste site pertencem ao Sandro
-Fernando e às marcas representadas, e não são de uso livre. A paisagem animada,
-o fundo do telemóvel, os autocolantes, as capas dos discos e os sons foram
-feitos para este site.
+Fernando e às marcas representadas, e não são de uso livre. A paisagem
+animada, o fundo do telemóvel, os autocolantes, as capas dos discos e os três
+sons originais foram feitos para este site. O Luffy, na galeria, é uma
+personagem de One Piece, de Eiichiro Oda, e pertence aos seus donos.
 
 The artwork, brands, photographs and texts on this site belong to Sandro
 Fernando and to the brands shown, and are not free to use. The animated
-landscape, the phone wallpaper, the stickers, the record covers and the sounds
-were made for this site.
+landscape, the phone wallpaper, the stickers, the record covers and the three
+original sounds were made for this site. Luffy, in the gallery, is a character
+from One Piece, by Eiichiro Oda, and belongs to its owners.
 
 O site usa ainda o trabalho de outras pessoas, com estas licenças.
 The site also uses the work of other people, under these licences.
+
+==============================================================================
+Música / Music: "Coal", Dylan Gossett (Spotify)
+==============================================================================
+
+https://open.spotify.com/track/4dtIxANFBU6CfhI9c2hf2g
+
+A "Coal" pertence a Dylan Gossett e aos editores da música. Toca no leitor
+oficial do Spotify: este site não guarda nem distribui a gravação nem a capa do
+disco. Nem o Spotify nem Dylan Gossett fizeram ou aprovam este site.
+
+O leitor só é pedido ao Spotify quando alguém carrega em tocar. A partir daí, o
+Spotify pode guardar cookies no navegador e recolher dados de uso, segundo a sua
+política: https://www.spotify.com/legal/privacy-policy/. Esses cookies podem ser
+apagados ou bloqueados nas definições do navegador. O site não usa cookies
+próprios nem mede visitas: guarda no navegador apenas as preferências (tema,
+movimento e cursor) e, até o separador se fechar, o ponto em que a visita ia.
+
+"Coal" belongs to Dylan Gossett and the song's publishers. It plays in Spotify's
+own player: this site neither stores nor distributes the recording or the
+record's artwork. Neither Spotify nor Dylan Gossett made or endorses this site.
+
+The player is only requested from Spotify when someone presses play. From then
+on, Spotify may set cookies in the browser and collect usage data, under its own
+policy: https://www.spotify.com/legal/privacy-policy/. Those cookies can be
+deleted or blocked in the browser's settings. The site sets no cookies of its
+own and does not track visits: it only keeps the preferences (theme, motion and
+cursor) in the browser and, until the tab is closed, where the visit was.
 
 ==============================================================================
 Mapa de Luanda / Map of Luanda: OpenStreetMap
@@ -81,8 +111,25 @@ SOFTWARE.
 Ícones de marcas / Brand icons: Simple Icons
 ==============================================================================
 
-https://simpleicons.org. The icon files are released under CC0 1.0. The GitHub
-and Instagram names and logos are trademarks of their owners.
+https://simpleicons.org. The icon files are released under CC0 1.0.
+
+The Figma, Visual Studio Code, Claude, GitHub and Instagram names and logos are
+trademarks of their owners. They only show the tools and networks that Sandro
+uses; none of these companies made or endorses this site.
+
+==============================================================================
+Apple
+==============================================================================
+
+Os ícones das apps foram desenhados para este site, ao estilo do macOS e do iOS;
+não são ficheiros da Apple. O Memoji foi feito pelo Sandro. Os nomes e o aspeto
+do Safari, das Mensagens, das Notas, das Fotos, do Mail, dos Mapas, da Música e
+do Memoji pertencem à Apple, que não fez nem aprova este site.
+
+The app icons were drawn for this site, in the style of macOS and iOS; they are
+not Apple files. The Memoji was made by Sandro. The names and look of Safari,
+Messages, Notes, Photos, Mail, Maps, Music and Memoji belong to Apple, which did
+not make and does not endorse this site.
 
 ==============================================================================
 Letra / Typeface: Inter

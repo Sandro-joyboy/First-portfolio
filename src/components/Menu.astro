@@ -1,13 +1,13 @@
 ---
 // Barra de menus no estilo do macOS: início, secções, música, relógio, tema e idioma.
 import { getImage } from 'astro:assets';
-import avatar from '../assets/fotos/avatar.webp';
 import { tracks } from '../data/music';
 import { profile, type Lang } from '../data/profile';
 import { homePath, t } from '../i18n/ui';
 import ControlCenter from './ControlCenter.astro';
 import Disc from './Disc.astro';
 import Icon from './Icon.astro';
+import Memoji from './Memoji.astro';
 import PlayIcon from './PlayIcon.astro';
 import SkipIcon from './SkipIcon.astro';
 import Sky from './Sky.astro';
@@ -21,7 +21,6 @@ interface Props {
 const { lang, path, altPath, page } = Astro.props;
 const s = t(lang);
 const home = homePath(lang);
-const face = await getImage({ src: avatar, width: 96, format: 'webp' });
 const ptHref = lang === 'pt' ? path : altPath;
 const enHref = lang === 'en' ? path : altPath;
 const nav = [
@@ -35,17 +34,20 @@ const list = await Promise.all(
 		artist: track.artist[lang],
 		mood: track.mood[lang],
 		src: track.src,
+		spotify: track.spotify,
 		seconds: track.seconds,
 		cover: (await getImage({ src: track.cover, width: 340, format: 'webp', quality: 82 })).src,
 	}))
 );
+/** O que a nota por baixo dos botões diz, conforme a música e o estado do leitor do Spotify. */
+const notes = { own: s.music.note, spotify: s.music.spotify, tap: s.music.spotifyTap, failed: s.music.spotifyFailed };
 const length = `${Math.floor(tracks[0].seconds / 60)}:${String(tracks[0].seconds % 60).padStart(2, '0')}`;
 ---
 
 <i class="progress" data-progress aria-hidden="true"></i>
 <header class:list={['menu', { 'menu-wait': page === 'home', 'on-wall': page === 'case' }]} data-menu>
 	<a class="menu-home" href={home} aria-label={s.menu.home} data-home>
-		<span class="avatar"><img src={face.src} width="34" height="34" alt="" /></span>
+		<span class="avatar"><Memoji size={48} /></span>
 		<b>{profile.name}</b>
 	</a>
 	<div class="menu-mid">
@@ -61,7 +63,7 @@ const length = `${Math.floor(tracks[0].seconds / 60)}:${String(tracks[0].seconds
 				))
 			}
 		</nav>
-		<div class="island" data-island data-tracks={JSON.stringify(list)}>
+		<div class="island" data-island data-tracks={JSON.stringify(list)} data-notes={JSON.stringify(notes)}>
 			<button
 				class="island-tap"
 				type="button"
@@ -83,12 +85,14 @@ const length = `${Math.floor(tracks[0].seconds / 60)}:${String(tracks[0].seconds
 					<input class="seek" type="range" min="0" max="1000" value="0" aria-label={s.music.seek} data-music-seek />
 					<span data-music-left>{length}</span>
 				</span>
+				<span class="island-spot" data-spot></span>
 				<span class="island-keys">
 					<button type="button" data-music-prev aria-label={s.music.prev}><SkipIcon back /></button>
 					<button type="button" class="play" data-music-toggle data-play={s.music.play} data-pause={s.music.pause} aria-label={s.music.play}><PlayIcon /></button>
 					<button type="button" data-music-next aria-label={s.music.next}><SkipIcon /></button>
 					{page === 'home' && <button type="button" class="island-big" data-island-big aria-label={s.music.open}><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 10-5.4-5.4M4.6 9V4.6H9M14 14l5.4 5.4M19.4 15v4.4H15"></path></svg></button>}
 				</span>
+				<p class="island-note" aria-live="polite"><span data-music-note>{tracks[0].spotify ? s.music.spotify : s.music.note}</span> <a href={tracks[0].spotify && `https://open.spotify.com/track/${tracks[0].spotify}`} target="_blank" rel="noopener" data-music-link hidden={!tracks[0].spotify}>{s.music.spotifyOpen}</a></p>
 			</div>
 		</div>
 	</div>

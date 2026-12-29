@@ -3,7 +3,7 @@
 import { $, $$, backStep, box, phone } from '../shared/dom';
 import { calm, lang } from '../shared/prefs';
 import { lenis } from '../shared/smooth';
-import { genie, resize, spread, unfold } from './genie';
+import { genie, lift, resize, spread, unfold } from './genie';
 import { initHomeBars, midway, settle, zoom, type Rect } from './zoom';
 
 export type AppState = 'open' | 'min' | 'closed';
@@ -24,7 +24,8 @@ const listeners = new Set<Listener>();
 /** Apps abertas na secretária, da mais funda para a da frente. */
 const stack: HTMLDialogElement[] = [];
 const modals = new Set<HTMLDialogElement>();
-const icons: Record<string, string> = { 'app-notes': 'notes', 'app-music': 'music', 'app-terminal': 'terminal', 'app-photos': 'photos' };
+/** As apps com ícone na Dock. A Música não tem: sai do seu widget e volta para ele. */
+const icons: Record<string, string> = { 'app-notes': 'notes', 'app-photos': 'photos' };
 
 export const onAppChange = (fn: Listener) => listeners.add(fn);
 /** Animação de saída própria de uma janela modal. */
@@ -75,10 +76,7 @@ export const holdPage = (on: boolean) => {
 	arrange();
 };
 
-const focusIn = (dialog: HTMLElement) => {
-	const field = matchMedia('(pointer: fine)').matches ? dialog.querySelector<HTMLElement>('#term-in') : null;
-	(field ?? dialog).focus({ preventScroll: true });
-};
+const focusIn = (dialog: HTMLElement) => dialog.focus({ preventScroll: true });
 const giveBack = (dialog: HTMLDialogElement, modal = false) => {
 	const active = document.activeElement;
 	if (!modal && active && active !== document.body && !dialog.contains(active)) return;
@@ -86,15 +84,23 @@ const giveBack = (dialog: HTMLDialogElement, modal = false) => {
 	const next = from?.isConnected && !from.closest('[inert]') && from.checkVisibility({ visibilityProperty: true } as CheckVisibilityOptions) ? from : icons[dialog.id] ? dockIcon(icons[dialog.id]) : null;
 	next?.focus({ preventScroll: true });
 };
-/** O widget de onde o painel cresce. */
-const widgetOf = (dialog: HTMLElement) => document.querySelector(`[data-sheet="${dialog.id.replace('sheet-', '')}"]`)?.closest<HTMLElement>('.widget') ?? null;
+/** O widget de onde o painel (ou a Música) cresce. */
+const widgetOf = (dialog: HTMLElement) => widgets.querySelector(`[data-sheet="${dialog.id.replace('sheet-', '')}"], [data-app="${dialog.id.replace('app-', '')}"]`)?.closest<HTMLElement>('.widget') ?? null;
 /** Um widget que passa a painel, e volta. O mapa trata do seu próprio movimento (map.ts). */
 const panel = (dialog: HTMLElement, way: 'open' | 'close') => {
 	const tile = widgetOf(dialog);
 	if (phone.matches && dialog.id !== 'sheet-map') return spread(dialog, tile, way);
 	return unfold(dialog, tile && box(tile), way);
 };
-const glyphOf = (dialog: HTMLElement) => dockIcon(icons[dialog.id]);
+/** De onde a janela sai: o ícone na Dock ou, na Música, o widget. */
+const sourceOf = (dialog: HTMLElement) => (icons[dialog.id] ? dockIcon(icons[dialog.id]) : widgetOf(dialog)!);
+/** O movimento de uma janela da secretária, entre o seu lugar e o sítio de onde saiu. */
+const fly = (dialog: HTMLElement, way: 'open' | 'close', from?: Rect) => {
+	if (isSheet(dialog)) return panel(dialog, way);
+	const source = sourceOf(dialog);
+	if (phone.matches) return zoom(dialog, source, way, from);
+	return icons[dialog.id] ? genie(dialog, source, way === 'open' ? 'out' : 'in') : lift(dialog, source, way);
+};
 
 export function openApp(id: string, from?: HTMLElement | null) {
 	const dialog = document.getElementById(id) as HTMLDialogElement | null;
@@ -109,7 +115,7 @@ export function openApp(id: string, from?: HTMLElement | null) {
 	}
 	leaving.delete(dialog);
 	// Ainda ia a caminho do ícone: volta para trás a partir de onde está.
-	const at = back && phone.matches && icons[id] ? midway(dialog, glyphOf(dialog)) : undefined;
+	const at = back && phone.matches && !isSheet(dialog) ? midway(dialog, sourceOf(dialog)) : undefined;
 	back?.cancel();
 	opener.set(dialog, from ?? (document.activeElement as HTMLElement));
 	if (onDesk(dialog)) {
@@ -118,10 +124,7 @@ export function openApp(id: string, from?: HTMLElement | null) {
 		arrange();
 		if (!steps.has(dialog)) steps.set(dialog, backStep(() => void closeApp(dialog)));
 		steps.get(dialog)!.wait();
-		if (!calm()) {
-			const move = isSheet(dialog) ? panel(dialog, 'open') : !icons[id] ? null : phone.matches ? zoom(dialog, glyphOf(dialog), 'open', at) : genie(dialog, glyphOf(dialog), 'out');
-			void move?.finished.then((a) => a.cancel(), () => {});
-		}
+		if (!calm()) void fly(dialog, 'open', at).finished.then((a) => a.cancel(), () => {});
 	} else {
 		if (!dialog.open) dialog.showModal();
 		dispatchEvent(new Event('toplayer'));
@@ -144,8 +147,7 @@ export async function closeApp(dialog: HTMLDialogElement, state: AppState = 'clo
 	if (!calm()) {
 		dialog.getAnimations().forEach((a) => a.cancel());
 		if (!floating) move = exits.get(dialog.id)?.(dialog) ?? dialog.animate({ opacity: 0, transform: 'translateY(10px) scale(.96)' }, { duration: 200, easing: 'ease-in', fill: 'forwards' });
-		else if (isSheet(dialog)) move = panel(dialog, 'close');
-		else if (icons[dialog.id]) move = phone.matches ? zoom(dialog, glyphOf(dialog), 'close', from) : genie(dialog, glyphOf(dialog), 'in');
+		else move = fly(dialog, 'close', from);
 	}
 	leaving.set(dialog, move);
 	dialog.classList.add('closing');
@@ -159,7 +161,7 @@ export async function closeApp(dialog: HTMLDialogElement, state: AppState = 'clo
 	setFull(dialog, false);
 	dialog.close();
 	move?.cancel();
-	if (floating && icons[dialog.id]) settle(dialog, !stack.length);
+	if (floating && !isSheet(dialog)) settle(dialog, !stack.length);
 	// Com um modal aberto, o resto da página não pode receber o foco: só depois de fechar.
 	if (!floating) giveBack(dialog, true);
 }

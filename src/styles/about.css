@@ -258,17 +258,18 @@ html[data-theme='dark'] .tools-plate {
 	--ty: 12.6%;
 	--rot: -8deg;
 }
-.tool[data-tool='ps'] {
+.tool[data-tool='vscode'] {
 	--tx: 59.6%;
-	--ty: 8.8%;
+	/* Nunca por trás do menu, mesmo num ecrã baixo. */
+	--ty: max(8.8%, 76px);
 	--rot: 5deg;
 }
-.tool[data-tool='ai'] {
+.tool[data-tool='github'] {
 	--tx: 86%;
 	--ty: 17%;
 	--rot: 10deg;
 }
-.tool[data-tool='ia'] {
+.tool[data-tool='claude'] {
 	--tx: 78%;
 	--ty: 76%;
 	--rot: -8deg;
@@ -383,7 +384,7 @@ html:not(.story) .toggle .knob {
 		border-radius: 0.8em;
 		transform: translateX(200%);
 	}
-	/* As ferramentas descem pelo lado direito, longe do texto. */
+	/* O Figma fica ao lado da primeira linha e os outros por baixo da frase, para não a taparem. */
 	.tool {
 		--tw: 48px;
 		gap: 5px;
@@ -393,19 +394,25 @@ html:not(.story) .toggle .knob {
 	}
 	.tool[data-tool='figma'] {
 		--tx: 81%;
-		--ty: 17%;
+		--ty: 15.4%;
 	}
-	.tool[data-tool='ps'] {
-		--tx: 64%;
-		--ty: 34%;
+	.tool[data-tool='vscode'] {
+		--tx: 13%;
+		--ty: 70%;
 	}
-	.tool[data-tool='ai'] {
-		--tx: 80%;
-		--ty: 47%;
+	.tool[data-tool='github'] {
+		--tx: 77%;
+		--ty: 60%;
 	}
-	.tool[data-tool='ia'] {
-		--tx: 70%;
-		--ty: 77%;
+	.tool[data-tool='claude'] {
+		--tx: 52%;
+		--ty: 80%;
+	}
+}
+/* Num telemóvel largo a primeira linha enche o ecrã: o Figma sobe para cima dela. */
+@media (min-width: 500px) and (max-width: 767px) and (min-height: 481px) {
+	.tool[data-tool='figma'] {
+		--ty: 7.8%;
 	}
 }
 /* Deitado, o texto fica ao centro e as ferramentas dos dois lados. */
@@ -423,15 +430,15 @@ html:not(.story) .toggle .knob {
 		--tx: 6%;
 		--ty: 26.5%;
 	}
-	.tool[data-tool='ps'] {
+	.tool[data-tool='vscode'] {
 		--tx: 7.3%;
 		--ty: 59.5%;
 	}
-	.tool[data-tool='ai'] {
-		--tx: 81%;
+	.tool[data-tool='github'] {
+		--tx: 84%;
 		--ty: 21%;
 	}
-	.tool[data-tool='ia'] {
+	.tool[data-tool='claude'] {
 		--tx: 88%;
 		--ty: 53.5%;
 	}

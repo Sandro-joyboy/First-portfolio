@@ -1,20 +1,20 @@
 ---
 // O que abre por cima da página toda: o telemóvel, as marcas e a pré-visualização rápida.
 import { getImage, Picture } from 'astro:assets';
-import avatar from '../../assets/fotos/avatar.webp';
 import lazyLogo from '../../assets/marcas/lazy.svg?raw';
 import mocoLogo from '../../assets/marcas/moco.svg?raw';
 import nillarisLogo from '../../assets/marcas/nillaris.svg?raw';
 import nuviCloud from '../../assets/marcas/nuvi.webp';
 import phoneWall from '../../assets/wallpaper/telemovel.webp';
 import MapStill from '../MapStill.astro';
-import { arts } from '../../data/arts';
+import { gallery } from '../../data/galeria';
 import { tracks } from '../../data/music';
 import { profile, type Lang } from '../../data/profile';
 import { projectPath, projects } from '../../data/projects';
 import { t } from '../../i18n/ui';
 import AppIcon from '../AppIcon.astro';
 import Icon from '../Icon.astro';
+import Memoji from '../Memoji.astro';
 import StatusBar from '../StatusBar.astro';
 import PlayIcon from '../PlayIcon.astro';
 import SkipIcon from '../SkipIcon.astro';
@@ -44,7 +44,6 @@ const phoneApps = [
 	{ id: 'notes', label: s.phone.notes },
 	{ id: 'music', label: s.music.app },
 ];
-const face = await getImage({ src: avatar, width: 192, format: 'webp', quality: 80 });
 const cd = await getImage({ src: tracks[0].cover, width: 340, format: 'webp', quality: 82 });
 const clock = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 ---
@@ -86,20 +85,20 @@ const clock = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2,
 					{/* Os três primeiros são as peças do título, que voam até aqui (scripts/home/turn.ts). */}
 					<li>
 						<button type="button" data-ph-go="about" data-ph-slot="me" aria-label={s.phone.me}>
-							<span class="ph-ico ph-me"><img src={face.src} width="128" height="128" alt="" /></span>
+							<span class="ph-ico ph-me"><Memoji size={104} /></span>
 							<span class="ph-name">{profile.name}</span>
 						</button>
 					</li>
 					<li>
-						<button type="button" data-ph-go="brands" data-ph-slot="brands" aria-label={s.phone.brands}>
-							<span class="ph-ico ph-key"><KeyGlyph name="brands" /></span>
-							<span class="ph-name">{s.hero.brands}</span>
+						<button type="button" data-ph-go="web" data-ph-slot="design" aria-label={s.phone.design}>
+							<span class="ph-ico ph-key"><KeyGlyph name="design" /></span>
+							<span class="ph-name">{s.hero.design}</span>
 						</button>
 					</li>
 					<li>
-						<button type="button" data-ph-go="home" data-ph-slot="apps" aria-label={s.phone.apps}>
-							<span class="ph-ico ph-key ph-key-blue"><KeyGlyph name="apps" /></span>
-							<span class="ph-name">{s.hero.apps}</span>
+						<button type="button" data-ph-go="home" data-ph-slot="code" aria-label={s.phone.code}>
+							<span class="ph-ico ph-key ph-key-blue"><KeyGlyph name="code" /></span>
+							<span class="ph-name">{s.hero.code}</span>
 						</button>
 					</li>
 					{
@@ -114,7 +113,7 @@ const clock = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2,
 					}
 				</ul>
 				<div class="ph-dock">
-					<button type="button" data-ph-go="work" aria-label={s.dock.work}><AppIcon name="folder" size={64} /></button>
+					<button type="button" data-ph-go="work" aria-label={s.dock.work}><AppIcon name="safari" size={64} /></button>
 					<button type="button" data-ph-go="chat" aria-label={s.phone.messages}><AppIcon name="chat" size={64} /></button>
 					<a href={`mailto:${profile.email}`} aria-label={s.phone.mail}><AppIcon name="mail" size={64} /></a>
 					<a href={profile.cv} download aria-label={s.dock.cv}><AppIcon name="cv" size={64} /></a>
@@ -135,9 +134,9 @@ const clock = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2,
 				<h3>{s.photos.library}</h3>
 				<ul>
 					{
-						arts.slice(0, 18).map((a) => (
+						gallery(lang).slice(0, 21).map((a) => (
 							<li>
-								<Picture src={a.image} formats={['avif']} fallbackFormat="webp" widths={[160, 280, 420]} sizes="(max-width: 767px) 33vw, 130px" alt={a.alt[lang]} loading="lazy" decoding="async" />
+								<Picture src={a.image} formats={['avif']} fallbackFormat="webp" widths={[160, 280, 420]} sizes="(max-width: 767px) 33vw, 130px" alt={a.alt} loading="lazy" decoding="async" />
 							</li>
 						))
 					}
