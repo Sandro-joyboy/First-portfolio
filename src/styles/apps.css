@@ -1601,7 +1601,7 @@ html[data-theme='dark'] .sheet-map .round {
 
 /* ---------- Marcas ---------- */
 .app-brands:modal:not(.full) {
-	height: auto;
+	height: fit-content;
 	max-height: min(720px, 100svh - 32px);
 }
 .brands-body {

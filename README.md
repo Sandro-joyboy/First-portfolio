@@ -22,7 +22,7 @@ npm run preview   # mostra o que ficou em dist/
 | Para mudar | Ficheiro |
 | --- | --- |
 | Nome, função, ferramentas, contactos, percurso, formação e prémios | `src/data/profile.ts` |
-| Projetos | `src/data/projects.ts` |
+| Projetos e categorias | `src/data/projects.ts` |
 | Fotografias da galeria | `src/data/galeria.ts` e `src/assets/galeria/` |
 | Artes dos projetos | `src/data/arts.ts` e `src/assets/artes/` |
 | Apps da Dock | `dock`, em `src/components/home/Desk.astro` |
@@ -38,12 +38,20 @@ npm run preview   # mostra o que ficou em dist/
 
 ### Juntar um projeto
 
-1. Põe duas capas em `src/assets/capas/`: `nome.webp` (2400 × 1860) e `nome-wide.webp` (2400 × 1050).
+1. Põe duas capas em `src/assets/capas/`: `nome.webp` (2400 × 1860) e `nome-wide.webp` (2400 × 1260, para partilhar nas redes).
 2. Copia um bloco de `src/data/projects.ts` e muda os textos. O `slug` é o fim do endereço da página.
 
 O cartão, a janela, as páginas nas duas línguas e o mapa do site (`sitemap.xml`) aparecem sozinhos.
 
 Os projetos da categoria `produto` são os que aparecem no navegador da apresentação (os três primeiros). Para uma marca aparecer também no telemóvel e em Marcas, junta o `slug` à lista `brands` de `src/components/home/Apps.astro`, o logótipo em `src/assets/marcas/` e o ícone em `src/components/AppIcon.astro`.
+
+As capas dos produtos são simples: fundo cinzento-claro (`#e9e9ec`), o nome grande a branco e os ecrãs verdadeiros de frente. O `focus` de cada projeto escolhe a parte da capa que aparece no topo da página (0 é em cima, 1 é em baixo).
+
+### Categorias em atualização
+
+Branding e Outros aparecem na janela "Trabalho" como "Em atualização". É o que faz o `updating` de cada uma na lista `categories`, em `src/data/projects.ts`. Enquanto ele lá estiver, os projetos dessa categoria não aparecem em lado nenhum e os endereços antigos levam à janela "Trabalho".
+
+Para mostrar uma categoria, apaga o `updating` dela. A Nillaris e a Lazy já estão prontas em Branding; em Outros é preciso juntar primeiro um projeto com `category: 'outros'`.
 
 ### Juntar uma fotografia
 

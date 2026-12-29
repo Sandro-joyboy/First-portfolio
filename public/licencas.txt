@@ -121,11 +121,11 @@ Apple
 
 Os ícones das apps foram desenhados para este site, ao estilo do macOS e do iOS;
 não são ficheiros da Apple. O Memoji foi feito pelo Sandro. Os nomes e o aspeto
-do Safari, das Mensagens, das Notas, das Fotos, do Mail, dos Mapas, da Música e
+das pastas, das Mensagens, das Notas, das Fotos, do Mail, dos Mapas, da Música e
 do Memoji pertencem à Apple, que não fez nem aprova este site.
 
 The app icons were drawn for this site, in the style of macOS and iOS; they are
-not Apple files. The Memoji was made by Sandro. The names and look of Safari,
+not Apple files. The Memoji was made by Sandro. The names and look of the folders,
 Messages, Notes, Photos, Mail, Maps, Music and Memoji belong to Apple, which did
 not make and does not endorse this site.
 

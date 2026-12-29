@@ -28,6 +28,7 @@ export function initFilters(rebuild: Rebuild) {
 	const search = $<HTMLInputElement>('[data-search]');
 	const empty = $('[data-empty]');
 	const emptyQ = $('[data-empty-q]', empty);
+	const soon = $$('[data-soon]');
 	let category = 'tudo';
 
 	// A marca azul desliza até à categoria escolhida.
@@ -46,7 +47,10 @@ export function initFilters(rebuild: Rebuild) {
 			li.hidden = !ok;
 			if (ok) shown++;
 		});
-		empty.hidden = shown > 0;
+		// Uma categoria em atualização mostra o aviso dela. Com texto na pesquisa, conta o que se procura.
+		const note = q ? undefined : soon.find((x) => x.dataset.soon === category);
+		soon.forEach((x) => (x.hidden = x !== note));
+		empty.hidden = shown > 0 || !!note;
 		emptyQ.textContent = search.value.trim();
 		mark();
 		rebuild(true);
@@ -60,6 +64,7 @@ export function initFilters(rebuild: Rebuild) {
 			if (from) card.animate([{ translate: `${from.left - to.left}px ${from.top - to.top}px` }, { translate: '0 0' }], { duration: 440, easing: 'cubic-bezier(.3,1.1,.4,1)' });
 			else card.animate([{ opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1 }], { duration: 340, easing: 'cubic-bezier(.3,1.2,.5,1)' });
 		});
+		note?.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 340, easing: 'cubic-bezier(.3,1.2,.5,1)' });
 	};
 	buttons.forEach((b) =>
 		b.addEventListener('click', () => {

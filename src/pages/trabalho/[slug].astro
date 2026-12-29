@@ -1,11 +1,15 @@
 ---
 import CasePage from '../../components/CasePage.astro';
-import { projects } from '../../data/projects';
+import { allProjects, projects } from '../../data/projects';
+import { homePath } from '../../i18n/ui';
 
 export function getStaticPaths() {
-	return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+	return allProjects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
 }
 const { project } = Astro.props;
+// Os projetos em atualização não têm página: o endereço deles leva à janela "Trabalho".
+// Num site estático, o 301 passa logo; o 302 fica dois segundos à espera.
+if (!projects.includes(project)) return Astro.redirect(`${homePath('pt')}#trabalho`, 301);
 ---
 
 <CasePage lang="pt" project={project} />

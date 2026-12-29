@@ -31,11 +31,10 @@ const { lang } = Astro.props;
 const s = t(lang);
 const colors = ['pink', 'blue', 'yellow', 'green'];
 const logos: Record<string, string> = { moco: mocoLogo, cinice: ciniceLogo, nillaris: nillarisLogo, lazy: lazyLogo };
-/** As marcas do Sandro que têm site: são também as apps do telemóvel. */
+/** As marcas do Sandro que têm site: são também as apps do telemóvel. Só aparecem as dos projetos que o site mostra. */
 const brands = ['moco', 'nuvi', 'cinice', 'nillaris', 'lazy'];
 const cloud = await getImage({ src: nuviCloud, width: 360, format: 'webp' });
-const brandTiles = projects.filter((p) => brands.includes(p.slug));
-const shotsOf = (slug: string) => projects.find((p) => p.slug === slug)!.shots.find((x) => x.frame === 'phone')!;
+const brandTiles = projects.filter((p) => brands.includes(p.slug)).map((p) => ({ ...p, screen: p.shots.find((x) => x.frame === 'phone')! }));
 // O mapa não precisa de ícone: abre-se no widget.
 const phoneApps = [
 	{ id: 'weather', label: s.phone.weather },
@@ -113,18 +112,18 @@ const clock = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2,
 					}
 				</ul>
 				<div class="ph-dock">
-					<button type="button" data-ph-go="work" aria-label={s.dock.work}><AppIcon name="safari" size={64} /></button>
+					<button type="button" data-ph-go="work" aria-label={s.dock.work}><AppIcon name="files" size={64} /></button>
 					<button type="button" data-ph-go="chat" aria-label={s.phone.messages}><AppIcon name="chat" size={64} /></button>
 					<a href={`mailto:${profile.email}`} aria-label={s.phone.mail}><AppIcon name="mail" size={64} /></a>
 					<a href={profile.cv} download aria-label={s.dock.cv}><AppIcon name="cv" size={64} /></a>
 				</div>
 			</div>
 			{
-				brands.map((slug) => (
-					<section class="ph-view ph-site" data-scrolls data-ph-view={slug} data-tone={shotsOf(slug).tone} style={`--top:${shotsOf(slug).top}`} hidden>
-						<Picture src={shotsOf(slug).pic.image} formats={['avif']} fallbackFormat="webp" widths={[390, 780, 1170]} sizes="(max-width: 767px) 100vw, 400px" alt={shotsOf(slug).caption[lang]} loading="lazy" decoding="async" />
-						<a class="ph-link" href={projectPath(lang, slug)}>
-							{projects.find((p) => p.slug === slug)!.title}
+				brandTiles.map((p) => (
+					<section class="ph-view ph-site" data-scrolls data-ph-view={p.slug} data-tone={p.screen.tone} style={`--top:${p.screen.top}`} hidden>
+						<Picture src={p.screen.pic.image} formats={['avif']} fallbackFormat="webp" widths={[390, 780, 1170]} sizes="(max-width: 767px) 100vw, 400px" alt={p.screen.caption[lang]} loading="lazy" decoding="async" />
+						<a class="ph-link" href={projectPath(lang, p.slug)}>
+							{p.title}
 							<Icon name="arrow-right" size={15} stroke={2.4} />
 						</a>
 					</section>

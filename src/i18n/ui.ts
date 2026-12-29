@@ -101,6 +101,9 @@ export const ui = {
 			min: 'Minimizar',
 			full: 'Ecrã inteiro',
 			empty: 'Nada encontrado para',
+			// Categorias que ainda não mostram projetos.
+			updating: 'Em atualização',
+			updatingText: 'Estou a preparar estes projetos. Volta em breve.',
 			count: (n: number) => (n === 1 ? '1 projeto' : `${n} projetos`),
 			filters: 'Categorias',
 			online: 'Online',
@@ -347,6 +350,8 @@ export const ui = {
 			min: 'Minimize',
 			full: 'Fill the screen',
 			empty: 'Nothing found for',
+			updating: 'Being updated',
+			updatingText: 'I’m getting these projects ready. Check back soon.',
 			count: (n: number) => (n === 1 ? '1 project' : `${n} projects`),
 			filters: 'Categories',
 			online: 'Live',

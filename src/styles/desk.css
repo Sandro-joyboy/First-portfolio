@@ -323,6 +323,25 @@ html:not(.story) .win {
 	font-variant-numeric: tabular-nums;
 	transition: color 0.2s;
 }
+.filter-head {
+	padding: 18px 10px 4px;
+	color: var(--text-2);
+	font-size: 11.5px;
+	font-weight: 600;
+	line-height: 16px;
+}
+.filter.soon .icon {
+	color: var(--text-2);
+}
+/* Na barra ao alto, o título da secção já o diz; na fila do telemóvel, vai dentro do botão. */
+.filter.soon i {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
 .filter[aria-pressed='true'],
 .filter[aria-pressed='true'] .icon,
 .filter[aria-pressed='true'] i {
@@ -528,6 +547,60 @@ html[data-theme='dark'] .tag-live .icon {
 	padding: 40px 20px;
 	color: var(--text-2);
 	text-align: center;
+}
+.win-soon {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	padding: 0 24px 32px;
+	color: var(--text-2);
+	font-size: 14px;
+	line-height: 20px;
+	text-align: center;
+}
+.win-soon b {
+	margin: 18px 0 3px;
+	color: var(--text);
+	font-size: 19px;
+	font-weight: 700;
+	line-height: 24px;
+	letter-spacing: -0.02em;
+}
+/* Como uma app a atualizar-se: o anel vai-se enchendo à volta do ícone. */
+.soon-tile {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 96px;
+	height: 96px;
+	border-radius: 22.5%;
+	background: linear-gradient(#5ab2ff, #1f82f5 58%, #0a6cec);
+	color: #fff;
+}
+.soon-tile > svg:first-child {
+	position: absolute;
+	inset: 0;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 4;
+	stroke-linecap: round;
+	rotate: -90deg;
+}
+.soon-tile circle:first-child {
+	stroke-opacity: 0.32;
+}
+.soon-tile circle:nth-child(2) {
+	stroke-dasharray: 66 100;
+}
+html.story .soon-tile circle:nth-child(2) {
+	animation: soon-fill 1.1s 0.12s cubic-bezier(0.3, 0.8, 0.3, 1) backwards;
+}
+@keyframes soon-fill {
+	from {
+		stroke-dasharray: 0 100;
+	}
 }
 .win.away {
 	visibility: hidden !important;
@@ -1369,6 +1442,16 @@ html.story .dock {
 		border-radius: 18px;
 		font-size: 15px;
 	}
+	.filter-head {
+		display: none;
+	}
+	.filter.soon i {
+		position: static;
+		width: auto;
+		height: auto;
+		overflow: visible;
+		clip-path: none;
+	}
 	.win-scroll {
 		order: 2;
 		overflow: visible;
@@ -1382,6 +1465,17 @@ html.story .dock {
 	}
 	html:not(.story) .win-grid {
 		padding-bottom: 24px;
+	}
+	/* Sem cartões, a folga para a Dock passa para o aviso, que aqui faz crescer a folha. */
+	.win-grid:not(:has(.card-item:not([hidden]))) {
+		padding-block: 0;
+	}
+	.win-empty {
+		padding-bottom: 137px;
+	}
+	.win-soon {
+		position: static;
+		padding: 150px 24px 240px;
 	}
 	/* Quando o conteúdo passa por trás do menu, desfoca-se aos poucos. */
 	html.story .desk-veil {
@@ -1431,5 +1525,8 @@ html.story .dock {
 	}
 	.win-grid {
 		grid-template-columns: repeat(3, 1fr);
+	}
+	.win-soon {
+		padding: 16px 24px 130px;
 	}
 }

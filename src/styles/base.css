@@ -1018,7 +1018,10 @@ html:not(.js) .cc-tile:has(.cc-seg button) {
 .menu.on-wall .menu-home::before,
 .menu.on-wall .menu-side::before,
 html:is(.page-case, .page-other) .menu-home::before,
-html:is(.page-case, .page-other) .menu-side::before {
+html:is(.page-case, .page-other) .menu-side::before,
+/* Sem a história animada, a página toda passa por baixo do menu. */
+html:not(.story, .story-boot) .menu-home::before,
+html:not(.story, .story-boot) .menu-side::before {
 	opacity: 1;
 }
 @media (max-width: 767px), (max-height: 480px) {

@@ -12,7 +12,7 @@ const img = (path: string): Pic => {
 	return { image: found.default, file: `${path}.webp` };
 };
 
-export type Category = 'produto' | 'branding' | 'social';
+export type Category = 'produto' | 'social' | 'branding' | 'outros';
 /** No telemóvel, `top` é a cor do topo do site (por trás das horas) e `tone` diz se é escura. */
 export type Shot = { pic: Pic; frame: 'browser' | 'phone' | 'art' | 'plain'; caption: Text; top?: string; tone?: 'light' | 'dark' };
 export type Project = {
@@ -35,16 +35,22 @@ export type Project = {
 	shots: Shot[];
 };
 
-export const categories: { id: Category | 'tudo'; label: Text; icon: string }[] = [
+/**
+ * `updating`: a categoria aparece na barra como "Em atualização", com este aviso no lugar dos cartões, e os
+ * projetos dela ficam guardados, sem aparecer no site. Para os mostrar, basta apagar o `updating` da categoria.
+ */
+export const categories: { id: Category | 'tudo'; label: Text; icon: string; updating?: Text }[] = [
 	{ id: 'tudo', label: { pt: 'Tudo', en: 'All' }, icon: 'layout-grid' },
 	{ id: 'produto', label: { pt: 'Produto', en: 'Product' }, icon: 'smartphone' },
-	{ id: 'branding', label: { pt: 'Branding', en: 'Branding' }, icon: 'pen-tool' },
 	{ id: 'social', label: { pt: 'Social media', en: 'Social media' }, icon: 'megaphone' },
+	{ id: 'branding', label: { pt: 'Branding', en: 'Branding' }, icon: 'pen-tool', updating: { pt: 'Branding em atualização', en: 'Branding is being updated' } },
+	{ id: 'outros', label: { pt: 'Outros', en: 'Other' }, icon: 'shapes', updating: { pt: 'Outros projetos em atualização', en: 'Other projects are being updated' } },
 ];
 
 const artShots = (list: Art[]): Shot[] => list.map((a) => ({ pic: { image: a.image, file: a.file }, frame: 'art', caption: a.alt }));
 
-export const projects: Project[] = [
+/** Todos os projetos, incluindo os das categorias em atualização. */
+export const allProjects: Project[] = [
 	{
 		slug: 'moco',
 		title: 'Moco',
@@ -57,7 +63,7 @@ export const projects: Project[] = [
 		color: '#0153ff',
 		url: 'https://moco-lp.vercel.app/',
 		cover: img('capas/moco'),
-		focus: 0.08,
+		focus: 0.34,
 		coverWide: img('capas/moco-wide'),
 		story: {
 			pt: [
@@ -87,7 +93,7 @@ export const projects: Project[] = [
 		color: '#4da3ea',
 		url: 'https://nuvi-lp.vercel.app/',
 		cover: img('capas/nuvi'),
-		focus: 0,
+		focus: 0.34,
 		coverWide: img('capas/nuvi-wide'),
 		story: {
 			pt: [
@@ -118,7 +124,7 @@ export const projects: Project[] = [
 		color: '#3b82f6',
 		url: 'https://cinice.vercel.app/',
 		cover: img('capas/cinice'),
-		focus: 0.7,
+		focus: 0.6,
 		coverWide: img('capas/cinice-wide'),
 		story: {
 			pt: [
@@ -274,5 +280,8 @@ export const projects: Project[] = [
 		shots: artShots(artsOf('mountain')),
 	},
 ];
+
+/** Os que o site mostra. */
+export const projects = allProjects.filter((p) => !categories.find((c) => c.id === p.category)!.updating);
 
 export const projectPath = (lang: Lang, slug: string) => (lang === 'pt' ? `/trabalho/${slug}/` : `/en/work/${slug}/`);
