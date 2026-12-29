@@ -1,10 +1,11 @@
-// Preferências do visitante: tema, animações e cursor. Ficam guardadas no navegador.
+// Preferências do visitante. As animações e o cursor ficam guardados no navegador; o tema só enquanto se anda pelo site,
+// que abre sempre em branco (ver o script no início de Base.astro).
 const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-const save = (key: string, value: string) => {
+const save = (key: string, value: string, where: 'localStorage' | 'sessionStorage' = 'localStorage') => {
 	try {
-		localStorage.setItem(key, value);
+		window[where].setItem(key, value);
 	} catch {}
 };
 
@@ -13,7 +14,7 @@ export const lang = (root.lang.startsWith('en') ? 'en' : 'pt') as 'pt' | 'en';
 export const isDark = () => root.dataset.theme === 'dark';
 export const setTheme = (theme: 'light' | 'dark') => {
 	root.dataset.theme = theme;
-	save('tema', theme);
+	save('tema', theme, 'sessionStorage');
 	dispatchEvent(new CustomEvent('prefs'));
 };
 

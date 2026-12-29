@@ -23,11 +23,19 @@ html.story .hero {
 	display: block;
 	white-space: nowrap;
 }
+/* A linha do verbo não conta para a largura do bloco: o título não anda para os lados quando a palavra muda. */
+.line-verb {
+	width: 0;
+	min-width: 100%;
+}
 .br-m {
 	display: none;
 }
 .w {
 	display: inline-block;
+}
+.w:empty {
+	display: none;
 }
 .gray {
 	color: var(--text-3);
@@ -84,6 +92,12 @@ html.story .hero {
 	font-size: inherit;
 	line-height: 0;
 	letter-spacing: 0;
+}
+/* Sem texto lá dentro, o Safari alinhava o botão pelo meio e a tecla descia. Assim a linha de base é o fundo dela. */
+.key::before {
+	content: '';
+	display: inline-block;
+	height: 1.074em;
 }
 .key-shadow {
 	position: absolute;
@@ -168,10 +182,19 @@ html.story .hero {
 }
 
 /* ---------- O verbo ---------- */
+/* Tudo o que rodeia a palavra (scripts/home/verb.ts) mede-se em "em" do título. */
 .verb {
+	--mark: var(--blue);
 	position: relative;
+	/* As letras soltas da camada viva não têm acertos entre pares: a palavra parada também não. */
+	font-kerning: none;
 }
-/* Enquanto o verbo muda, o espaço é do "slot" (invisível) e quem se vê é a camada viva. */
+html[data-theme='dark'] .verb {
+	--mark: var(--blue-text);
+}
+.verb.live {
+	z-index: 5;
+}
 .verb.live .verb-slot {
 	color: transparent;
 }
@@ -179,86 +202,87 @@ html.story .hero {
 	position: absolute;
 	left: 0;
 	top: 0;
-	z-index: 2;
-	height: 100%;
 	white-space: nowrap;
 	pointer-events: none;
 }
-.verb-cut {
-	position: absolute;
-	left: -0.05em;
-	top: -0.12em;
-	width: var(--cut, 0px);
-	height: calc(100% + 0.24em);
-	overflow: hidden;
-}
 .verb-word {
 	position: absolute;
-	left: 0.05em;
-	top: 0.12em;
+	left: 0;
+	top: 0;
 	color: var(--text);
 }
 .verb-word i {
 	display: inline-block;
 	font-style: normal;
+	transform-origin: 50% var(--base);
+}
+.verb-ghost {
+	visibility: hidden;
+}
+/* Um ponto sem tamanho pousado na linha de base: é daqui que se contam as posições. */
+.verb-o {
+	position: relative;
+	display: inline-block;
+	width: 0;
+	height: 0;
+}
+.verb-o > * {
+	position: absolute;
+	left: 0;
+	top: 0;
+	opacity: 0;
 }
 .verb-box {
-	position: absolute;
-	left: -0.05em;
-	top: 0.05em;
-	width: var(--cut, 0px);
-	height: 1.12em;
-	border: max(1.5px, 0.017em) solid var(--blue-text);
-	opacity: 0;
+	--rim: max(1.5px, 0.024em);
+	border: var(--rim) solid var(--mark);
 }
 .verb-box i {
 	position: absolute;
-	width: max(5px, 0.075em);
-	height: max(5px, 0.075em);
-	border: max(1.2px, 0.013em) solid var(--blue-text);
-	border-radius: 1px;
+	left: calc(var(--rim) / -2);
+	top: calc(var(--rim) / -2);
+	width: max(6px, 0.084em);
+	height: max(6px, 0.084em);
+	border: max(1px, 0.011em) solid var(--mark);
+	border-radius: 0.012em;
 	background: var(--surface);
 	translate: -50% -50%;
 }
-.verb-box i:nth-child(1) {
-	left: 0;
-	top: 0;
+.verb-box i:nth-child(even) {
+	left: calc(100% + var(--rim) / 2);
 }
-.verb-box i:nth-child(2) {
-	left: 100%;
-	top: 0;
+.verb-box i:nth-child(n + 3) {
+	top: calc(100% + var(--rim) / 2);
 }
-.verb-box i:nth-child(3) {
-	left: 0;
-	top: 100%;
+/* A moldura amarela com que se cortam vídeos: duas pegas com uma seta cada. */
+.verb-trim {
+	--grip: 0.14em;
+	top: -0.84em;
+	height: 1.12em;
+	border: solid #ffcc00;
+	border-width: max(2px, 0.036em) var(--grip);
+	border-radius: 0.045em;
 }
-.verb-box i:nth-child(4) {
-	left: 100%;
-	top: 100%;
-}
-.verb-arrow {
+.verb-trim i {
 	position: absolute;
-	left: 0;
-	top: 0;
-	width: 0.27em;
-	height: 0.27em;
-	overflow: visible;
-	fill: #1d1d1f;
-	stroke: #fff;
-	stroke-width: 1.6;
-	stroke-linejoin: round;
-	filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
-	opacity: 0;
+	left: calc(var(--grip) * -0.44);
+	top: 50%;
+	width: 0.082em;
+	height: 0.082em;
+	border: solid #1d1d1f;
+	border-width: 0 0 0.024em 0.024em;
+	translate: -50% -50%;
+	rotate: 45deg;
+	scale: 0.8 1;
 }
-.verb-caret {
-	position: absolute;
-	left: 0;
-	top: 0.1em;
+.verb-trim i:last-child {
+	left: calc(100% + var(--grip) * 0.44);
+	rotate: 225deg;
+}
+.verb-caret,
+.verb-needle {
 	width: max(2px, 0.026em);
-	height: 1.02em;
 	border-radius: 1px;
-	background: var(--blue-text);
-	opacity: 0;
+	background: var(--mark);
 }
 .verb-caret.blink {
 	animation: caret 1.06s steps(1) infinite;
@@ -268,17 +292,52 @@ html.story .hero {
 		opacity: 0;
 	}
 }
+.verb-needle {
+	margin-left: min(-1px, -0.013em);
+	opacity: 1;
+}
+.verb-ball {
+	width: var(--dot);
+	height: var(--dot);
+	border-radius: 50%;
+	background: var(--mark);
+	opacity: 1;
+}
+.verb-arrow {
+	width: 0.27em;
+	max-width: none;
+	height: 0.27em;
+	overflow: visible;
+	fill: #1d1d1f;
+	stroke: #fff;
+	stroke-width: 1.6;
+	stroke-linejoin: round;
+	filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
+}
+.verb-size b {
+	display: block;
+	padding: 0 0.55em;
+	border-radius: 0.35em;
+	background: var(--mark);
+	color: #fff;
+	font-size: max(10.5px, 0.112em);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.75;
+	letter-spacing: 0;
+}
+html[data-theme='dark'] .verb-size b {
+	background: var(--blue);
+}
 .verb-code {
-	position: absolute;
-	left: 0;
-	top: 0;
+	display: none;
 	font-family: var(--mono);
-	font-size: 0.55em;
 	font-weight: 700;
-	line-height: 2.32;
 	letter-spacing: -0.02em;
 	color: #5a4fcf;
-	opacity: 0;
+}
+.verb-code.on {
+	display: inline;
 }
 html[data-theme='dark'] .verb-code {
 	color: #a99bff;
@@ -431,7 +490,6 @@ html[data-theme='dark'] .sticker-art {
 
 @media (max-width: 767px) and (min-height: 481px) {
 	.hero {
-		--hero-top: clamp(84px, 21.3svh, 190px);
 		place-items: start;
 		align-content: start;
 		padding: var(--hero-top) 20px 40px;
@@ -439,13 +497,17 @@ html[data-theme='dark'] .sticker-art {
 	html.story .hero {
 		padding: var(--hero-top) 20px 0;
 	}
-	/* No telemóvel o título parte em sítios fixos, para não saltar quando o verbo muda. */
+	/* No telemóvel o título parte em sítios fixos e o verbo tem uma linha só para ele: quando muda, nada à volta se mexe. */
 	.line,
 	.br-m {
 		display: inline;
 	}
+	/* A frase continua na linha de baixo: a etiqueta fica ao lado da seta, onde não há letras. */
+	.verb-size {
+		translate: 0.14em -0.41em;
+	}
 	.hero-text {
-		line-height: 1.17;
+		line-height: 1.16;
 	}
 	.status {
 		display: flex;
@@ -478,17 +540,6 @@ html[data-theme='dark'] .sticker-art {
 		width: var(--mw);
 	}
 	.sticker-desk {
-		display: none;
-	}
-}
-/* Em telemóveis baixos só ficam os autocolantes que cabem sem tapar nada. */
-@media (max-width: 767px) and (min-height: 481px) and (max-height: 700px) {
-	.sticker[data-sticker='smile'] {
-		display: none;
-	}
-}
-@media (max-width: 767px) and (min-height: 481px) and (max-height: 600px) {
-	.sticker[data-sticker='mug'] {
 		display: none;
 	}
 }

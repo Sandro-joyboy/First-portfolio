@@ -74,40 +74,59 @@ const skipHref = page === 'home' ? '#trabalho' : '#conteudo';
 		<link rel="license" href="/licencas.txt" />
 		<slot name="head" />
 		<script is:inline>
-			// Antes de pintar: tema, animações e cursor guardados.
+			// Antes de pintar: animações, cursor e tema, e se a abertura começa do zero.
 			(() => {
 				const d = document.documentElement;
 				d.classList.add('js');
-				let theme = null;
 				let motion = null;
 				let cursor = null;
+				let theme = null;
 				try {
-					theme = localStorage.getItem('tema');
 					motion = localStorage.getItem('movimento');
 					cursor = localStorage.getItem('cursor');
+					// O tema já ficou guardado aqui de uma visita para a outra; agora não.
+					localStorage.removeItem('tema');
 				} catch {}
-				// O site abre sempre em branco; o escuro é uma escolha de quem visita.
+				if (motion === 'off') d.dataset.motion = 'off';
+				if (cursor === 'off') d.dataset.cursor = 'off';
+				const calm = motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+				const story = d.classList.contains('page-home') && !calm;
+				let zero = story;
+				try {
+					const note = (key) => sessionStorage.getItem(key);
+					// Vem de uma troca de idioma: a página antiga fica à frente até esta estar pronta.
+					const swap = note('idioma') !== null;
+					if (swap) d.classList.add('lang-swap');
+					if (story) {
+						// A abertura vê-se do princípio em cada visita, e outra vez ao recarregar no topo. Salta-se ao trocar de idioma,
+						// ao mudar as animações, ao vir da página de um projeto, por um link para uma secção e a meio da página.
+						const [visit] = performance.getEntriesByType('navigation');
+						const kind = visit ? visit.type : 'navigate';
+						const inside = kind === 'back_forward' || document.referrer.startsWith(location.origin + '/');
+						const skip = kind === 'reload' ? note('topo') !== '1' : location.hash || (inside && note('visto'));
+						zero = !(swap || skip || note('salta') || note('projeto'));
+						sessionStorage.removeItem('salta');
+						// Vem da página de um projeto: começa com a janela em grande, que depois encolhe.
+						if (note('projeto')) d.classList.add('case-boot');
+						addEventListener('pagehide', () => {
+							try {
+								sessionStorage.setItem('topo', scrollY < 2 ? '1' : '0');
+							} catch {}
+						});
+					}
+					// Do princípio, o site está sempre em branco. O escuro é uma escolha que dura enquanto se anda por ele.
+					if (zero) sessionStorage.removeItem('tema');
+					theme = note('tema');
+				} catch {}
 				d.dataset.theme = theme === 'dark' ? 'dark' : 'light';
 				if (theme === 'dark') {
 					document.querySelector('meta[name="color-scheme"]').content = 'dark';
 					document.querySelector('meta[name="theme-color"]').content = '#131315';
 				}
-				if (motion === 'off') d.dataset.motion = 'off';
-				if (cursor === 'off') d.dataset.cursor = 'off';
-				// Vem de uma troca de idioma: a página antiga fica à frente até esta estar pronta.
-				try {
-					if (sessionStorage.getItem('idioma') !== null) d.classList.add('lang-swap');
-				} catch {}
-				// Na página inicial, a história animada arranca já (com o ecrã de rostos).
-				const calm = motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-				if (d.classList.contains('page-home') && !calm) {
+				// Na página inicial, a história animada arranca já (com o Memoji a crescer).
+				if (story) {
 					d.classList.add('story-boot');
-					try {
-						// Já viu a abertura, ou vem por um link para uma secção: os rostos não chegam a passar.
-						if (location.hash || sessionStorage.getItem('visto')) d.classList.add('quick');
-						// Vem da página de um projeto: começa com a janela em grande, que depois encolhe.
-						if (sessionStorage.getItem('projeto')) d.classList.add('case-boot');
-					} catch {}
+					if (!zero) d.classList.add('quick');
 					// Se o script não chegar a tempo, fica a página normal.
 					setTimeout(() => {
 						if (!d.classList.contains('story')) d.classList.remove('story-boot', 'case-boot');

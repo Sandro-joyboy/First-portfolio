@@ -1,21 +1,17 @@
 ---
-// O Memoji do Sandro, a única cara do site. Com `lids`, leva as pálpebras por cima, para acordar e pestanejar.
+// O Memoji do Sandro, a única cara do site.
 import { getImage } from 'astro:assets';
 import face from '../assets/memoji/rosto.webp';
-import eyelids from '../assets/memoji/palpebras.webp';
 
 interface Props {
 	/** Lado, em píxeis, a que aparece. O ficheiro tem o dobro, para os ecrãs de retina. */
 	size: number;
-	lids?: boolean;
 	lazy?: boolean;
 	priority?: boolean;
 }
-const { size, lids = false, lazy = false, priority = false } = Astro.props;
+const { size, lazy = false, priority = false } = Astro.props;
 const pic = await getImage({ src: face, width: size * 2, format: 'webp', quality: 84 });
-const skin = lids ? await getImage({ src: eyelids, width: size * 2, format: 'webp', quality: 80 }) : null;
-const load = { loading: lazy ? 'lazy' : undefined, fetchpriority: priority ? 'high' : undefined } as const;
+// Na abertura, a cara passa de umas imagens para outras: descodificada logo (`sync`), nenhuma aparece em branco.
 ---
 
-<img src={pic.src} width={size} height={size} alt="" {...load} />
-{skin && ['l', 'r'].map((eye) => <img class={`lid lid-${eye}`} src={skin.src} width={size} height={size} alt="" {...load} />)}
+<img src={pic.src} width={size} height={size} alt="" decoding={lazy ? 'async' : 'sync'} loading={lazy ? 'lazy' : undefined} fetchpriority={priority ? 'high' : undefined} />

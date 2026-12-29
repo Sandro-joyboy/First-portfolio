@@ -182,6 +182,9 @@ html[data-theme='dark'] .viewer > .round {
 		background: var(--surface);
 		font-style: normal;
 	}
+	.app-term .app-art {
+		background: #1d1d1f;
+	}
 	.app-dim {
 		position: absolute;
 		inset: 0;
@@ -282,7 +285,8 @@ html[data-theme='dark'] .viewer > .round {
 		opacity: 0.86;
 		translate: -50% 0;
 	}
-	html[data-theme='dark'] .home-bar::before {
+	html[data-theme='dark'] .home-bar::before,
+	.app-term .home-bar::before {
 		background: #fff;
 	}
 
@@ -458,6 +462,40 @@ html[data-theme='dark'] .viewer > .round {
 	.player-play svg {
 		width: 32px;
 		height: 32px;
+	}
+
+	/* ---------- Terminal ---------- */
+	.app-term .app-bar {
+		background: none;
+	}
+	.app-term .app-bar h2 {
+		color: #fff;
+	}
+	.app-term .app-x {
+		background: rgb(255 255 255 / 0.16);
+		color: #fff;
+	}
+	.term-body {
+		padding: 12px 20px;
+		font-size: 13px;
+		line-height: 21px;
+	}
+	.term-out .tk {
+		min-width: 104px;
+	}
+	/* Com menos de 16 px, o iPhone aproximava o ecrã ao escrever. */
+	.term-line input {
+		font-size: 16px;
+	}
+	.term-quick {
+		padding: 8px 20px 38px;
+	}
+	.term-quick button {
+		height: 44px;
+		padding: 0 16px;
+		border-radius: 22px;
+		background: rgb(255 255 255 / 0.11);
+		font-weight: 500;
 	}
 
 	/* ---------- Fotos ---------- */
@@ -1037,6 +1075,9 @@ html[data-theme='dark'] .viewer > .round {
 		left: 20px;
 		max-width: 22vw;
 		text-align: left;
+	}
+	.term-quick {
+		padding-bottom: 30px;
 	}
 	.sheet-title,
 	.awards-side h2 {

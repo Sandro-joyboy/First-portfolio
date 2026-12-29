@@ -25,7 +25,7 @@ const listeners = new Set<Listener>();
 const stack: HTMLDialogElement[] = [];
 const modals = new Set<HTMLDialogElement>();
 /** As apps com ícone na Dock. A Música não tem: sai do seu widget e volta para ele. */
-const icons: Record<string, string> = { 'app-notes': 'notes', 'app-photos': 'photos' };
+const icons: Record<string, string> = { 'app-notes': 'notes', 'app-photos': 'photos', 'app-terminal': 'terminal' };
 
 export const onAppChange = (fn: Listener) => listeners.add(fn);
 /** Animação de saída própria de uma janela modal. */
@@ -76,7 +76,11 @@ export const holdPage = (on: boolean) => {
 	arrange();
 };
 
-const focusIn = (dialog: HTMLElement) => dialog.focus({ preventScroll: true });
+/** No Terminal escreve-se logo; com o dedo não, para o teclado do telemóvel não saltar sozinho. */
+const focusIn = (dialog: HTMLElement) => {
+	const field = matchMedia('(pointer: fine)').matches ? dialog.querySelector<HTMLElement>('#term-in') : null;
+	(field ?? dialog).focus({ preventScroll: true });
+};
 const giveBack = (dialog: HTMLDialogElement, modal = false) => {
 	const active = document.activeElement;
 	if (!modal && active && active !== document.body && !dialog.contains(active)) return;

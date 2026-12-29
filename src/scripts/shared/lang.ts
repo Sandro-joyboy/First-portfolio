@@ -2,6 +2,8 @@
 // outra língua e só depois se abre a página verdadeira (que tem o seu próprio endereço).
 import { calm } from './prefs';
 
+/** Quanto demora um texto a transformar-se no outro. */
+const MORPH = 480;
 const pages = new Map<string, Promise<Document>>();
 /** Lê uma página do site (uma vez só) sem sair desta. */
 export const getPage = (href: string) => {
@@ -31,7 +33,7 @@ export const clockText = (lang: 'pt' | 'en', now = new Date()) => {
 	return `${day} ${lang === 'pt' ? `${now.getDate()} ${month}` : `${month} ${now.getDate()}`}  ${time}`;
 };
 
-const skip = 'script, style, svg, .about-text, .verb, .menu-clock, [data-music-title], [data-music-artist], [data-music-mood], [data-music-note], .strip, .extra';
+const skip = 'script, style, svg, .about-text, .verb, .menu-clock, [data-music-title], [data-music-artist], [data-music-mood], [data-music-note], .strip, .term-out, .extra';
 
 /** O projeto que está a ser lido, na página própria ou dentro da janela da secretária. */
 const reading = () => document.querySelector<HTMLElement>('.pj-page.on .project');
@@ -56,6 +58,28 @@ const twin = (el: Element, doc: Document): Element | null => {
 	return at;
 };
 
+/** O sujeito, que só existe em inglês, abre ou fecha o seu espaço, e os autocolantes vão para o lugar que têm na outra página. */
+const settleHero = (doc: Document) => {
+	const move = { duration: MORPH, easing: 'ease-in-out', fill: 'forwards' } as const;
+	const who = document.querySelector<HTMLElement>('[data-subject]')!;
+	const text = doc.querySelector('[data-subject]')?.textContent ?? '';
+	if (who.textContent !== text) {
+		const opens = !who.textContent;
+		if (opens) who.textContent = text;
+		const clipPath = 'inset(-1em 0)';
+		const steps = [
+			{ width: '0px', opacity: 0, clipPath },
+			{ width: `${who.offsetWidth}px`, opacity: 1, clipPath },
+		];
+		who.animate(opens ? steps : steps.reverse(), move);
+	}
+	document.querySelectorAll<HTMLElement>('.sticker').forEach((sticker) => {
+		const { left, top } = getComputedStyle(sticker);
+		sticker.style.cssText = doc.querySelector<HTMLElement>(`[data-sticker="${sticker.dataset.sticker}"]`)?.style.cssText ?? '';
+		sticker.animate([{ left, top }, {}], move);
+	});
+};
+const verbAt = () => Number(document.querySelector<HTMLElement>('[data-verb]')?.dataset.at ?? 0);
 const pairs = (doc: Document, to: 'pt' | 'en') => {
 	const list: { node: Text; a: string; b: string }[] = [];
 	// Com um projeto aberto, só interessam o projeto, a barra da janela e o menu.
@@ -76,14 +100,14 @@ const pairs = (doc: Document, to: 'pt' | 'en') => {
 	}
 	const clock = document.querySelector('[data-clock]')?.firstChild as Text | null;
 	if (clock) list.push({ node: clock, a: clock.data, b: clockText(to) });
-	const verb = document.querySelector('[data-verb]');
-	const next = doc.querySelector('[data-verb-slot]')?.textContent;
-	const shown = (verb?.querySelector('.verb-word') ?? verb?.querySelector('[data-verb-slot]')) as HTMLElement | null;
-	if (shown && next && shown.checkVisibility()) {
-		const a = shown.textContent!;
-		shown.textContent = a;
-		(verb!.querySelector('.verb-live') as HTMLElement | null)?.style.setProperty('--cut', '9em');
-		list.push({ node: shown.firstChild as Text, a, b: next });
+	// O verbo da apresentação para onde está, e a palavra que se lê passa à mesma da outra língua.
+	const verb = document.querySelector<HTMLElement>('[data-verb]');
+	const verbs = doc.querySelector<HTMLElement>('[data-verb]')?.dataset.verbs;
+	if (verb?.checkVisibility() && verbs) {
+		dispatchEvent(new Event('verb:rest'));
+		const node = verb.querySelector('[data-verb-slot]')!.firstChild as Text;
+		list.push({ node, a: node.data, b: JSON.parse(verbs)[verbAt()] });
+		settleHero(doc);
 	}
 	return list;
 };
@@ -94,8 +118,7 @@ export async function switchLang(link: HTMLAnchorElement) {
 	const spot = () => view.scrollTop / Math.max(1, view.scrollHeight - view.clientHeight);
 	const leave = () => {
 		try {
-			sessionStorage.setItem('idioma', JSON.stringify({ at: spot(), said: reading()?.querySelectorAll('.said').length ?? 0 }));
-			sessionStorage.setItem('visto', '1');
+			sessionStorage.setItem('idioma', JSON.stringify({ at: spot(), said: reading()?.querySelectorAll('.said').length ?? 0, verb: verbAt() }));
 		} catch {}
 		location.replace(link.href);
 	};
@@ -111,7 +134,7 @@ export async function switchLang(link: HTMLAnchorElement) {
 		const t0 = performance.now();
 		await new Promise<void>((done) => {
 			const step = (t: number) => {
-				const p = Math.min(1, (t - t0) / 480);
+				const p = Math.min(1, (t - t0) / MORPH);
 				for (const { node, a, b } of list) {
 					const k = Math.ceil(p * Math.max(a.length, b.length));
 					node.data = p === 1 ? b : b.slice(0, k) + a.slice(k);
@@ -125,7 +148,7 @@ export async function switchLang(link: HTMLAnchorElement) {
 	leave();
 }
 
-/** O que a troca de idioma guardou: a posição (entre 0 e 1) e quantas mensagens do projeto já estavam ditas. */
+/** O que a troca de idioma guardou: a posição (entre 0 e 1) e quantas mensagens do projeto já estavam ditas. O verbo é lido em Story.astro. */
 export const takeSpot = () => {
 	try {
 		const note = sessionStorage.getItem('idioma');

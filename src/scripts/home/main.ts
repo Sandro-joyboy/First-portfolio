@@ -7,8 +7,8 @@ import { closeAll, initDialogs, initNotes, openApp } from './apps';
 import { initChat } from './chat';
 import { film } from './film';
 import { initDesk, initFilters, initImages, initTilt } from './desk';
-import { initStickers, verbLoop } from './hero';
-import { runIntro, skipIntro } from './intro';
+import { initStickers } from './hero';
+import { backToLock, finish, runIntro, skipIntro } from './intro';
 import { initPeek } from './peek';
 import { initPhone } from './phone';
 import { initPhotos } from './photos';
@@ -17,12 +17,18 @@ import { initMap } from './map';
 import * as project from './project';
 import { initAwards, initTimeline } from './sheets';
 import { buildStory, freeze, goTo, jump, markFromHash, moment, revealCard, thaw, type Mark } from './story';
+import { initTerminal } from './terminal';
 import { initTurns } from './turn';
+import { verbLoop } from './verb';
 import { paintWeather } from './weather';
 
 const root = document.documentElement;
 const story = root.classList.contains('story-boot') && !calm();
 let built = false;
+/** Falso quando não há história animada (ou se ela falhou): os links rolam a página normal. */
+let live = story;
+/** Um link seguido ainda na abertura: vai-se lá assim que a história estiver montada. */
+let wanted: Mark | null = null;
 // 'manual' só está ligado quando a página recarregou por causa do botão das animações.
 // Volta a 'auto' só depois de carregar; antes disso o navegador repunha a posição antiga.
 const returning = history.scrollRestoration === 'manual';
@@ -35,7 +41,10 @@ if (returning) {
 }
 
 const go = (mark: Mark) => {
-	if (built) return goTo(mark);
+	if (live) {
+		finish();
+		return built ? goTo(mark) : void (wanted = mark);
+	}
 	const id = { about: 'sobre', work: 'trabalho', chat: 'chat' }[mark];
 	document.getElementById(id)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
 };
@@ -45,6 +54,15 @@ paintWeather();
 initDialogs();
 initNotes();
 initPhotos();
+initTerminal(
+	() => go('chat'),
+	(slug, href) => {
+		const li = project.cardOf(slug);
+		if (!li || !project.canOpen()) return void (location.href = href);
+		desk.show(false);
+		project.open(li);
+	}
+);
 initPhone((place) => (built ? goTo(place, true) : go(place)));
 initTurns();
 initStickers();
@@ -117,12 +135,12 @@ document.querySelector('[data-island-big]')?.addEventListener('click', () => {
 		wait();
 	});
 });
-// O logótipo volta ao início da história.
+// O logótipo volta ao início da história; já no início, volta ao ecrã de bloqueio.
 document.querySelector('[data-home]')?.addEventListener('click', (e) => {
 	if (!built) return;
 	e.preventDefault();
 	project.toWork({ focus: false, back: false });
-	lenis.scrollTo(0, { duration: 1.6, force: true });
+	if (!backToLock()) lenis.scrollTo(0, { duration: 1.6, force: true });
 	history.replaceState(null, '', project.homeUrl);
 });
 document.querySelector('[data-grid]')!.addEventListener('focusin', (e) => {
@@ -141,7 +159,7 @@ const currentHash = () => {
 // Mudar as animações no Centro de Controlo recarrega no mesmo sítio.
 addEventListener('motionchange', () => {
 	try {
-		sessionStorage.setItem('visto', '1');
+		sessionStorage.setItem('salta', '1');
 	} catch {}
 	// Só mudar o # não recarrega a página, por isso o endereço muda primeiro e depois recarrega-se.
 	history.scrollRestoration = 'manual';
@@ -154,17 +172,19 @@ async function startStory() {
 	// Ao recarregar ou voltar atrás, o navegador já repôs a posição (ver .quick .track em home.css).
 	const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
 	const kept = visit && visit.type !== 'navigate' ? scrollY : 0;
+	// O script no início da página já decidiu se a abertura começa do zero (ver Base.astro).
+	const quick = root.classList.contains('quick');
 	root.classList.add('story');
-	root.classList.remove('story-boot');
+	root.classList.remove('story-boot', 'quick');
 	lenis.stop();
 	scrollTo(0, 0);
-	const mark = markFromHash(location.hash);
-	let seen = false;
-	try {
-		seen = sessionStorage.getItem('visto') === '1';
-	} catch {}
-	if (mark || seen) skipIntro();
-	else await runIntro();
+	const mark = quick ? markFromHash(location.hash) : null;
+	if (quick) skipIntro();
+	else {
+		// Um # antigo no endereço já não diz onde se está.
+		if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+		await runIntro();
+	}
 	try {
 		sessionStorage.setItem('visto', '1');
 	} catch {}
@@ -174,7 +194,7 @@ async function startStory() {
 	lenis.start();
 	if (spot !== null) jump(spot);
 	else if (kept) jump(Math.min(1, kept / (root.scrollHeight - innerHeight)));
-	else if (mark) goTo(mark, true);
+	else if (mark || wanted) goTo((mark ?? wanted)!, true);
 	// Vem da página própria de um projeto: a janela aparece em grande e volta à secretária.
 	const from = arriving();
 	if (from && mark === 'work') project.arrive(from);
@@ -216,6 +236,7 @@ if (story) {
 	startStory().catch((err) => {
 		// Se algo falhar, mostra a página normal em vez de um ecrã vazio.
 		console.error(err);
+		live = false;
 		root.classList.remove('story', 'story-boot', 'case-boot');
 		gsap.globalTimeline.clear();
 		lenis.start();

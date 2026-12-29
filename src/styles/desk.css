@@ -1390,7 +1390,7 @@ html.story .dock {
 		z-index: 7;
 		display: block;
 		height: 104px;
-		background: linear-gradient(color-mix(in srgb, var(--surface) 70%, transparent), transparent);
+		background: linear-gradient(color-mix(in srgb, var(--surface) 92%, transparent) 38%, transparent);
 		-webkit-backdrop-filter: blur(12px);
 		backdrop-filter: blur(12px);
 		-webkit-mask: linear-gradient(#000 52%, transparent);
@@ -1402,9 +1402,10 @@ html.story .dock {
 	html.story .desk.under .desk-veil {
 		opacity: 1;
 	}
-	/* Ícones do tamanho do dedo: os cinco cabem na largura do ecrã. */
+	/* Ícones do tamanho do dedo, um pouco mais juntos: os seis cabem na largura do ecrã. */
 	.dock {
-		--s: min(50px, (100vw - 28px) / 7.3);
+		--s: min(50px, (100vw - 28px) / 8.2);
+		--gap: calc(var(--s) * 0.25);
 	}
 	html:not(.story) .dock {
 		margin: 0 auto;

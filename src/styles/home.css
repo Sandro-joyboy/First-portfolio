@@ -8,10 +8,20 @@
 }
 @media (max-width: 767px) and (min-height: 481px) {
 	:root {
-		/* Seis linhas curtas: a mais larga ("Olá, sou o" com o rosto) tem 6 em. */
-		--hero-fs: min(12.3vw, 6.4svh, 58px);
+		/* Cinco linhas que enchem o ecrã de lado a lado. "ems" é a largura da mais comprida ("and code." com a tecla), que
+		   depende da letra: Inter no Android, San Francisco no iPhone, que é mais estreita. É a mesma nas duas línguas, para
+		   o título não mudar de tamanho com elas. Em ecrãs baixos conta o que sobra depois do menu, do estado, do texto e do
+		   botão, que fica sempre à vista. */
+		--hero-ems: 5.96;
+		--hero-top: clamp(80px, 22svh - 57px, 150px);
+		--hero-fs: min((100vw - 40px) / var(--hero-ems), (100svh - var(--hero-top) - 190px) / 6.16, 84px);
 		--about-fs: min(10vw, 46px);
 		--face: 60px;
+	}
+	@supports (font: -apple-system-body) {
+		:root {
+			--hero-ems: 5.45;
+		}
 	}
 }
 /* Telemóvel deitado */
@@ -128,50 +138,6 @@ html.case-boot .lock::after {
 	}
 }
 
-/* ---------- Os olhos do Memoji ---------- */
-/* As pálpebras são uma imagem por cima da cara, cortada ao meio: cada olho mexe-se sozinho. */
-.lid {
-	position: absolute !important;
-	inset: 0;
-	opacity: 0;
-	pointer-events: none;
-}
-.lid-l {
-	clip-path: inset(0 51.2% 0 0);
-	transform-origin: 34.7% 51.6%;
-}
-.lid-r {
-	clip-path: inset(0 0 0 48.8%);
-	transform-origin: 62.9% 49%;
-}
-@media (prefers-reduced-motion: no-preference) {
-	html:not([data-motion='off']) :is(.hero-face, .chat-face, .ft-bust) .lid {
-		animation: blink 6.8s 1.6s linear infinite;
-	}
-}
-@keyframes blink {
-	0%,
-	38%,
-	41%,
-	84%,
-	86.6%,
-	88%,
-	90.6%,
-	100% {
-		opacity: 0;
-		transform: scaleY(0.12);
-	}
-	39%,
-	39.9%,
-	85%,
-	85.6%,
-	89%,
-	89.6% {
-		opacity: 1;
-		transform: none;
-	}
-}
-
 /* ---------- Abertura: o rosto ---------- */
 .loader {
 	position: absolute;
@@ -193,53 +159,26 @@ html.case-boot .lock::after {
 		0 0 0 1px rgb(0 0 0 / 0.04),
 		0 12px 40px rgb(12 16 32 / 0.18);
 }
-/* O Memoji cresce e acorda, um olho de cada vez. É só CSS, para começar logo, sem esperar pelo script. */
+/* O Memoji cresce num só movimento. É só CSS, para começar logo, sem esperar pelo script. */
 html:is(.story-boot, .story) .faces {
-	animation: faces-grow 1.75s 0.1s cubic-bezier(0.215, 0.61, 0.355, 1) both;
-}
-html:is(.story-boot, .story) .faces .lid {
-	animation: wake 0.17s 0.66s cubic-bezier(0.4, 0, 0.3, 1) both;
-}
-html:is(.story-boot, .story) .faces .lid-l {
-	animation-delay: 1.22s;
+	animation: faces-grow 1.3s 0.1s cubic-bezier(0.2, 0.75, 0.2, 1) both;
 }
 @keyframes faces-grow {
 	0% {
 		opacity: 0.01;
 		transform: scale(0.43);
 	}
-	40% {
+	30% {
 		opacity: 1;
-		transform: scale(0.72);
-	}
-	71.4% {
-		transform: scale(0.88);
 	}
 	to {
 		opacity: 1;
 		transform: scale(1);
 	}
 }
-/* A pálpebra sobe até à pestana de cima. */
-@keyframes wake {
-	from {
-		opacity: 1;
-		transform: none;
-	}
-	75% {
-		opacity: 1;
-	}
-	to {
-		opacity: 0;
-		transform: scaleY(0.12);
-	}
-}
 /* Quem já viu a abertura (ou vem por um link para uma secção) só vê um rosto, se a página demorar. */
 html.quick .faces.faces {
 	animation: faces-in 0.7s 0.35s cubic-bezier(0.2, 0.9, 0.2, 1) both;
-}
-html.quick .faces.faces img {
-	animation: none;
 }
 @keyframes faces-in {
 	from {
@@ -252,8 +191,7 @@ html.quick .faces.faces img {
 	}
 }
 /* O script pega no rosto no fim e leva-o para a notificação. */
-.faces.grown,
-.faces.grown img {
+.faces.grown {
 	animation: none !important;
 }
 .faces img {
@@ -526,6 +464,17 @@ html.story .ask .thread {
 	html.story .ask .thread {
 		top: 28.5%;
 	}
+}
+/* No desbloqueio, o rosto voa por cima da primeira mensagem; depois, a bolha das reticências sai de trás dela. */
+.opening .chat-face {
+	z-index: 2;
+}
+.opening [data-b1] {
+	z-index: 1;
+}
+.opening [data-b1] span {
+	display: inline-block;
+	vertical-align: top;
 }
 .bubble.typing {
 	display: grid;

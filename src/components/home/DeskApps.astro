@@ -1,12 +1,12 @@
 ---
-// As apps da secretária (Notas, Música e Fotos) e os widgets abertos em grande.
+// As apps da secretária (Notas, Música, Terminal e Fotos) e os widgets abertos em grande.
 import { getImage, Picture } from 'astro:assets';
 import mapDay from '../../assets/mapa/luanda-dia.webp';
 import mapNight from '../../assets/mapa/luanda-noite.webp';
 import { gallery } from '../../data/galeria';
 import { tracks } from '../../data/music';
 import { profile, type Lang } from '../../data/profile';
-import { projects } from '../../data/projects';
+import { projectPath, projects } from '../../data/projects';
 import { t } from '../../i18n/ui';
 import Disc from '../Disc.astro';
 import Icon from '../Icon.astro';
@@ -45,6 +45,19 @@ const albums = [...new Set(shots.map((x) => x.album))].map((id) => {
 /** As versões pequenas de uma foto, sem passar do tamanho dela. */
 const upTo = (image: ImageMetadata, widths: number[]) => [...new Set(widths.map((w) => Math.min(w, image.width)))];
 const countText = (n: number) => (n === 1 ? s.photos.one : s.photos.many.replace('#', String(n)));
+
+const term = {
+	projects: projects.map((p) => ({ slug: p.slug, title: p.title, summary: p.summary[lang], href: projectPath(lang, p.slug) })),
+	experience: profile.experience.map((e) => ({ company: e.company, role: e.role })),
+	education: profile.education.map((e) => ({ school: e.school, course: e.course[lang], status: e.status[lang] })),
+	tools: profile.tools.map((tl) => tl.name[lang]),
+	about: profile.bio[lang],
+	role: profile.role[lang],
+	email: profile.email,
+	links: profile.links,
+	cv: profile.cv,
+	t: s.terminal,
+};
 
 const mountain = projects.find((p) => p.slug === 'mountain')!;
 const steps = [
@@ -167,6 +180,27 @@ const awards = [
 	<i class="home-bar" data-home-bar aria-hidden="true"></i>
 </dialog>
 
+{/* ---------- Terminal ---------- */}
+<dialog class="app app-term" id="app-terminal" aria-labelledby="t-term" tabindex="-1">
+	<header class="app-bar" data-bar>
+		<Lights lang={lang} />
+		<h2 id="t-term">{s.terminal.title}</h2>
+		<AppX lang={lang} />
+	</header>
+	<div class="app-body term-body" data-term data-scrolls>
+		<div class="term-out" data-term-out aria-live="polite"></div>
+		<form class="term-line" data-term-form>
+			<label class="term-prompt" for="term-in"><b>{s.terminal.prompt}</b> <i>~</i> %</label>
+			<input id="term-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
+		</form>
+	</div>
+	<div class="term-quick" role="group" aria-label={s.terminal.quickLabel}>
+		{s.terminal.quick.map((c) => <button type="button" data-cmd={c}>{c}</button>)}
+	</div>
+	<i class="home-bar" data-home-bar aria-hidden="true"></i>
+	<script type="application/json" data-term-data set:html={JSON.stringify(term)} />
+</dialog>
+
 {/* ---------- Fotos ---------- */}
 <dialog class="app app-photos" id="app-photos" aria-labelledby="t-photos" tabindex="-1">
 	<header class="app-bar" data-bar>
@@ -195,7 +229,7 @@ const awards = [
 							data-alt={a.alt}
 							aria-label={a.alt}
 						>
-							<Picture src={a.image} formats={['avif']} fallbackFormat="webp" widths={upTo(a.image, [240, 360, 480])} sizes="(max-width: 767px) 31vw, 150px" alt="" loading="lazy" decoding="async" />
+							<Picture src={a.image} formats={['avif']} fallbackFormat="webp" widths={upTo(a.image, [240, 360, 480])} sizes="(max-width: 767px) 31vw, 226px" alt="" loading="lazy" decoding="async" />
 						</button>
 					</li>
 				))

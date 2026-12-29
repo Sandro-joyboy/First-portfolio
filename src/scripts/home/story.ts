@@ -98,6 +98,8 @@ const scrubTo = (time: number) => {
 	return st.start + (time / total) * (st.end - st.start);
 };
 
+/** Voltou-se atrás até à conversa ou ao ecrã de bloqueio (intro.ts): a história espera no princípio. */
+const inOpening = () => document.documentElement.dataset.scene === 'opening';
 let onDesk = false;
 let building = false;
 const states = (time: number) => {
@@ -108,7 +110,7 @@ const states = (time: number) => {
 	el.viewport.classList.toggle('free', time >= leave);
 	el.desk.classList.toggle('live', time >= T.land && time < leave + 0.06);
 	const scene = time < 0.3 ? 'hero' : time < 3.02 ? 'about' : time < T.folder ? 'ask' : time < leave + 0.4 ? 'desk' : 'closing';
-	document.documentElement.dataset.scene = scene;
+	if (!inOpening()) document.documentElement.dataset.scene = scene;
 	setActiveNav(time < 0.16 ? null : time < 2.9 ? 'about' : time < leave + 0.08 ? 'work' : 'chat');
 	// As apps só vivem na secretária: fecham-se quando a história sai dela.
 	const here = time >= T.widgets && time < leave + 0.02;
@@ -195,8 +197,8 @@ function heroExit() {
 }
 function refreshHero() {
 	if (!tl || !heroTl) return;
-	// A meio da história, ou dentro da janela do navegador (turn.ts), as medidas não serviriam: fica para depois.
-	if (tl.time() > 0.001 || document.documentElement.classList.contains('web-on')) {
+	// A meio da história, na abertura ou dentro da janela do navegador (turn.ts), as medidas não serviriam: fica para depois.
+	if (tl.time() > 0.001 || inOpening() || document.documentElement.classList.contains('web-on')) {
 		heroStale = true;
 		return;
 	}
@@ -582,6 +584,8 @@ function closingScene(t: gsap.core.Timeline) {
 	t.fromTo(el.composer, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.14, ease: 'power2.out', ...still }, L + 0.58);
 }
 
+/** A história já foi montada. */
+export const isBuilt = () => !!tl;
 /** Momento da história que está no ecrã. */
 export const moment = () => tl?.time() ?? 0;
 /** Ao rodar o telemóvel, a rolagem muda antes de a história se medir: até lá, a secretária não se dá por fechada. */
@@ -688,7 +692,7 @@ export function buildStory({ top = false, at }: { top?: boolean; at?: number } =
 
 	// Estado inicial das cenas que ainda não apareceram.
 	gsap.set([el.about, el.ask, el.desk, el.closing], { autoAlpha: 0 });
-	gsap.set(el.hero, { autoAlpha: 1 });
+	gsap.set(el.hero, { autoAlpha: inOpening() ? 0 : 1 });
 	gsap.set([el.askTyping, el.askBubble, el.wall], { opacity: 0 });
 	gsap.set([el.closingHead, el.c1, el.c2, ...el.chips, el.composer], { opacity: 0 });
 

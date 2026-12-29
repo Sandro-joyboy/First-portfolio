@@ -134,7 +134,7 @@ const clock = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2,
 				<h3>{s.photos.library}</h3>
 				<ul>
 					{
-						gallery(lang).slice(0, 21).map((a) => (
+						gallery(lang).map((a) => (
 							<li>
 								<Picture src={a.image} formats={['avif']} fallbackFormat="webp" widths={[160, 280, 420]} sizes="(max-width: 767px) 33vw, 130px" alt={a.alt} loading="lazy" decoding="async" />
 							</li>

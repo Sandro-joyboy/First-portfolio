@@ -191,7 +191,7 @@ export function initDesk({ goWork, goChat, rebuild }: Actions) {
 	}, { passive: true });
 
 	/* ---------- Dock ---------- */
-	const apps: Record<string, string> = { notes: 'app-notes', photos: 'app-photos', music: 'app-music' };
+	const apps: Record<string, string> = { notes: 'app-notes', photos: 'app-photos', music: 'app-music', terminal: 'app-terminal' };
 	const openedApps = () => $$<HTMLDialogElement>(':scope > dialog[open]', desk);
 	let launch = 0;
 	addEventListener('desk:active', () => clearTimeout(launch));

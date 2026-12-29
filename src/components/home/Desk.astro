@@ -44,12 +44,13 @@ const [awards, andMore] = s.widgets.awards.split(/(?= [e&] )/);
 const [role, otherRole] = exp[0].role.split(/(?= · )/);
 const [before, company] = exp[0].company.split(/(?<= — )/);
 const cd = await getImage({ src: tracks[0].cover, width: 340, format: 'webp', quality: 82 });
-// Só o essencial, pela ordem da Dock do Mac: o trabalho (no Safari), a conversa, quem sou e as fotos. O CV fica depois do traço.
+// Só o essencial, pela ordem da Dock do Mac: o trabalho (no Safari), a conversa, quem sou, as fotos e o Terminal. O CV fica depois do traço.
 const dock = [
 	{ app: 'work', icon: 'safari' },
 	{ app: 'chat', icon: 'chat' },
 	{ app: 'notes', icon: 'notes' },
 	{ app: 'photos', icon: 'photos' },
+	{ app: 'terminal', icon: 'terminal' },
 ] as const;
 ---
 

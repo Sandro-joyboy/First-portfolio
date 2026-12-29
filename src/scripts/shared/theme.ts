@@ -5,6 +5,8 @@ const root = document.documentElement;
 type Theme = 'light' | 'dark';
 type WithTransition = Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> } };
 let busy = false;
+/** Um pedido feito a meio de uma mudança cumpre-se quando ela acabar. */
+let next: Theme | null = null;
 
 const fade = (theme: Theme) => {
 	root.classList.add('theming');
@@ -14,7 +16,8 @@ const fade = (theme: Theme) => {
 
 /** `from` é o botão que recebe a luz; sem ele, usa-se o do menu. */
 export async function switchTheme(theme: Theme, from?: Element | null) {
-	if (busy || (theme === 'dark') === isDark()) return;
+	if (busy) return void (next = theme);
+	if ((theme === 'dark') === isDark()) return;
 	const doc = document as WithTransition;
 	const sky = document.querySelector<HTMLElement>('[data-theme-toggle] .sky-face')!;
 	const source = [from, sky].find((el) => el && el.getBoundingClientRect().width > 0);
@@ -67,5 +70,8 @@ export async function switchTheme(theme: Theme, from?: Element | null) {
 		root.classList.remove('eclipsing', 'moon-in', 'moon-out');
 		shade.remove();
 		busy = false;
+		const after = next;
+		next = null;
+		if (after) switchTheme(after);
 	}
 }

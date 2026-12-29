@@ -1,5 +1,5 @@
 // Artes para redes sociais (pasta do Google Drive do Sandro).
-// Os ficheiros ficam em src/assets/artes; a ordem aqui é a ordem na app Fotos.
+// Aparecem nas páginas dos projetos. Os ficheiros ficam em src/assets/artes.
 import type { ImageMetadata } from 'astro';
 import type { Text } from './profile';
 
@@ -32,5 +32,5 @@ const list: Omit<Art, 'image' | 'file'>[] = [
 	{ id: 'legacy-utilizadores', brand: 'legacy', alt: { pt: 'Legacy: cada vez mais perto dos 1.000 utilizadores', en: 'Legacy: getting closer to 1,000 users' } },
 ];
 
-export const arts: Art[] = list.map((a) => ({ ...a, image: file(a.id), file: `artes/${a.id}.webp` }));
+const arts: Art[] = list.map((a) => ({ ...a, image: file(a.id), file: `artes/${a.id}.webp` }));
 export const artsOf = (brand: Art['brand']) => arts.filter((a) => a.brand === brand);

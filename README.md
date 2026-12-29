@@ -24,12 +24,14 @@ npm run preview   # mostra o que ficou em dist/
 | Nome, função, ferramentas, contactos, percurso, formação e prémios | `src/data/profile.ts` |
 | Projetos | `src/data/projects.ts` |
 | Fotografias da galeria | `src/data/galeria.ts` e `src/assets/galeria/` |
-| Artes da galeria | `src/data/arts.ts` e `src/assets/artes/` |
+| Artes dos projetos | `src/data/arts.ts` e `src/assets/artes/` |
 | Apps da Dock | `dock`, em `src/components/home/Desk.astro` |
 | Textos do site, nas duas línguas | `src/i18n/ui.ts` |
+| As quatro palavras que mudam na apresentação | `verbs`, em `src/i18n/ui.ts`. A terceira precisa de um "i" (é onde a bola pousa) e a quarta é cortada de `clip` |
+| Comandos do Terminal | `terminal`, em `src/i18n/ui.ts` (o que cada um faz está em `src/scripts/home/terminal.ts`) |
 | Autocolantes da apresentação | `src/data/stickers.ts` |
 | Músicas e capas | `src/data/music.ts`, `public/som/` e `src/assets/discos/` |
-| Memoji | `src/assets/memoji/`: `rosto.webp` e `palpebras.webp`, as pálpebras fechadas com que pestaneja |
+| Memoji | `src/assets/memoji/rosto.webp` |
 | Ícones do separador e imagens de partilha | `public/favicon.png`, `public/apple-touch-icon.png`, `public/icon-*.png` e `public/og/` |
 | CV | `public/Sandro_Fernando_CV.pdf` (outro PDF com o mesmo nome) |
 | Cores, letra e movimento de base | `src/styles/base.css` |
@@ -58,10 +60,12 @@ Tudo se muda em `src/data/music.ts`; a primeira música da lista é a que aparec
 ## Como está organizado
 
 - `src/components/home/`: a página inicial, por cenas (apresentação, conversa, secretária, chat final).
-- `src/scripts/home/`: o movimento de cada cena. `story.ts` liga a rolagem à animação e `apps.ts` abre e fecha as janelas.
+- `src/scripts/home/`: o movimento de cada cena. `intro.ts` faz a abertura, `verb.ts` troca as palavras da apresentação, `story.ts` liga a rolagem à animação e `apps.ts` abre e fecha as janelas.
 - `src/scripts/shared/`: menu, tema, idioma, música e cursor, iguais em todas as páginas. `spotify.ts` abre o leitor do Spotify.
 - `src/scripts/city/`: o mapa 3D de Luanda, em WebGL.
 - `src/styles/`: um ficheiro por zona. `phone.css` trata do telemóvel e `turn.css` da passagem entre a página, o telemóvel e o navegador.
+
+A abertura anda nos dois sentidos: no topo da página, rolar para cima (ou carregar no logótipo) volta à conversa, ao ecrã de bloqueio e ao princípio. O site abre sempre em branco; o tema escuro dura só enquanto se anda por ele. As duas regras estão no script no início de `src/layouts/Base.astro`.
 
 Sem JavaScript, ou com as animações desligadas (no sistema ou no Centro de Controlo do site), a mesma página aparece como um documento normal, com tudo legível.
 

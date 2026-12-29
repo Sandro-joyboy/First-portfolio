@@ -60,8 +60,8 @@ const cloud = name === 'nuvi' ? await getImage({ src: nuviCloud, width: 160, for
 			<>
 				<defs>
 					<linearGradient id={`${id}g`} x1="0" y1="0" x2="0" y2="1">
-						<stop offset="0" stop-color="#0bc4fd" />
-						<stop offset="1" stop-color="#0a7afe" />
+						<stop offset="0" stop-color="#5df777" />
+						<stop offset="1" stop-color="#0abc29" />
 					</linearGradient>
 					<linearGradient id={`${id}h`} x1="0" y1="0" x2="0" y2="1">
 						<stop offset="0" stop-color="#fff" />
@@ -69,7 +69,7 @@ const cloud = name === 'nuvi' ? await getImage({ src: nuviCloud, width: 160, for
 					</linearGradient>
 				</defs>
 				<path d={tile} fill={`url(#${id}g)`} />
-				<path d="M60 23.500C35.700 23.500 16 40 16 60.500c0 11.700 6.400 22 16.300 28.800.700 5.500-.8 10-3.800 14 7.500-.5 13.800-3.200 18.700-7.600 4 1.100 8.300 1.800 12.800 1.800 24.300 0 44-16.500 44-37s-19.700-37-44-37z" fill="#0052c4" fill-opacity=".2" />
+				<path d="M60 23.500C35.700 23.500 16 40 16 60.500c0 11.700 6.400 22 16.300 28.800.700 5.500-.8 10-3.800 14 7.500-.5 13.800-3.200 18.700-7.600 4 1.100 8.300 1.800 12.800 1.800 24.300 0 44-16.500 44-37s-19.700-37-44-37z" fill="#067a1c" fill-opacity=".2" />
 				<path d="M60 21C35.700 21 16 37.500 16 58c0 11.700 6.400 22 16.300 28.800.700 5.500-.8 10-3.800 14 7.500-.5 13.800-3.200 18.700-7.600 4 1.100 8.300 1.800 12.800 1.800 24.300 0 44-16.500 44-37S84.300 21 60 21z" fill={`url(#${id}h)`} />
 			</>
 		)
@@ -128,6 +128,16 @@ const cloud = name === 'nuvi' ? await getImage({ src: nuviCloud, width: 160, for
 						<path d="M60 9a16.200 16.200 0 0 1 16.200 16.200v15.300C76.200 48.500 68 55.500 60 60c-8-4.500-16.200-11.500-16.200-19.500V25.200A16.200 16.200 0 0 1 60 9z" fill={colour} fill-opacity=".86" transform={`rotate(${i * 45} 60 60)`} style="mix-blend-mode:multiply" />
 					))}
 				</g>
+			</>
+		)
+	}
+	{
+		name === 'terminal' && (
+			<>
+				<path d={tile} fill="#1d1d1f" />
+				<rect x="3" y="3" width="114" height="114" rx={R - 3} fill="none" stroke="#3b3b3f" stroke-width="2" />
+				<path d="M28 44l18 16-18 16" fill="none" stroke="#f5f5f7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+				<path d="M56 78h30" stroke="#f5f5f7" stroke-width="7" stroke-linecap="round" />
 			</>
 		)
 	}

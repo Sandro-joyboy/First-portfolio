@@ -1,5 +1,5 @@
 ---
-// Abertura: o Memoji acorda e vai para o ecrã de bloqueio, com a mensagem do Sandro.
+// Abertura: o Memoji cresce e vai para o ecrã de bloqueio, com a mensagem do Sandro.
 import type { Lang } from '../../data/profile';
 import { t } from '../../i18n/ui';
 import AppIcon from '../AppIcon.astro';
@@ -16,7 +16,7 @@ const digits = Array.from({ length: 10 }, (_, i) => i);
 
 <div class="loader" data-loader aria-hidden="true">
 	<div class="faces" data-faces>
-		<Memoji size={180} lids priority />
+		<Memoji size={180} priority />
 		<span class="faces-badge"><AppIcon name="chat" size={24} /></span>
 	</div>
 </div>
@@ -52,7 +52,7 @@ const digits = Array.from({ length: 10 }, (_, i) => i);
 		</span>
 		<span class="note-text">
 			<b>{s.lock.name}</b>
-			<span>{s.lock.text}</span>
+			<span data-note-line>{s.lock.text}</span>
 		</span>
 		<span class="note-time">{s.lock.now}</span>
 	</button>
