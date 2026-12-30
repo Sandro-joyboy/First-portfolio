@@ -22,8 +22,9 @@ const next = projects[(projects.findIndex((x) => x.slug === p.slug) + 1) % proje
 const coverBlur = await lqip(p.cover.file);
 const nextBlur = await lqip(next.cover.file);
 const host = p.url ? new URL(p.url).host.replace(/^www\./, '') : null;
-const wide = p.shots.filter((x) => x.frame === 'browser');
-const small = p.shots.filter((x) => x.frame !== 'browser');
+const large = ['browser', 'phone-wide'];
+const wide = p.shots.filter((x) => large.includes(x.frame));
+const small = p.shots.filter((x) => !large.includes(x.frame));
 ---
 
 <article class="project" data-project={p.slug} data-scrolls tabindex="0" aria-label={p.title} style={`--tint:${p.color}`}>
@@ -89,7 +90,17 @@ const small = p.shots.filter((x) => x.frame !== 'browser');
 						</div>
 						{i === p.shotsAt && (
 							<div class="pj-shots">
-								{wide.map((shot) => (
+								{wide.map((shot) => shot.frame === 'phone-wide' ? (
+									<figure class="pj-wide" data-pop>
+										<div class="pj-panel lying">
+											<div class="phone-win">
+												<Picture src={shot.pic.image} formats={['avif']} fallbackFormat="webp" widths={[640, 960, 1440, 1900]} sizes="(max-width: 767px) calc(88vw - 42px), 740px" alt={shot.caption[lang]} loading="lazy" decoding="async" />
+												<img class="frame-device" src="/device-moldura.webp" width="572" height="1182" alt="" loading="lazy" />
+											</div>
+										</div>
+										<figcaption>{shot.caption[lang]}</figcaption>
+									</figure>
+								) : (
 									<figure class="pj-wide" data-pop>
 										<div class="browser-win">
 											<span class="bar" aria-hidden="true">
@@ -134,9 +145,9 @@ const small = p.shots.filter((x) => x.frame !== 'browser');
 														<Picture src={shot.pic.image} formats={['avif']} fallbackFormat="webp" widths={[360, 600]} sizes="300px" alt={shot.caption[lang]} loading="lazy" decoding="async" />
 													</div>
 												)}
-												{shot.frame === 'art' && (
+												{(shot.frame === 'art' || shot.frame === 'scene') && (
 													<div class="pj-panel">
-														<Picture src={shot.pic.image} formats={['avif']} fallbackFormat="webp" widths={[424, 640, 848, 1272]} sizes="(max-width: 767px) 296px, 424px" alt={shot.caption[lang]} loading="lazy" decoding="async" />
+														<Picture src={shot.pic.image} formats={['avif']} fallbackFormat="webp" widths={[424, 640, 848, 1272]} sizes={`(max-width: 767px) ${shot.frame === 'scene' ? 340 : 296}px, 424px`} alt={shot.caption[lang]} loading="lazy" decoding="async" />
 													</div>
 												)}
 												<figcaption>{shot.caption[lang]}</figcaption>

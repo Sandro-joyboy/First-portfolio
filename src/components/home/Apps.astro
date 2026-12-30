@@ -2,6 +2,7 @@
 // O que abre por cima da página toda: o telemóvel, as marcas e a pré-visualização rápida.
 import { getImage, Picture } from 'astro:assets';
 import ciniceLogo from '../../assets/marcas/cinice.svg?raw';
+import dikumbyLogo from '../../assets/marcas/dikumby.svg?raw';
 import lazyLogo from '../../assets/marcas/lazy.svg?raw';
 import mocoLogo from '../../assets/marcas/moco.svg?raw';
 import nillarisLogo from '../../assets/marcas/nillaris.svg?raw';
@@ -30,11 +31,11 @@ interface Props {
 const { lang } = Astro.props;
 const s = t(lang);
 const colors = ['pink', 'blue', 'yellow', 'green'];
-const logos: Record<string, string> = { moco: mocoLogo, cinice: ciniceLogo, nillaris: nillarisLogo, lazy: lazyLogo };
+const logos: Record<string, string> = { moco: mocoLogo, cinice: ciniceLogo, dikumby: dikumbyLogo, nillaris: nillarisLogo, lazy: lazyLogo };
 /** As marcas do Sandro que têm site: são também as apps do telemóvel. Só aparecem as dos projetos que o site mostra. */
-const brands = ['moco', 'nuvi', 'cinice', 'nillaris', 'lazy'];
+const brands = ['moco', 'nuvi', 'cinice', 'dikumby', 'nillaris', 'lazy'];
 const cloud = await getImage({ src: nuviCloud, width: 360, format: 'webp' });
-const brandTiles = projects.filter((p) => brands.includes(p.slug)).map((p) => ({ ...p, screen: p.shots.find((x) => x.frame === 'phone')! }));
+const brandTiles = projects.filter((p) => brands.includes(p.slug)).map((p) => ({ ...p, screen: p.screen ?? p.shots.find((x) => x.frame === 'phone')! }));
 // O mapa não precisa de ícone: abre-se no widget.
 const phoneApps = [
 	{ id: 'weather', label: s.phone.weather },
@@ -120,7 +121,7 @@ const clock = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2,
 			</div>
 			{
 				brandTiles.map((p) => (
-					<section class="ph-view ph-site" data-scrolls data-ph-view={p.slug} data-tone={p.screen.tone} style={`--top:${p.screen.top}`} hidden>
+					<section class:list={['ph-view', 'ph-site', p.screen === p.shots.find((x) => x.frame === 'phone') || 'whole']} data-scrolls data-ph-view={p.slug} data-tone={p.screen.tone} style={`--top:${p.screen.top}`} hidden>
 						<Picture src={p.screen.pic.image} formats={['avif']} fallbackFormat="webp" widths={[390, 780, 1170]} sizes="(max-width: 767px) 100vw, 400px" alt={p.screen.caption[lang]} loading="lazy" decoding="async" />
 						<a class="ph-link" href={projectPath(lang, p.slug)}>
 							{p.title}
@@ -203,7 +204,7 @@ const clock = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2,
 	</header>
 	<div class="app-body brands-body" data-scrolls>
 		<p class="brands-hint">{s.brands.hint}</p>
-		<ul class="brand-grid">
+		<ul class:list={['brand-grid', brandTiles.length === 4 && 'four']}>
 			{
 				brandTiles.map((p) => (
 					<li>

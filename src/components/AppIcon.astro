@@ -272,6 +272,24 @@ const cloud = name === 'nuvi' ? await getImage({ src: nuviCloud, width: 160, for
 		)
 	}
 	{
+		/* O ícone do jogo: o sol a nascer do mar. */
+		name === 'dikumby' && (
+			<>
+				<defs>
+					<clipPath id={`${id}d`}>
+						<path d={tile} />
+					</clipPath>
+				</defs>
+				<g clip-path={`url(#${id}d)`}>
+					<path d="M0 0h120v120H0z" fill="#0e4256" />
+					<circle cx="60" cy="48.75" r="22.5" fill="#f0a52e" />
+					<path d="M0 75q15-15 30 0t30 0 30 0 30 0v45H0z" fill="#36c5d8" />
+					<path d="M0 95q15-15 30 0t30 0 30 0 30 0v25H0z" fill="#1590a8" />
+				</g>
+			</>
+		)
+	}
+	{
 		name === 'nillaris' && (
 			<>
 				<path d={tile} fill="#f1efff" />

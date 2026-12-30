@@ -603,7 +603,7 @@ html[data-theme='dark'] .viewer > .round {
 	.brands-body {
 		padding: 6px 20px 26px;
 	}
-	/* Duas a duas, com a do meio a ocupar a linha toda. */
+	/* Duas a duas. Quando são três ou cinco, a terceira ocupa a linha toda. */
 	.brand-grid {
 		grid-template-columns: repeat(2, 1fr);
 	}
@@ -619,11 +619,20 @@ html[data-theme='dark'] .viewer > .round {
 	.brand-grid li:nth-child(3) .brand-logo {
 		aspect-ratio: 2.8;
 	}
+	.brand-grid.four li:nth-child(3) {
+		grid-column: auto;
+	}
+	.brand-grid.four li:nth-child(3) .brand-logo {
+		aspect-ratio: 4 / 3;
+	}
 	.brand-tile .brand-logo svg {
 		width: 62%;
 	}
 	.b-cinice .brand-logo svg {
 		width: 30%;
+	}
+	.four .b-cinice .brand-logo svg {
+		width: 62%;
 	}
 	.brand-logo img {
 		height: 56%;

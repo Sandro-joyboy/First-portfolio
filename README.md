@@ -45,6 +45,8 @@ O cartão, a janela, as páginas nas duas línguas e o mapa do site (`sitemap.xm
 
 Os três primeiros projetos da lista são os que aparecem no navegador da apresentação. Para uma marca aparecer também no telemóvel e em Marcas, junta o `slug` à lista `brands` de `src/components/home/Apps.astro`, o logótipo em `src/assets/marcas/` e o ícone em `src/components/AppIcon.astro`.
 
+As imagens da página do projeto estão em `shots`, e o `frame` diz como cada uma aparece: `browser` (janela de navegador), `phone` (telemóvel ao alto), `phone-wide` (telemóvel deitado), `scene` (imagem 16 × 10, sem moldura) ou `art` (arte para as redes). O telemóvel da apresentação mostra a primeira imagem `phone`; para escolher outra, que ocupa o ecrã todo, junta `screen`.
+
 As capas dos produtos são todas iguais: fundo cinzento-claro (`#e9e9ec`) e a página de entrada do site numa janela de navegador, sem letras atrás. O `focus` de cada projeto escolhe a parte da capa que aparece no topo da página (0 é em cima, 1 é em baixo).
 
 ### Categorias e projetos guardados

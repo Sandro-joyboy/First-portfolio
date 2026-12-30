@@ -496,6 +496,9 @@ html[data-theme='dark'] .device-close {
 [data-ph-view='cinice'] {
 	--art: #0c0c0c;
 }
+[data-ph-view='dikumby'] {
+	--art: #0e4256;
+}
 [data-ph-view='maps'] {
 	--art: transparent;
 }
@@ -540,6 +543,18 @@ html[data-theme='dark'] .device-close {
 	width: 100%;
 	height: auto;
 }
+/* Um jogo ocupa o ecrã todo, também por trás das horas. */
+.ph-site.whole::before {
+	display: none;
+}
+.ph-site.whole picture {
+	display: block;
+	height: 100%;
+}
+.ph-site.whole img {
+	height: 100%;
+	object-fit: cover;
+}
 .ph-link {
 	position: sticky;
 	bottom: calc(40 * var(--u));
@@ -560,7 +575,7 @@ html[data-theme='dark'] .device-close {
 	backdrop-filter: blur(14px);
 }
 /* Nos sites escuros o botão é claro: o escuro perdia-se no fundo. */
-:is([data-ph-view='lazy'], [data-ph-view='cinice']) .ph-link {
+:is([data-ph-view='lazy'], [data-ph-view='cinice'], [data-ph-view='dikumby']) .ph-link {
 	background: rgb(255 255 255 / 0.92);
 	color: #1d1d1f;
 }

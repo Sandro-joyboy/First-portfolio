@@ -439,7 +439,10 @@ html[data-theme='dark'] :is(.pj-panel, .browser-win)::after {
 .lone > .shot-phone .pj-panel {
 	aspect-ratio: 860 / 560;
 }
-.shot-art .pj-panel img {
+.shot-scene .pj-panel {
+	aspect-ratio: 16 / 10;
+}
+:is(.shot-art, .shot-scene) .pj-panel img {
 	position: absolute;
 	inset: 0;
 	width: 100%;
@@ -498,6 +501,37 @@ html[data-theme='dark'] .pj-panel.plain {
 	width: 100%;
 	height: 100%;
 	pointer-events: none;
+}
+/* O telemóvel deitado: a mesma moldura, rodada com o topo para a esquerda. */
+.pj-panel.lying {
+	aspect-ratio: 860 / 470;
+}
+.lying .phone-win {
+	top: 50%;
+	width: 86%;
+	aspect-ratio: 1182 / 572;
+	translate: -50% -50%;
+}
+.lying .phone-win picture {
+	position: absolute;
+	inset: 3.5% 1.6% 3.5% 1.5%;
+	overflow: hidden;
+	overflow: clip;
+	border-radius: 6.3% / 13.6%;
+}
+.lying .phone-win picture img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.lying .frame-device {
+	inset: 50% auto auto 50%;
+	width: calc(100% * 572 / 1182);
+	height: calc(100% * 1182 / 572);
+	max-width: none;
+	translate: -50% -50%;
+	rotate: -90deg;
 }
 .browser-win {
 	position: relative;
@@ -855,6 +889,15 @@ html[data-theme='light'] .pj-next-text :is(small, span) {
 		flex: none;
 		width: min(296px, 76vw);
 		scroll-snap-align: start;
+	}
+	.pj-row:not(.lone) > .shot-scene {
+		width: min(340px, 84vw);
+	}
+	.pj-panel.lying {
+		aspect-ratio: 860 / 520;
+	}
+	.lying .phone-win {
+		width: 92%;
 	}
 	.lone > .shot-phone .pj-panel {
 		aspect-ratio: 1;

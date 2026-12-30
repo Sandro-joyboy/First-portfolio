@@ -44,6 +44,7 @@ const jsonLd = [
 		genre: cat.label[lang],
 		creator: { '@type': 'Person', '@id': `${site}/#sandro`, name: profile.fullName, url: new URL(home, site).href },
 		...(p.url ? { sameAs: p.url } : {}),
+		...p.schema,
 	},
 	{
 		'@context': 'https://schema.org',

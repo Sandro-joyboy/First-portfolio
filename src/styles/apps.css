@@ -1607,7 +1607,7 @@ html[data-theme='dark'] .sheet-map .round {
 	color: var(--text-2);
 	font-size: 14px;
 }
-/* Três em cima e duas em baixo, com a mesma altura. */
+/* Três numa linha; com quatro, duas a duas; com cinco, três em cima e duas em baixo, com a mesma altura. */
 .brand-grid {
 	display: grid;
 	grid-template-columns: repeat(6, 1fr);
@@ -1616,7 +1616,8 @@ html[data-theme='dark'] .sheet-map .round {
 .brand-grid li {
 	grid-column: span 2;
 }
-.brand-grid li:nth-child(n + 4) {
+.brand-grid li:nth-child(n + 4),
+.brand-grid.four li {
 	grid-column: span 3;
 }
 .brand-tile {
@@ -1632,7 +1633,8 @@ html[data-theme='dark'] .sheet-map .round {
 		transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1),
 		box-shadow 0.3s;
 }
-.brand-grid li:nth-child(n + 4) .brand-logo {
+.brand-grid li:nth-child(n + 4) .brand-logo,
+.brand-grid.four .brand-logo {
 	aspect-ratio: 2.3;
 }
 .brand-logo svg {
@@ -1661,6 +1663,9 @@ html[data-theme='dark'] .sheet-map .round {
 }
 .b-cinice .brand-logo rect {
 	fill: #fff;
+}
+.b-dikumby .brand-logo {
+	background: linear-gradient(#14506a, #0a3040);
 }
 .b-nillaris .brand-logo {
 	background: #efedff;

@@ -13,8 +13,11 @@ const img = (path: string): Pic => {
 };
 
 export type Category = 'mobile' | 'web' | 'dev' | 'grafico' | 'video';
-/** No telemóvel, `top` é a cor do topo do site (por trás das horas) e `tone` diz se é escura. */
-export type Shot = { pic: Pic; frame: 'browser' | 'phone' | 'art' | 'plain'; caption: Text; top?: string; tone?: 'light' | 'dark' };
+/**
+ * No telemóvel (`phone`), `top` é a cor do topo do site (por trás das horas) e `tone` diz se é escura.
+ * `phone-wide` é o telemóvel deitado (19,5 × 9) e `scene` uma imagem deitada sem moldura (16 × 10).
+ */
+export type Shot = { pic: Pic; frame: 'browser' | 'phone' | 'phone-wide' | 'scene' | 'art' | 'plain'; caption: Text; top?: string; tone?: 'light' | 'dark' };
 export type Project = {
 	slug: string;
 	title: string;
@@ -35,6 +38,10 @@ export type Project = {
 	/** As imagens aparecem por baixo desta resposta (a primeira é a 0). */
 	shotsAt: number;
 	shots: Shot[];
+	/** O que o telemóvel da página inicial mostra ao abrir este projeto, no ecrã todo. Sem isto, mostra a primeira imagem `phone`. */
+	screen?: Shot;
+	/** O que dizer aos motores de busca quando não é só um trabalho criativo (schema.org). */
+	schema?: Record<string, string>;
 };
 
 /** As categorias da janela "Trabalho". As que não têm projetos aparecem como "Em atualização". */
@@ -145,6 +152,41 @@ export const allProjects: Project[] = [
 			{ pic: img('sites/cinice-lugares'), frame: 'phone', top: '#0c0c0c', tone: 'dark', caption: { pt: 'A escolha dos lugares', en: 'Choosing the seats' } },
 			{ pic: img('sites/cinice-ecra'), frame: 'phone', top: '#090909', tone: 'dark', caption: { pt: 'A sala, vista do lugar escolhido', en: 'The hall, seen from the chosen seat' } },
 		],
+	},
+	{
+		slug: 'dikumby',
+		title: 'Dikumby',
+		category: 'dev',
+		role: { pt: 'Design e código', en: 'Design and code' },
+		summary: { pt: 'Jogo de mundo aberto em Luanda, que corre no navegador', en: 'An open-world game set in Luanda that runs in the browser' },
+		color: '#f5823a',
+		url: 'https://dikumby.vercel.app/',
+		cover: img('capas/dikumby'),
+		focus: 0.34,
+		coverWide: img('capas/dikumby-wide'),
+		story: {
+			pt: [
+				{ q: 'o que é o Dikumby?', a: 'um jogo de mundo aberto numa Luanda imaginada. Andas a pé ou ao volante de um candongueiro, cumpres missões e danças kuduro na Marginal, a solo ou com amigos online.' },
+				{ q: 'o que fizeste?', a: 'o design e o código do jogo, da marca à cidade em 3D.' },
+				{ q: 'e agora?', a: 'está no ar e joga-se no navegador, no computador e no telemóvel. Experimenta aqui.' },
+			],
+			en: [
+				{ q: 'what is Dikumby?', a: 'an open-world game in an imagined Luanda. You go around on foot or at the wheel of a candongueiro, the local shared taxi, take on missions and dance kuduro by the bay, solo or online with friends.' },
+				{ q: 'what did you do?', a: 'the design and the code of the game, from the brand to the 3D city.' },
+				{ q: 'and now?', a: 'it is live, and you can play it in the browser, on a computer or a phone. Try it here.' },
+			],
+		},
+		shotsAt: 1,
+		shots: [
+			{ pic: img('sites/dikumby-jogo'), frame: 'browser', caption: { pt: 'Ao volante de um candongueiro, na Marginal', en: 'Driving a candongueiro along the Marginal' } },
+			{ pic: img('sites/dikumby-telemovel'), frame: 'phone-wide', caption: { pt: 'No telemóvel, com os comandos no ecrã', en: 'On a phone, with the controls on screen' } },
+			{ pic: img('sites/dikumby-zungueira'), frame: 'scene', caption: { pt: 'De manhã, com as zungueiras na rua', en: 'In the morning, with the street vendors out' } },
+			{ pic: img('sites/dikumby-noite'), frame: 'scene', caption: { pt: 'A mesma avenida, à noite', en: 'The same avenue, at night' } },
+			{ pic: img('sites/dikumby-miradouro'), frame: 'scene', caption: { pt: 'O Miradouro da Lua', en: 'The Miradouro da Lua viewpoint' } },
+			{ pic: img('sites/dikumby-mapa'), frame: 'scene', caption: { pt: 'O mapa da cidade, com dados do OpenStreetMap', en: 'The city map, with OpenStreetMap data' } },
+		],
+		screen: { pic: img('sites/dikumby-ecra'), frame: 'phone', top: '#0e4256', tone: 'dark', caption: { pt: 'O menu do Dikumby', en: 'The Dikumby menu' } },
+		schema: { '@type': 'VideoGame', genre: 'Open world', gamePlatform: 'Web browser' },
 	},
 	{
 		slug: 'nillaris',
