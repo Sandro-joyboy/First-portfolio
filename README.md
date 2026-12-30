@@ -32,7 +32,7 @@ npm run preview   # mostra o que ficou em dist/
 | Autocolantes da apresentação | `src/data/stickers.ts` |
 | Músicas e capas | `src/data/music.ts`, `public/som/` e `src/assets/discos/` |
 | Memoji | `src/assets/memoji/rosto.webp` |
-| Ícones do separador e imagens de partilha | `public/favicon.png`, `public/apple-touch-icon.png`, `public/icon-*.png` e `public/og/` |
+| Ícones do separador e imagens de partilha | `public/favicon.png`, `public/favicon.ico`, `public/apple-touch-icon.png`, `public/icon-*.png` e `public/og/` |
 | CV | `public/Sandro_Fernando_CV.pdf` (outro PDF com o mesmo nome) |
 | Cores, letra e movimento de base | `src/styles/base.css` |
 
