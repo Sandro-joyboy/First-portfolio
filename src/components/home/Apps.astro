@@ -116,7 +116,7 @@ const clock = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2,
 					<button type="button" data-ph-go="work" aria-label={s.dock.work}><AppIcon name="files" size={64} /></button>
 					<button type="button" data-ph-go="chat" aria-label={s.phone.messages}><AppIcon name="chat" size={64} /></button>
 					<a href={`mailto:${profile.email}`} aria-label={s.phone.mail}><AppIcon name="mail" size={64} /></a>
-					<a href={profile.cv} download aria-label={s.dock.cv}><AppIcon name="cv" size={64} /></a>
+					<a href={profile.cv[lang]} download aria-label={s.dock.cv}><AppIcon name="cv" size={64} /></a>
 				</div>
 			</div>
 			{

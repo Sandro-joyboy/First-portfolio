@@ -17,7 +17,7 @@ const { lang } = Astro.props;
 const s = t(lang);
 const c = s.closing;
 const banner = await getImage({ src: wall, width: 860, format: 'webp', quality: 60 });
-const cvName = profile.cv.split('/').pop();
+const cvName = profile.cv[lang].split('/').pop();
 const bare = (url: string) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
 const cards = [
 	{ id: 'linkedin', name: 'LinkedIn', href: profile.links.linkedin, line: profile.role[lang] },
@@ -50,7 +50,7 @@ const reactions = [
 			<div class="bubble them tail" data-c2><span>{c.second}</span></div>
 		</div>
 		<div class="chips" data-chips>
-			<a class="chip" data-chip="cv" href={profile.cv} download>{c.cvChip}</a>
+			<a class="chip" data-chip="cv" href={profile.cv[lang]} download>{c.cvChip}</a>
 			{cards.map((card) => <a class="chip" data-chip={card.id} href={card.href} target="_blank" rel="noopener me">{card.name}</a>)}
 			<a class="chip" data-chip="mail" href={`mailto:${profile.email}`}>{c.mailChip}</a>
 		</div>
@@ -77,7 +77,7 @@ const reactions = [
 	<template data-tpl="typing"><div class="bubble them typing tail extra"><span class="dots"><i></i><i></i><i></i></span></div></template>
 	<template data-tpl="them"><div class="bubble them tail extra"><span></span></div></template>
 	<template data-tpl="cv">
-		<div class="bubble them tail link extra"><a href={profile.cv} download><Icon name="file-text" size={28} stroke={1.8} /><span>{cvName}</span></a></div>
+		<div class="bubble them tail link extra"><a href={profile.cv[lang]} download><Icon name="file-text" size={28} stroke={1.8} /><span>{cvName}</span></a></div>
 	</template>
 	<template data-tpl="mail">
 		<div class="bubble them tail link extra"><a href={`mailto:${profile.email}`}><Icon name="mail" size={28} stroke={1.8} /><span>{profile.email}</span></a></div>

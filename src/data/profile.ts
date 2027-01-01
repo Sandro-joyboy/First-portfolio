@@ -11,8 +11,11 @@ export const profile = {
 	city: 'Luanda',
 	country: 'Angola',
 	site: 'https://sandro-joyboy.vercel.app',
-	// Para trocar o CV, substitui public/Sandro_Fernando_CV.pdf por outro PDF com o mesmo nome.
-	cv: '/Sandro_Fernando_CV.pdf',
+	// Um CV por língua. Para trocar, substitui o PDF em public/ por outro com o mesmo nome.
+	cv: {
+		pt: '/Sandro_Fernando_CV.pdf',
+		en: '/Sandro_Fernando_CV_EN.pdf',
+	} satisfies Text,
 	links: {
 		linkedin: 'https://www.linkedin.com/in/sandro-fernando/',
 		instagram: 'https://www.instagram.com/sandro_joyboy/',
